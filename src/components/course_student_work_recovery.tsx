@@ -1,4 +1,5 @@
-import { createEffect, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CourseInstanceId } from "../../generated/api/CourseInstanceId";
 import type { BlueprintCourseClient } from "../api/blueprint_course";
 import type {
@@ -360,10 +361,7 @@ export function CourseStudentWorkRecovery(props: {
     setEvidence(undefined);
     setMessage("");
   }
-  createEffect(() => {
-    void props.courseInstanceId;
-    clear();
-  });
+  createEffect(() => props.courseInstanceId, clear);
   onCleanup(clear);
   function close(): void {
     clear();
@@ -416,12 +414,12 @@ export function CourseStudentWorkRecovery(props: {
         Recover archived Student Work
       </button>
       <Show when={opened()}>
-        <section class="card" aria-busy={busy()}>
+        <section class="card" aria-busy={busy() ? "true" : "false"}>
           <h2
             ref={(element) => {
               heading = element;
             }}
-            tabIndex={-1}
+            tabindex={-1}
           >
             Recover archived Student Work
           </h2>

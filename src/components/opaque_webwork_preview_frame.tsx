@@ -1,14 +1,7 @@
 // Opaque, no-write WeBWorK preview surface shared by Instructor inspection pages.
 
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-  Show,
-  useContext,
-  type JSX,
-} from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { createEffect, createSignal, onSettled, Show, useContext } from "solid-js";
 
 import { postEmbedAppearance } from "../appearance/embed_appearance";
 import { AppearanceContext } from "../appearance/appearance_context";
@@ -106,10 +99,15 @@ export function OpaqueWebworkPreviewFrame(props: OpaqueWebworkPreviewFrameProps)
   let captureTimeout: number | undefined;
   // This opaque sandbox has no stable target origin. The closed record contains
   // only cosmetic colors, so `*` cannot disclose Course, Account, or response data.
+  createEffect(
+    () => appearance?.appearance(),
+    (theme) => {
+      if (theme !== undefined) postEmbedAppearance(frame, theme, "*");
+    },
+  );
   const sendAppearance = (): void => {
-    if (appearance !== undefined) postEmbedAppearance(frame, appearance.appearance(), "*");
+    if (appearance !== null) postEmbedAppearance(frame, appearance.appearance(), "*");
   };
-  createEffect(sendAppearance);
 
   function handleMessage(event: MessageEvent<unknown>): void {
     // ASVS 3.5.5: opaque origin plus exact frame identity and a closed bounded record.
@@ -166,12 +164,12 @@ export function OpaqueWebworkPreviewFrame(props: OpaqueWebworkPreviewFrameProps)
     }, 5000);
   }
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("message", handleMessage);
-    onCleanup(() => {
+    return (): void => {
       window.removeEventListener("message", handleMessage);
       if (captureTimeout !== undefined) window.clearTimeout(captureTimeout);
-    });
+    };
   });
 
   return (

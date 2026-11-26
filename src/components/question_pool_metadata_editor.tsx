@@ -1,6 +1,7 @@
 // Owner and Sysadmin editor for one Pool's ordinary current metadata.
 
-import { createSignal, For, Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, For, Show } from "solid-js";
 
 import type { QuestionPoolId } from "../../generated/api/QuestionPoolId";
 import type { QuestionPoolView } from "../../generated/api/QuestionPoolView";
@@ -122,7 +123,7 @@ export function QuestionPoolMetadataEditor(props: {
             Title
             <input
               value={title()}
-              maxLength={512}
+              maxlength={512}
               onInput={(event) => setTitle(event.currentTarget.value)}
             />
           </label>
@@ -131,7 +132,7 @@ export function QuestionPoolMetadataEditor(props: {
             <textarea
               rows={4}
               value={description()}
-              maxLength={4000}
+              maxlength={4000}
               onInput={(event) => setDescription(event.currentTarget.value)}
             />
           </label>

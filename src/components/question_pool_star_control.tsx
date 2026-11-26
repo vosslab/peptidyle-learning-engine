@@ -1,14 +1,16 @@
 // Closed Star control and display-name list for one Published Question Pool.
 
-import { createResource, createSignal, Show, type JSX, type Resource } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, Show } from "solid-js";
 
 import type { QuestionPoolId } from "../../generated/api/QuestionPoolId";
 import { useApplicationApi } from "../api/application_api";
-import type {
-  QuestionPoolStarProjection,
-  QuestionPoolStarredInstructor,
-} from "../api/question_pool_stewardship";
-import { createLocalCompleteSearch } from "./search_block/local_complete_search_state";
+import type { QuestionPoolStarredInstructor } from "../api/question_pool_stewardship";
+import {
+  createLocalCompleteSearch,
+  type LocalCompleteSource,
+} from "./search_block/local_complete_search_state";
+import { createKeyedCollectionRead } from "./search_block/keyed_collection_read";
 import { SearchBlock } from "./search_block/search_block";
 import { SearchControls } from "./search_block/search_controls";
 import { InstructorProfileLink } from "./instructor_profile_link";
@@ -40,36 +42,24 @@ export interface QuestionPoolStarControlProps {
 }
 
 export interface QuestionPoolStarredInstructorListProps {
-  readonly resource: Resource<QuestionPoolStarProjection>;
-  readonly refetchSource: () => unknown;
+  readonly source: LocalCompleteSource<QuestionPoolStarredInstructor>;
 }
 
 /** Instructor-only Star list with links to active Instructors' public Profiles. */
 export function QuestionPoolStarredInstructorList(
   props: QuestionPoolStarredInstructorListProps,
 ): JSX.Element {
-  const search = createLocalCompleteSearch(
-    {
-      rows: () => {
-        const projection = props.resource();
-        return projection === undefined ? undefined : projection.starredInstructors;
-      },
-      loading: () => props.resource.loading,
-      error: (): unknown => props.resource.error,
-      refetchSource: () => props.refetchSource(),
-    },
-    {
-      fields: instructorFields,
-      rowId: (row) => row.accountId,
-      keyword: (row) => row.displayName,
-      // ASVS 1.2.1: shared content renders the projected name as text.
-      content: (row) => ({
-        title: row.displayName,
-        details: [{ kind: "instructorProfile", accountId: row.accountId, displayName: "Profile" }],
-        actions: [],
-      }),
-    },
-  );
+  const search = createLocalCompleteSearch(props.source, {
+    fields: instructorFields,
+    rowId: (row) => row.accountId,
+    keyword: (row) => row.displayName,
+    // ASVS 1.2.1: shared content renders the projected name as text.
+    content: (row) => ({
+      title: row.displayName,
+      details: [{ kind: "instructorProfile", accountId: row.accountId, displayName: "Profile" }],
+      actions: [],
+    }),
+  });
   return (
     <section aria-label="Instructors who starred this Question Pool">
       <h2>Starred by</h2>
@@ -93,7 +83,7 @@ export function QuestionPoolStarredInstructorList(
  */
 export function QuestionPoolStarControl(props: QuestionPoolStarControlProps): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [star, { mutate, refetch }] = createResource(
+  const star = createKeyedCollectionRead(
     () => props.poolId,
     (poolId) => applicationApi.client.getQuestionPoolStar(poolId),
   );
@@ -101,14 +91,17 @@ export function QuestionPoolStarControl(props: QuestionPoolStarControlProps): JS
   const [error, setError] = createSignal(false);
 
   async function toggleStar(): Promise<void> {
-    const current = star();
+    const current = star.value();
     if (current === undefined || saving()) return;
+    const id = props.poolId;
     setSaving(true);
     setError(false);
     try {
-      mutate(
-        await applicationApi.client.setQuestionPoolStar(props.poolId, !current.viewerHasStarred),
+      const updated = await applicationApi.client.setQuestionPoolStar(
+        id,
+        !current.viewerHasStarred,
       );
+      star.update(id, () => updated);
     } catch {
       // ASVS 16.5.1: show a generic failure without exposing request details.
       setError(true);
@@ -119,13 +112,13 @@ export function QuestionPoolStarControl(props: QuestionPoolStarControlProps): JS
 
   return (
     <section class="library-pool-star-control" aria-label="Question Pool Star">
-      <Show when={star.error === undefined && star()}>
+      <Show when={star.error() === undefined && star.value()}>
         {(projection) => (
           <>
             <button
               type="button"
-              classList={{ selected: projection().viewerHasStarred }}
-              aria-pressed={projection().viewerHasStarred}
+              class={{ selected: projection().viewerHasStarred }}
+              aria-pressed={projection().viewerHasStarred ? "true" : "false"}
               disabled={saving()}
               onClick={() => void toggleStar()}
             >
@@ -142,7 +135,14 @@ export function QuestionPoolStarControl(props: QuestionPoolStarControlProps): JS
           </>
         )}
       </Show>
-      <QuestionPoolStarredInstructorList resource={star} refetchSource={refetch} />
+      <QuestionPoolStarredInstructorList
+        source={{
+          rows: () => star.value()?.starredInstructors,
+          loading: star.loading,
+          error: star.error,
+          refetchSource: star.reload,
+        }}
+      />
     </section>
   );
 }

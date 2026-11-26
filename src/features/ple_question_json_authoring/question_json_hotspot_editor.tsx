@@ -1,4 +1,5 @@
-import { For, Index, Show, createSignal, onCleanup, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 import type {
   PleQuestionJsonDocument,
   PleQuestionJsonHotspotRegion,
@@ -96,7 +97,9 @@ export function PleQuestionJsonHotspotEditor(props: {
         <label class="ple-question-json-authoring__field">
           <span>Image description</span>
           <textarea
-            aria-invalid={props.fieldErrors["response.surface.description"] !== undefined}
+            aria-invalid={
+              props.fieldErrors["response.surface.description"] !== undefined ? "true" : "false"
+            }
             value={response()?.surface.description ?? ""}
             disabled={props.disabled}
             onInput={(event) => {
@@ -143,7 +146,7 @@ export function PleQuestionJsonHotspotEditor(props: {
             The private image is unavailable. Your draft and region edits are retained.
           </p>
         </Show>
-        <Index each={response()?.regions ?? []}>
+        <For keyed={false} each={response()?.regions ?? []}>
           {(region, index) => (
             <fieldset>
               <legend>Region {index + 1}</legend>
@@ -227,7 +230,7 @@ export function PleQuestionJsonHotspotEditor(props: {
               </button>
             </fieldset>
           )}
-        </Index>
+        </For>
         <button
           type="button"
           class="quiet-action"

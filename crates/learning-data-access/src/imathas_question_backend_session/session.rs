@@ -66,7 +66,6 @@ impl ImathasQuestionBackendSession {
 
     #[allow(clippy::too_many_arguments)]
     #[allow(dead_code)] // Used by the feature-gated PostgreSQL Store.
-    #[allow(dead_code)] // Used by the feature-gated PostgreSQL Store.
     pub(crate) fn from_storage_parts(
         session_id: ImathasQuestionBackendSessionId,
         account: AccountId,

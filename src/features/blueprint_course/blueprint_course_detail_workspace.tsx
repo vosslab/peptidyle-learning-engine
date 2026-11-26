@@ -1,16 +1,6 @@
 // Explicit Revision Save editing for reusable Blueprint Courses.
-import { A } from "@solidjs/router";
-import {
-  Match,
-  Show,
-  Switch,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-  type JSX,
-} from "solid-js";
+import { Match, Show, Switch, createMemo, createSignal, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
 import type { ReplaceBlueprintCourseContentInput } from "../../../generated/api/ReplaceBlueprintCourseContentInput";
 import type { Theme } from "../../../generated/api/Theme";
@@ -186,17 +176,10 @@ export function BlueprintCourseDetailWorkspace(
           ? "myBlueprintCourses"
           : "publicBlueprintSearch",
     });
-  }
-  function publishBlueprintNavigation(): void {
-    if (activePublication === undefined) return;
     publishRouteScopeNavigation(activePublication, {});
   }
   const blueprintCollection = (): { readonly href: string; readonly label: string } =>
     blueprintDetailCollectionLink(current()?.view.read_access);
-  createEffect(() => {
-    const view = current()?.view;
-    if (view !== undefined) publishBlueprintNavigation();
-  });
   const dirty = (): boolean => {
     const loaded = current();
     return (
@@ -602,16 +585,18 @@ export function BlueprintCourseDetailWorkspace(
   }
   const trackedThemeSave = trackEditorSave(saveTheme);
 
-  onMount(() => void load("initial"));
-  onCleanup(() => {
-    if (activePublication !== undefined) clearRouteScopeLabels(activePublication);
+  onSettled(() => {
+    void load("initial");
+    return (): void => {
+      if (activePublication !== undefined) clearRouteScopeLabels(activePublication);
+    };
   });
   return (
     <>
       <nav class="blueprint-course-detail-navigation" aria-label="Blueprint Course collection">
-        <A class="quiet-link" href={blueprintCollection().href}>
+        <a class="quiet-link" href={blueprintCollection().href}>
           {blueprintCollection().label}
-        </A>
+        </a>
       </nav>
       <p class="blueprint-course-notice" role={notice().kind === "alert" ? "alert" : "status"}>
         {notice().text}

@@ -1,7 +1,7 @@
 // display_mode_toggle.tsx - small explicit Light/Dark switch for the Ribbon.
 
 import type { DisplayMode } from "../../generated/api/DisplayMode";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export interface DisplayModeToggleProps {
   readonly mode: DisplayMode;

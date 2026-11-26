@@ -1,7 +1,8 @@
 // One explicit fork command for the displayed immutable Blueprint Revision.
 
 import { useNavigate } from "@solidjs/router";
-import { Show, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
 import type { BlueprintCourseClient } from "../../api/blueprint_course";
@@ -62,7 +63,7 @@ export function BlueprintForkCreate(props: BlueprintForkCreateProps): JSX.Elemen
   }
 
   return (
-    <div class="blueprint-course-save-actions" aria-busy={pending()}>
+    <div class="blueprint-course-save-actions" aria-busy={pending() ? "true" : "false"}>
       <p>
         Fork Revision {props.source.current_revision_tuple.revisionNumber} into your own independent
         Active Blueprint Course. Later source changes are not applied automatically.

@@ -1,5 +1,6 @@
 // Complete local collections for one immutable, exact saved Blueprint Revision.
-import { createMemo, For, Show, createSignal, type JSX } from "solid-js";
+import { createMemo, For, Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintAssessmentContentView } from "../../../generated/api/BlueprintAssessmentContentView";
 import type { BlueprintAssessmentEntryView } from "../../../generated/api/BlueprintAssessmentEntryView";

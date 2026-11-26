@@ -1,4 +1,5 @@
-import { createEffect, createSignal, on, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 import type { ImathasQuestionBackendLaunch } from "../../api/contracts";
@@ -249,18 +250,14 @@ export function ImathasQuestionBackendResponse(
     );
   }
 
-  onMount(() => window.addEventListener("message", handleMessage));
-  onCleanup(() => {
-    launchRequest += 1;
-    window.removeEventListener("message", handleMessage);
+  onSettled(() => {
+    window.addEventListener("message", handleMessage);
+    return (): void => {
+      launchRequest += 1;
+      window.removeEventListener("message", handleMessage);
+    };
   });
-  createEffect(
-    on(
-      () => props.attemptId,
-      () => resetForAttempt(),
-      { defer: true },
-    ),
-  );
+  createEffect(() => props.attemptId, resetForAttempt, { defer: true });
 
   const statusId = (): string => `${props.attemptId}-imathas-question-backend-status`;
   return (

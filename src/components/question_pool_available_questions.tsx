@@ -1,6 +1,7 @@
 // One Pool-specific Library composition for creation and membership editing.
 
-import { Show, createSignal, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal, onSettled } from "solid-js";
 
 import type { ContentClassificationClient } from "../api/content_classification";
 import type { QuestionPickerEligibility } from "../features/question_picker";
@@ -102,7 +103,7 @@ export function QuestionPoolAvailableQuestions(
     onError: setError,
   });
   const search = library.state;
-  onMount(() => void search.open(search.query()));
+  onSettled(() => void search.open(search.query()));
   return (
     <>
       <Show when={error()}>{(message) => <p role="alert">{message()}</p>}</Show>

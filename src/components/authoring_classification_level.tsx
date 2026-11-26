@@ -1,6 +1,7 @@
 // Subject, Topic, and Subtopic choices sit with the control that creates the next name.
 
-import { createEffect, createSignal, onCleanup, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { createEffect, createSignal, latest, onCleanup, Show } from "solid-js";
 
 import type { ContentClassificationItem } from "../api/content_classification";
 import { ContentClassificationSelect } from "./content_classification_select";
@@ -37,17 +38,17 @@ export function AuthoringClassificationLevel(props: {
   } | null>(null);
   const inputId = `create-${props.label.toLowerCase().replace(/ /g, "-")}-name`;
   let generation = 0;
-  let currentParentUuid = props.parentUuid;
 
-  createEffect(() => {
-    const parentUuid = props.parentUuid;
-    if (parentUuid === currentParentUuid) return;
-    currentParentUuid = parentUuid;
-    ++generation;
-    setOffer(null);
-    setPending(false);
-    setError(null);
-  });
+  createEffect(
+    () => latest(() => props.parentUuid),
+    (_, previousParentUuid) => {
+      if (previousParentUuid === undefined) return;
+      ++generation;
+      setOffer(null);
+      setPending(false);
+      setError(null);
+    },
+  );
   onCleanup(() => {
     ++generation;
   });
@@ -60,7 +61,7 @@ export function AuthoringClassificationLevel(props: {
   }
 
   async function create(): Promise<void> {
-    const parentUuid = props.parentUuid;
+    const parentUuid = latest(() => props.parentUuid);
     if (parentUuid === null || pending() || name().trim() === "") return;
     const requestGeneration = generation;
     setPending(true);
@@ -68,7 +69,7 @@ export function AuthoringClassificationLevel(props: {
     setOffer(null);
     try {
       const creation = await props.createName(name(), parentUuid);
-      if (requestGeneration !== generation) return;
+      if (requestGeneration !== generation || parentUuid !== latest(() => props.parentUuid)) return;
       if (creation.needsAcceptance) {
         if (props.acceptExisting === undefined) {
           setError(`${creation.name} already exists.`);
@@ -93,7 +94,7 @@ export function AuthoringClassificationLevel(props: {
   }
 
   async function accept(): Promise<void> {
-    const parentUuid = props.parentUuid;
+    const parentUuid = latest(() => props.parentUuid);
     const pendingOffer = offer();
     if (
       pendingOffer === null ||
@@ -109,7 +110,7 @@ export function AuthoringClassificationLevel(props: {
     setError(null);
     try {
       const item = await props.acceptExisting(pendingOffer.uuid, parentUuid);
-      if (requestGeneration !== generation) return;
+      if (requestGeneration !== generation || parentUuid !== latest(() => props.parentUuid)) return;
       selectCreated(item.uuid);
     } catch {
       if (requestGeneration === generation) {

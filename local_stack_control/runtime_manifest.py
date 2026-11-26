@@ -321,7 +321,10 @@ def acceptance_runtime_profile(workspace: pathlib.Path) -> local_stack_control.m
 		if tuple(sorted(manifest)) != ("identity", "kind", "schema_version", "secrets"):
 			raise _error("acceptance runtime manifest schema is invalid")
 		identity = _require_mapping(manifest["identity"], ("owner", "project", "profile"), "identity")
-		if identity["owner"] != local_stack_control.models.LIVE_DEMO_BROWSER_OWNER or identity["project"] != local_stack_control.models.LIVE_DEMO_BROWSER_PROJECT:
+		if (
+			identity["owner"] != local_stack_control.models.LIVE_DEMO_BROWSER_OWNER
+			or identity["project"] != local_stack_control.models.LIVE_DEMO_BROWSER_PROJECT
+		):
 			raise _error("acceptance runtime identity is invalid")
 		try:
 			return local_stack_control.models.live_demo_profile(identity["profile"])

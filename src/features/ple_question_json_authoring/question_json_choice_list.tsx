@@ -1,6 +1,7 @@
 // question_json_choice_list.tsx - accessible editing controls for a single-choice question's options.
 
-import { For, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type { PleQuestionJsonChoice } from "./question_json_source";
 
@@ -109,7 +110,7 @@ export function PleQuestionJsonChoiceList(props: PleQuestionJsonChoiceListProps)
                     <textarea
                       value={choice.text}
                       disabled={props.disabled}
-                      aria-invalid={textError() !== undefined}
+                      aria-invalid={textError() !== undefined ? "true" : "false"}
                       aria-describedby={
                         textError() === undefined ? undefined : `${choice.id}-text-error`
                       }
@@ -132,7 +133,7 @@ export function PleQuestionJsonChoiceList(props: PleQuestionJsonChoiceListProps)
                     <textarea
                       value={choice.feedback ?? ""}
                       disabled={props.disabled}
-                      aria-invalid={feedbackError() !== undefined}
+                      aria-invalid={feedbackError() !== undefined ? "true" : "false"}
                       aria-describedby={
                         feedbackError() === undefined ? undefined : `${choice.id}-feedback-error`
                       }

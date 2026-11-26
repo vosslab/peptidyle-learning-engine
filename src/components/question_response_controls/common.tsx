@@ -1,6 +1,7 @@
 // common.tsx - shared browser-safe response-controller contracts and controls.
 
-import { createContext, createSignal, onCleanup, useContext, type JSX } from "solid-js";
+import { createContext, createSignal, onCleanup, onSettled, useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { QuestionContentBlock } from "../../../generated/api/QuestionContentBlock";
 import type { AssessmentId } from "../../../generated/api/AssessmentId";
@@ -42,9 +43,7 @@ export function ResponseControlModeProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <ResponseControlModeContext.Provider value={props.mode}>
-      {props.children}
-    </ResponseControlModeContext.Provider>
+    <ResponseControlModeContext value={props.mode}>{props.children}</ResponseControlModeContext>
   );
 }
 
@@ -54,7 +53,7 @@ export function ResponsePersistenceProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <ResponsePersistenceContext.Provider
+    <ResponsePersistenceContext
       value={{
         get notice() {
           return props.notice ?? "idle";
@@ -65,7 +64,7 @@ export function ResponsePersistenceProvider(props: {
       }}
     >
       {props.children}
-    </ResponsePersistenceContext.Provider>
+    </ResponsePersistenceContext>
   );
 }
 export type MultipleChoiceResponseFormat =
@@ -166,7 +165,6 @@ export interface ResponseController {
   readonly canSave: () => boolean;
   /** Record an input edit before its asynchronous format check starts. */
   readonly edit: (response: StudentResponse) => Promise<void>;
-  readonly validate: (response: StudentResponse) => Promise<void>;
   readonly save: (response: StudentResponse) => Promise<void>;
 }
 
@@ -342,11 +340,9 @@ export function createResponseController(
     return latestEdit.editGeneration;
   }
 
-  async function validate(response: StudentResponse, editGeneration?: number): Promise<void> {
-    if (disposed) return;
-    if (phase().kind === "saving") {
-      return;
-    }
+  async function validate(response: StudentResponse, editGeneration?: number): Promise<boolean> {
+    if (disposed) return false;
+    if (phase().kind === "saving") return false;
     validationRequest += 1;
     const request = validationRequest;
     const effectiveEditGeneration = editGeneration ?? latestEditGeneration(response);
@@ -354,7 +350,7 @@ export function createResponseController(
     setPhase({ kind: "validating" });
     try {
       const check = await validateResponseLocally(props.validator, props.responseFormat, response);
-      if (disposed || request !== validationRequest || phase().kind === "saving") return;
+      if (disposed || request !== validationRequest || phase().kind === "saving") return false;
       if (check.issues.length === 0) validatedResponse = response;
       props.onResponseChange?.(response, check, effectiveEditGeneration);
       setPhase(
@@ -362,11 +358,13 @@ export function createResponseController(
           ? { kind: "ready" }
           : { kind: "invalid", message: responseFormatMessage(check) },
       );
+      return check.issues.length === 0;
     } catch (error: unknown) {
-      if (disposed || request !== validationRequest || phase().kind === "saving") return;
+      if (disposed || request !== validationRequest || phase().kind === "saving") return false;
       validatedResponse = undefined;
       const message = error instanceof Error ? error.message : "format validation was unavailable";
       setPhase({ kind: "failed", message: `Cannot check this response yet: ${message}.` });
+      return false;
     }
   }
 
@@ -386,8 +384,7 @@ export function createResponseController(
       validatedResponse !== undefined &&
       JSON.stringify(validatedResponse) === JSON.stringify(response);
     if (phase().kind !== "ready" && !retryingSavedResponse) {
-      await validate(response);
-      if (phase().kind !== "ready") return;
+      if (!(await validate(response))) return;
     }
     saveRequest += 1;
     const request = saveRequest;
@@ -420,7 +417,9 @@ export function createResponseController(
   // A fresh issued control starts neutral. A saved response is checked before
   // the Student makes another edit.
   if (props.initialResponse !== undefined && initialResponse !== undefined) {
-    void validate(initialResponse);
+    onSettled(() => {
+      void validate(initialResponse);
+    });
   }
   return {
     phase,
@@ -431,7 +430,6 @@ export function createResponseController(
       props.mode !== "formatOnly" &&
       (phase().kind === "ready" || phase().kind === "saved" || phase().kind === "failed"),
     edit,
-    validate,
     save,
   };
 }
@@ -445,15 +443,17 @@ export function Status(props: {
   return (
     <p
       id={`${props.attemptId}-format-status`}
-      class="format-status"
-      classList={{
-        error: persistence.notice === "error" || props.controller.invalid(),
-        ready:
-          persistence.notice === "saved" ||
-          props.controller.phase().kind === "ready" ||
-          props.controller.phase().kind === "saved",
-        saved: persistence.notice === "saved" || props.controller.phase().kind === "saved",
-      }}
+      class={[
+        "format-status",
+        {
+          error: persistence.notice === "error" || props.controller.invalid(),
+          ready:
+            persistence.notice === "saved" ||
+            props.controller.phase().kind === "ready" ||
+            props.controller.phase().kind === "saved",
+          saved: persistence.notice === "saved" || props.controller.phase().kind === "saved",
+        },
+      ]}
       role={persistence.notice === "error" ? "alert" : "status"}
       aria-label="Response format"
       aria-live={persistence.notice === "error" ? "assertive" : "polite"}

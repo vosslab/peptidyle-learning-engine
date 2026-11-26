@@ -115,7 +115,10 @@ def require_declared_outage_stopped(
 	"""Prove only the selected declared service changed from running to stopped."""
 	require_declared_outage_snapshot(disposable, before)
 	require_declared_outage_snapshot(disposable, after)
-	if plan.project != disposable.target.project or plan.service != local_stack_control.disposable_stack_adapter.outage_service(disposable):
+	if (
+		plan.project != disposable.target.project
+		or plan.service != local_stack_control.disposable_stack_adapter.outage_service(disposable)
+	):
 		raise local_stack_control.models.ControllerError(
 			"declared outage plan does not match its selected policy"
 		)
@@ -219,7 +222,9 @@ def replica_stop_container(
 	policy = local_stack_control.disposable_stack_adapter.disposable_policy(disposable)
 	stoppable_service = None
 	if policy.owner == local_stack_control.models.LIVE_DEMO_BROWSER_OWNER:
-		stoppable_service = local_stack_control.disposable_stack_adapter.live_demo_profile_policy(disposable).stoppable_service
+		stoppable_service = local_stack_control.disposable_stack_adapter.live_demo_profile_policy(
+			disposable,
+		).stoppable_service
 	if stoppable_service is None or service != stoppable_service:
 		raise local_stack_control.models.ControllerError(
 			"this disposable owner cannot stop the requested service"
@@ -365,7 +370,8 @@ def compose_command(
 				is_postgres_ready or is_postgres_psql or is_migrator_build or is_migrator_initialize
 			):
 				raise local_stack_control.models.ControllerError(
-					"database baseline Compose commands are limited to PostgreSQL startup, readiness, psql, and canonical initialization"
+					"database baseline Compose commands are limited to PostgreSQL startup, "
+					"readiness, psql, and canonical initialization"
 				)
 			if disposable.acceptance_runtime_workspace is not None:
 				local_stack_control.runtime_manifest.require_database_baseline_compose_password(

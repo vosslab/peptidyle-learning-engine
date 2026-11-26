@@ -342,7 +342,10 @@ def status(
 		print(f"Project: {report.project}")
 		print(f"State: {report.state}")
 		print(f"Status: {report.message}")
-		print(f"Resources: {len(snapshot.containers)} containers, {len(snapshot.volumes)} volumes, {len(snapshot.networks)} networks")
+		print(
+			f"Resources: {len(snapshot.containers)} containers, "
+			f"{len(snapshot.volumes)} volumes, {len(snapshot.networks)} networks"
+		)
 		for service in report.services:
 			print(f"  {service.service:30} instances={service.instances} state={service.state} health={service.health or '-'}")
 	return 0 if report.ok else 1
@@ -360,7 +363,10 @@ def projects(
 		print_json(summaries)
 	else:
 		for summary in summaries:
-			print(f"{summary.project}: {summary.state}; {summary.containers} containers, {summary.volumes} volumes, {summary.networks} networks")
+			print(
+				f"{summary.project}: {summary.state}; {summary.containers} containers, "
+				f"{summary.volumes} volumes, {summary.networks} networks"
+			)
 	return 0
 
 

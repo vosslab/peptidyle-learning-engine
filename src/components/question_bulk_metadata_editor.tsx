@@ -1,6 +1,7 @@
 // Focused shared-metadata editor for one bounded Published Question selection.
 
-import { For, Show, batch, createResource, createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createMemo, createSignal } from "solid-js";
 
 import type { PublishedQuestionSharedMetadata } from "../../generated/api/PublishedQuestionSharedMetadata";
 import { ApiRequestError } from "../api/http_client/error";
@@ -223,22 +224,30 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
   const questionIds = (): ReadonlyArray<PublishedQuestionSharedMetadata["questionId"]> =>
     metadata().map((item) => item.questionId);
 
-  const [names] = createResource(metadata, async (items) => {
-    const client = props.classificationClient;
-    const vocabularies = await Promise.all([
-      client.listDisciplinesIncludingRetired(),
-      ...[...new Set(items.map((item) => item.disciplineUuid))].map((uuid) =>
-        client.listSubjects(uuid),
-      ),
-      ...[...new Set(items.map((item) => item.subjectUuid))].map((uuid) => client.listTopics(uuid)),
-      ...[
-        ...new Set(items.flatMap((item) => (item.topicUuid === null ? [] : [item.topicUuid]))),
-      ].map((uuid) => client.listSubtopics(uuid)),
-    ]);
-    return new Map(vocabularies.flat().map((item) => [item.uuid, item.name]));
-  });
-  const currentNames = (): ReadonlyMap<string, string> =>
-    names.error ? new Map() : (names() ?? new Map());
+  const names = createMemo<ReadonlyMap<string, string>>(
+    async () => {
+      const items = metadata();
+      const client = props.classificationClient;
+      try {
+        const vocabularies = await Promise.all([
+          client.listDisciplinesIncludingRetired(),
+          ...[...new Set(items.map((item) => item.disciplineUuid))].map((uuid) =>
+            client.listSubjects(uuid),
+          ),
+          ...[...new Set(items.map((item) => item.subjectUuid))].map((uuid) =>
+            client.listTopics(uuid),
+          ),
+          ...[
+            ...new Set(items.flatMap((item) => (item.topicUuid === null ? [] : [item.topicUuid]))),
+          ].map((uuid) => client.listSubtopics(uuid)),
+        ]);
+        return new Map(vocabularies.flat().map((item) => [item.uuid, item.name]));
+      } catch {
+        return new Map();
+      }
+    },
+    { loadingValue: new Map() },
+  );
 
   const questionTitle = (item: PublishedQuestionSharedMetadata): string =>
     props.questionTitles.get(item.questionId) ?? "Question";
@@ -247,7 +256,7 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
     field: ClassificationField,
   ): string => {
     const uuid = item[field];
-    return uuid === null ? "Not set" : (currentNames().get(uuid) ?? "Name unavailable");
+    return uuid === null ? "Not set" : (names().get(uuid) ?? "Name unavailable");
   };
   const metadataFields: ReadonlyArray<
     RecordField<PublishedQuestionSharedMetadata, MetadataSortKey, MetadataFilterKey>
@@ -312,9 +321,9 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
   });
   // Search projects the complete metadata collection; saves keep the full target set above.
   const reviewSource = (): ReadonlyArray<PublishedQuestionSharedMetadata> => {
-    currentNames();
+    names();
     void props.questionTitles;
-    return metadata();
+    return [...metadata()];
   };
   const metadataSearch = createLocalCompleteSearch(
     { rows: reviewSource },
@@ -332,11 +341,15 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
     },
   );
 
-  function effectiveParent(field: ClassificationField): string | null {
-    if (modes()[field] === "replace") return selections()[field];
+  function effectiveParent(
+    field: ClassificationField,
+    items = metadata(),
+    replacements = selections(),
+  ): string | null {
+    if (modes()[field] === "replace") return replacements[field];
     if (modes()[field] === "clear") return null;
-    const values = new Set(metadata().map((item) => item[field]));
-    return values.size === 1 ? (metadata()[0]?.[field] ?? null) : null;
+    const values = new Set(items.map((item) => item[field]));
+    return values.size === 1 ? (items[0]?.[field] ?? null) : null;
   }
 
   async function createLevel(
@@ -364,10 +377,8 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
   }
 
   function changeMode(field: ClassificationField, mode: EditMode): void {
-    batch(() => {
-      setModes({ ...modes(), [field]: mode });
-      changeSelection(field, null);
-    });
+    setModes((previous) => ({ ...previous, [field]: mode }));
+    changeSelection(field, null);
   }
 
   async function refresh(reason: string): Promise<void> {
@@ -376,23 +387,23 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
     setMessage(`${reason} Refreshing current metadata before another submission.`);
     try {
       const current = await props.client.getCurrentQuestionSharedMetadata(questionIds());
-      const previousParents = CLASSIFICATION_FIELDS.map(effectiveParent);
-      batch(() => {
-        setMetadata(current);
-        // ASVS 2.3.1: refresh invalidates dependent choices before another submission.
-        for (let index = 1; index < CLASSIFICATION_FIELDS.length; index += 1) {
-          const field = CLASSIFICATION_FIELDS[index];
-          const parent = CLASSIFICATION_FIELDS[index - 1];
-          if (
-            field !== undefined &&
-            parent !== undefined &&
-            modes()[field] === "replace" &&
-            effectiveParent(parent) !== previousParents[index - 1]
-          ) {
-            setSelections({ ...selections(), [field]: null });
-          }
+      const previousParents = CLASSIFICATION_FIELDS.map((field) => effectiveParent(field));
+      const nextSelections = { ...selections() };
+      // ASVS 2.3.1: refresh invalidates dependent choices before another submission.
+      for (let index = 1; index < CLASSIFICATION_FIELDS.length; index += 1) {
+        const field = CLASSIFICATION_FIELDS[index];
+        const parent = CLASSIFICATION_FIELDS[index - 1];
+        if (
+          field !== undefined &&
+          parent !== undefined &&
+          modes()[field] === "replace" &&
+          effectiveParent(parent, current, nextSelections) !== previousParents[index - 1]
+        ) {
+          nextSelections[field] = null;
         }
-      });
+      }
+      setMetadata(current);
+      setSelections(nextSelections);
       setState("ready");
       setMessage("Current values were refreshed. Review them before submitting again.");
     } catch {
@@ -495,13 +506,13 @@ export function QuestionBulkMetadataEditor(props: QuestionBulkMetadataEditorProp
       <dl class="bulk-metadata-summary">
         <div>
           <dt>Tags</dt>
-          <dd>{fieldSummary(metadata(), "tags", currentNames())}</dd>
+          <dd>{fieldSummary(metadata(), "tags", names())}</dd>
         </div>
         <For each={CLASSIFICATION_FIELDS}>
           {(field) => (
             <div>
               <dt>{CLASSIFICATION_LABELS[field]}</dt>
-              <dd>{fieldSummary(metadata(), field, currentNames())}</dd>
+              <dd>{fieldSummary(metadata(), field, names())}</dd>
             </div>
           )}
         </For>

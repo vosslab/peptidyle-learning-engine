@@ -7,8 +7,8 @@ import {
   createSignal,
   useContext,
   type Accessor,
-  type JSX,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useApplicationApi } from "../api/application_api";
 import type { CourseThemeRouteData, ReplaceCourseAppearance } from "../appearance/theme_context";
@@ -77,61 +77,52 @@ interface PublishedRouteNavigation {
  */
 export function RouteScopeProvider(props: RouteScopeProviderProps): JSX.Element {
   const applicationApi = useApplicationApi();
-  const currentHistoryState = props.historyState ?? ((): undefined => undefined);
+  const currentHistoryState = (): unknown => props.historyState?.();
+  const currentPathname = (): string => {
+    const pathname = props.pathname;
+    return typeof pathname === "function" ? pathname() : pathname;
+  };
+  const sessionBoundary = (): unknown => props.sessionBoundary?.();
   const controller = createRouteScopeController(
-    props.pathname,
+    currentPathname,
     applicationApi.queries,
     currentHistoryState,
   );
-  const pathname = props.pathname;
-  const currentPathname = typeof pathname === "function" ? pathname : (): string => pathname;
-  const sessionBoundary: Accessor<unknown> =
-    props.sessionBoundary ??
-    function noSessionBoundary(): undefined {
-      return undefined;
-    };
-  const [routeGeneration, setRouteGeneration] = createSignal(0);
-  const [sessionGeneration, setSessionGeneration] = createSignal(0);
   const [publishedLabels, setPublishedLabels] = createSignal<PublishedRouteLabels>();
   const [publishedNavigation, setPublishedNavigation] = createSignal<PublishedRouteNavigation>();
-  let previousPathname: string | undefined;
-  let previousHistoryState: unknown = Symbol("initial-route-history-state");
-  let previousSessionBoundary: unknown = Symbol("initial-route-scope-session-boundary");
-  let hasSessionBoundary = false;
-
-  createEffect(() => {
-    const nextPathname = currentPathname();
-    const nextHistoryState = currentHistoryState();
-    if (nextPathname === previousPathname && nextHistoryState === previousHistoryState) return;
-    previousPathname = nextPathname;
-    previousHistoryState = nextHistoryState;
-    setRouteGeneration((current) => current + 1);
-    setPublishedLabels(undefined);
-    setPublishedNavigation(undefined);
+  const publication = createMemo(
+    (previous?: {
+      readonly proof: RouteScopePublication;
+      readonly historyState: unknown;
+      readonly sessionBoundary: unknown;
+    }) => {
+      const pathname = currentPathname();
+      const historyState = currentHistoryState();
+      const boundary = sessionBoundary();
+      const routeChanged =
+        previous?.proof.pathname !== pathname || previous.historyState !== historyState;
+      const sessionChanged = previous?.sessionBoundary !== boundary;
+      if (previous !== undefined && !routeChanged && !sessionChanged) return previous;
+      return {
+        proof: Object.freeze({
+          pathname,
+          routeGeneration: (previous?.proof.routeGeneration ?? 0) + Number(routeChanged),
+          sessionGeneration: (previous?.proof.sessionGeneration ?? 0) + Number(sessionChanged),
+        }),
+        historyState,
+        sessionBoundary: boundary,
+      };
+    },
+  );
+  const currentPublication = (): RouteScopePublication => publication().proof;
+  createEffect(sessionBoundary, controller.invalidateSession, { defer: true });
+  createEffect(currentPublication, (current) => {
+    setPublishedLabels((published) => (published?.publication === current ? published : undefined));
+    setPublishedNavigation((published) =>
+      published?.publication === current ? published : undefined,
+    );
   });
 
-  createEffect(() => {
-    const nextSessionBoundary = sessionBoundary();
-    if (!hasSessionBoundary) {
-      hasSessionBoundary = true;
-      previousSessionBoundary = nextSessionBoundary;
-      return;
-    }
-    if (nextSessionBoundary === previousSessionBoundary) return;
-    previousSessionBoundary = nextSessionBoundary;
-    controller.invalidateSession();
-    setSessionGeneration((current) => current + 1);
-    setPublishedLabels(undefined);
-    setPublishedNavigation(undefined);
-  });
-
-  const publication = createMemo((): RouteScopePublication => {
-    return Object.freeze({
-      pathname: currentPathname(),
-      routeGeneration: routeGeneration(),
-      sessionGeneration: sessionGeneration(),
-    });
-  });
   const labels = (): RibbonContextLabels => {
     const published = publishedLabels();
     return published === undefined || !isCurrentPublication(published.publication)
@@ -149,7 +140,7 @@ export function RouteScopeProvider(props: RouteScopeProviderProps): JSX.Element 
   });
 
   function isCurrentPublication(candidate: RouteScopePublication): boolean {
-    const current = publication();
+    const current = currentPublication();
     return (
       candidate.pathname === current.pathname &&
       candidate.routeGeneration === current.routeGeneration &&
@@ -182,28 +173,25 @@ export function RouteScopeProvider(props: RouteScopeProviderProps): JSX.Element 
   }
 
   return (
-    <RouteScopeContext.Provider
+    <RouteScopeContext
       value={{
         ...controller,
         contentLayout,
         labels,
         navigation,
-        publication,
+        publication: currentPublication,
         publishLabels,
         publishNavigation,
         clearLabels,
       }}
     >
       {props.children}
-    </RouteScopeContext.Provider>
+    </RouteScopeContext>
   );
 }
 
 function useRouteScopeContext(): RouteScopeContextValue {
-  const context = useContext(RouteScopeContext);
-  if (context === undefined)
-    throw new Error("RouteScopeProvider is missing from the application shell");
-  return context;
+  return useContext(RouteScopeContext);
 }
 
 /** Reads the current synchronous URL-syntax identity; it does not authorize a route. */

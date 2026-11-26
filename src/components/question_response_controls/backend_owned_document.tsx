@@ -1,14 +1,7 @@
 // Generic browser surface for a document and response owned by a Question Backend.
 
-import {
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-  Show,
-  useContext,
-  type JSX,
-} from "solid-js";
+import { createEffect, createSignal, onSettled, Show, useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { AssessmentAttemptId } from "../../../generated/api/AssessmentAttemptId";
 import { parseAssessmentAttemptId } from "../../navigation/public_route";
@@ -154,11 +147,13 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
   let latestResponse: StudentResponse | undefined;
   let documentReady = false;
   const documentPath = backendOwnedDocumentPath(props.assessmentAttemptId, props.position);
-  const sendAppearance = (): void =>
-    appearance === undefined
-      ? undefined
-      : postEmbedAppearance(frame, appearance.appearance(), window.location.origin);
-  createEffect(sendAppearance);
+  function sendAppearance(value = appearance?.appearance()): void {
+    if (value !== undefined) postEmbedAppearance(frame, value, window.location.origin);
+  }
+  createEffect(
+    () => appearance?.appearance(),
+    (value) => sendAppearance(value),
+  );
 
   function isFrameMessage(event: MessageEvent<unknown>): boolean {
     return event.origin === window.location.origin && event.source === frame?.contentWindow;
@@ -244,9 +239,8 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
     setCaptureError(undefined);
     setMessage("Saving response...");
     const captureId = newCaptureId();
-    const capturePromise = new Promise<boolean>((resolve) => {
-      resolvePendingCapture = resolve;
-    });
+    const { promise: capturePromise, resolve } = Promise.withResolvers<boolean>();
+    resolvePendingCapture = resolve;
     pendingCapture = capturePromise;
     pendingCaptureId = captureId;
     // Match the existing Draft deadline for a missing bridge readiness or
@@ -283,14 +277,14 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
     );
   }
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("message", handleMessage);
     const unregister = props.registerBackendOwnedCapture?.(capture);
-    onCleanup(() => {
+    return (): void => {
       unregister?.();
       clearPendingCapture(false);
       window.removeEventListener("message", handleMessage);
-    });
+    };
   });
 
   return (
@@ -311,7 +305,7 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
             title="Question document"
             sandbox="allow-scripts allow-forms allow-same-origin"
             referrerpolicy="same-origin"
-            onLoad={sendAppearance}
+            onLoad={() => sendAppearance()}
           />
         )}
       </Show>

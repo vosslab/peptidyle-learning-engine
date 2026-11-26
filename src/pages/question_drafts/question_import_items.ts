@@ -107,10 +107,8 @@ export async function saveQuestionImportItem(
           name,
         );
       } catch (error: unknown) {
-        throw Object.assign(
-          new Error(
-            `Image ${name} could not be bound: ${error instanceof Error ? error.message : "upload failed"}.`,
-          ),
+        throw new Error(
+          `Image ${name} could not be bound: ${error instanceof Error ? error.message : "upload failed"}.`,
           { cause: error },
         );
       }

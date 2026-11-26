@@ -1,7 +1,7 @@
 // Compact display for independently optional Bloom metadata.
 
 import type { BloomClassificationView } from "../../generated/api/BloomClassificationView";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export function BloomClassificationText(props: {
   readonly bloom: BloomClassificationView | null;

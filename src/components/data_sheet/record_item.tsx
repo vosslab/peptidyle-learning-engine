@@ -1,4 +1,5 @@
-import { For, Show, createMemo, type Accessor, type JSX } from "solid-js";
+import { For, Show, createMemo, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { RecordInteractionControls, useRecordInteractions } from "./data_sheet_interactions";
 
@@ -25,7 +26,7 @@ function selectionControl<Row>(props: {
   if (props.selection === undefined) return undefined;
   const selection = props.selection;
   return (
-    <label classList={{ "record-list__compact-selection": props.compact }}>
+    <label class={{ "record-list__compact-selection": props.compact }}>
       <input
         type={selection.kind}
         name={selection.kind === "radio" ? props.selectionName : undefined}
@@ -71,15 +72,17 @@ export function RecordItem<Row>(props: {
       when={props.presentation !== undefined}
       fallback={
         <article
-          class="record-list__row record-list__row--semantic"
+          class={[
+            "record-list__row record-list__row--semantic",
+            {
+              "record-list__row--selectable": props.selection !== undefined,
+              "record-list__card": props.semanticPresentation === "cards",
+              "record-list__visual-box": props.semanticPresentation === "visual_boxes",
+              "record-list__row--transfer-target": interactions?.canDrop(props.recordId),
+            },
+          ]}
           role="listitem"
           data-record-id={props.recordId}
-          classList={{
-            "record-list__row--selectable": props.selection !== undefined,
-            "record-list__card": props.semanticPresentation === "cards",
-            "record-list__visual-box": props.semanticPresentation === "visual_boxes",
-            "record-list__row--transfer-target": interactions?.canDrop(props.recordId),
-          }}
           onDragOver={(event) => interactions?.allowDrop(event, props.recordId)}
           onDrop={(event) => interactions?.completeDrop(event, props.recordId)}
         >

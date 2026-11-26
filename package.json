@@ -16,29 +16,24 @@
 	},
 	"dependencies": {
 		"@solidjs/router": ">=2.0.1",
+		"@solidjs/web": ">=2.0.4",
 		"dompurify": ">=3.5.0",
 		"playwright": ">=1.65.1",
 		"solid-js": ">=2.0.4",
 		"temml": ">=0.14.0"
 	},
 	"devDependencies": {
-		"@eslint/js": ">=10.0.1",
 		"@fortawesome/free-solid-svg-icons": ">=7.3.1",
 		"@playwright/test": ">=1.65.1",
-		"@rdkit/rdkit": ">=2026.9.2",
+		"@rdkit/rdkit": ">=2026.9.3",
+		"@solidjs/compiler": ">=2.0.3",
 		"@types/node": ">=26.6.11",
-		"@typescript/native": "npm:typescript@>=7.0.2",
 		"esbuild": ">=0.28.2",
-		"esbuild-plugin-solid": ">=0.6.0",
-		"eslint": ">=10.15.0",
-		"globals": ">=17.14.0",
+		"oxlint": ">=1.95.0",
+		"oxlint-tsgolint": ">=7.0.2009",
 		"prettier": ">=3.10.1",
 		"tsx": ">=4.23.15",
-		"typescript": "npm:@typescript/typescript6@>=6.0.2",
-		"typescript-eslint": ">=8.74.0"
-	},
-	"overrides": {
-		"minimatch": ">=11.0.9"
+		"typescript": ">=7.0.2"
 	},
 	"allowScripts": {
 		"esbuild": true,

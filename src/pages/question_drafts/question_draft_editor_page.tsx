@@ -1,16 +1,18 @@
 // question_draft_editor_page.tsx - route composition for one private Draft Question.
 
-import { A, useLocation, useParams } from "@solidjs/router";
+import { type JSX } from "@solidjs/web";
+import { useLocation, useParams } from "@solidjs/router";
 import {
   Show,
-  createEffect,
+  Errored,
+  Loading,
   createMemo,
-  createResource,
   createSignal,
   onCleanup,
-  onMount,
+  onSettled,
+  latest,
+  refresh,
   type Accessor,
-  type JSX,
   type Setter,
 } from "solid-js";
 
@@ -38,7 +40,10 @@ import {
 import type { QuestionType } from "../../../generated/api/QuestionType";
 import { UnsavedChangesGuard } from "../../components/unsaved_changes_guard";
 import { PleQuestionJsonEditorPage } from "../../features/ple_question_json_authoring/question_json_editor_page";
-import type { PleQuestionJsonClient } from "../../features/ple_question_json_authoring/question_json_client";
+import type {
+  PleQuestionJsonClient,
+  PleQuestionJsonRead,
+} from "../../features/ple_question_json_authoring/question_json_client";
 import type { ContentClassificationClient } from "../../api/content_classification";
 import { createPleQuestionJsonRepository } from "../../features/ple_question_json_authoring/question_json_repository";
 import {
@@ -141,6 +146,14 @@ export function GeneralFeedbackOnlyPage(props: {
     readonly reloadDraft: () => Promise<void>;
   }) => JSX.Element;
 }): JSX.Element {
+  const routeScopePublication = useRouteScopePublication();
+  const publishRouteScopeLabels = usePublishRouteScopeLabels();
+  const clearRouteScopeLabels = useClearRouteScopeLabels();
+  onSettled(() => {
+    const publication = routeScopePublication();
+    publishRouteScopeLabels(publication, { questionTitle: "Draft Question" });
+    return (): void => clearRouteScopeLabels(publication);
+  });
   const [generalFeedback, setGeneralFeedback] = createSignal(props.initial.generalFeedback);
   const [authors, setAuthors] = createSignal(props.initial.authors);
   const [hint, setHint] = createSignal(props.initial.hint);
@@ -214,8 +227,8 @@ export function GeneralFeedbackOnlyPage(props: {
       }
     },
     save: async (snapshot) => {
-      const saved = await serializeMutation(() =>
-        props.client.save(
+      await serializeMutation(async () => {
+        const saved = await props.client.save(
           props.draftQuestion,
           snapshot.metadata,
           {
@@ -225,18 +238,18 @@ export function GeneralFeedbackOnlyPage(props: {
           },
           draftQuestionEditNumber(),
           questionTypeUpdateForBackend(props.source.binding.backend, snapshot.questionType),
-        ),
-      );
-      setSavedMetadataSnapshot(snapshot);
-      setDraftQuestionEditNumber(saved.draftQuestionEditNumber);
-      setSnapshotAligned(true);
+        );
+        setDraftQuestionEditNumber(saved.draftQuestionEditNumber);
+        setSavedMetadataSnapshot(snapshot);
+        setSnapshotAligned(true);
+      });
     },
   });
   onCleanup(() => autosave.dispose());
 
-  function scheduleMetadataAutosave(): void {
+  function scheduleMetadataAutosave(edit: Partial<DraftMetadataAutosaveSnapshot>): void {
     if (!isWebwork || !snapshotAligned()) return;
-    const snapshot = metadataSnapshot();
+    const snapshot = { ...metadataSnapshot(), ...edit };
     if (
       metadataSnapshotsMatch(snapshot, savedMetadataSnapshot()) &&
       metadataAutosaveState().status !== "saving"
@@ -279,8 +292,8 @@ export function GeneralFeedbackOnlyPage(props: {
     setStatus("Saving Question metadata and support...");
     const snapshot = metadataSnapshot();
     try {
-      const saved = await serializeMutation(() =>
-        props.client.save(
+      await serializeMutation(async () => {
+        const saved = await props.client.save(
           props.draftQuestion,
           snapshot.metadata,
           {
@@ -290,11 +303,11 @@ export function GeneralFeedbackOnlyPage(props: {
           },
           draftQuestionEditNumber(),
           questionTypeUpdateForBackend(props.source.binding.backend, snapshot.questionType),
-        ),
-      );
-      setSavedMetadataSnapshot(snapshot);
-      setDraftQuestionEditNumber(saved.draftQuestionEditNumber);
-      setSnapshotAligned(true);
+        );
+        setDraftQuestionEditNumber(saved.draftQuestionEditNumber);
+        setSavedMetadataSnapshot(snapshot);
+        setSnapshotAligned(true);
+      });
       setStatus(null);
     } catch (error: unknown) {
       if (error instanceof PleQuestionGeneralFeedbackConflictError) setSnapshotAligned(false);
@@ -408,7 +421,7 @@ export function GeneralFeedbackOnlyPage(props: {
           disabled={saving()}
           onMetadataChange={(next: PleQuestionJsonRecordMetadata) => {
             setMetadata(next);
-            scheduleMetadataAutosave();
+            scheduleMetadataAutosave({ metadata: next });
           }}
         />
         <Show when={isWebwork}>
@@ -422,8 +435,9 @@ export function GeneralFeedbackOnlyPage(props: {
                 const selected = WEBWORK_QUESTION_TYPES.find(
                   (value) => value === event.currentTarget.value,
                 );
-                setQuestionType(selected ?? null);
-                scheduleMetadataAutosave();
+                const questionType = selected ?? null;
+                setQuestionType(questionType);
+                scheduleMetadataAutosave({ questionType });
               }}
             >
               <option value="">Select a WebWork Type before publication</option>
@@ -447,8 +461,9 @@ export function GeneralFeedbackOnlyPage(props: {
             value={hint() ?? ""}
             disabled={saving()}
             onInput={(event) => {
-              setHint(optionalPleManagedSupportText(event.currentTarget.value));
-              scheduleMetadataAutosave();
+              const hint = optionalPleManagedSupportText(event.currentTarget.value);
+              setHint(hint);
+              scheduleMetadataAutosave({ hint });
             }}
           />
         </label>
@@ -459,8 +474,9 @@ export function GeneralFeedbackOnlyPage(props: {
             disabled={saving()}
             aria-describedby="draft-general-feedback-help"
             onInput={(event) => {
-              setGeneralFeedback(optionalPleManagedSupportText(event.currentTarget.value));
-              scheduleMetadataAutosave();
+              const generalFeedback = optionalPleManagedSupportText(event.currentTarget.value);
+              setGeneralFeedback(generalFeedback);
+              scheduleMetadataAutosave({ generalFeedback });
             }}
           />
           <span id="draft-general-feedback-help" class="ple-question-json-authoring__help">
@@ -473,8 +489,9 @@ export function GeneralFeedbackOnlyPage(props: {
             value={workedSolution() ?? ""}
             disabled={saving()}
             onInput={(event) => {
-              setWorkedSolution(optionalPleManagedSupportText(event.currentTarget.value));
-              scheduleMetadataAutosave();
+              const workedSolution = optionalPleManagedSupportText(event.currentTarget.value);
+              setWorkedSolution(workedSolution);
+              scheduleMetadataAutosave({ workedSolution });
             }}
           />
         </label>
@@ -533,9 +550,9 @@ export function GeneralFeedbackOnlyPage(props: {
           />
         )}
       </Show>
-      <A class="quiet-link" href="/authoring/drafts">
+      <a class="quiet-link" href="/authoring/drafts">
         Return to My Drafts
-      </A>
+      </a>
     </PageFrame>
   );
 }
@@ -543,6 +560,38 @@ export function GeneralFeedbackOnlyPage(props: {
 /** Loads the private PLE Question JSON editor only after its UUID route grammar accepts the ID. */
 export function QuestionDraftEditorPage(): JSX.Element {
   const params = useParams();
+  const draftQuestionId = createMemo(() => parseDraftQuestionId(params.draftQuestionId ?? ""));
+  return (
+    <Show
+      when={latest(draftQuestionId)}
+      keyed
+      fallback={
+        <PageFrame contentClass="route-error" routeSurface="questionDraftEditorInvalid">
+          <p role="alert">Draft Question not found.</p>
+          <a class="primary-link" href="/authoring/drafts">
+            Return to My Drafts
+          </a>
+        </PageFrame>
+      }
+    >
+      {(draftQuestion) => <DraftEditorRoute draftQuestion={draftQuestion} />}
+    </Show>
+  );
+}
+
+type LoadedNativeDraft = {
+  readonly kind: "native";
+  readonly source: PleQuestionJsonRead;
+  readonly generalFeedback: PleQuestionGeneralFeedbackRead;
+};
+
+type LoadedTextDraft = {
+  readonly kind: "text";
+  readonly source: DraftSourceRead;
+  readonly generalFeedback: PleQuestionGeneralFeedbackRead;
+};
+
+function DraftEditorRoute(props: { readonly draftQuestion: DraftQuestionRouteId }): JSX.Element {
   const location = useLocation();
   const wasm = useWasmFacade();
   const client = createPleQuestionJsonClient();
@@ -550,191 +599,139 @@ export function QuestionDraftEditorPage(): JSX.Element {
   const generalFeedbackClient = createPleQuestionGeneralFeedbackClient();
   const draftPreviewClient = createDraftQuestionPreviewClient();
   const repository = createPleQuestionJsonRepository(client);
-  const routeScopePublication = useRouteScopePublication();
-  const publishRouteScopeLabels = usePublishRouteScopeLabels();
-  const clearRouteScopeLabels = useClearRouteScopeLabels();
-  let publication: ReturnType<typeof routeScopePublication> | undefined;
-  const draftQuestionId = createMemo(() => parseDraftQuestionId(params.draftQuestionId ?? ""));
   const correctionTarget = createMemo(() => correctionTargetFromSearch(location.search));
-  const [draftSource, { refetch: refetchDraftSource }] = createResource(
-    draftQuestionId,
-    async (draftQuestion) => await draftPreviewClient.loadSource(draftQuestion),
-  );
-  const [initial, { refetch }] = createResource(draftSource, async (read) => {
-    const draftQuestion = draftQuestionId();
-    if (read?.binding.backend !== "ple" || draftQuestion === null) return undefined;
+  const initial = createMemo<LoadedNativeDraft | LoadedTextDraft>(async () => {
+    const draftQuestion = props.draftQuestion;
+    const read = await draftPreviewClient.loadSource(draftQuestion);
+    if (read.binding.backend === "ple") {
+      try {
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          const [source, generalFeedback] = await Promise.all([
+            repository.load(draftQuestion),
+            generalFeedbackClient.load(draftQuestion),
+          ]);
+          if (source.draftQuestionEditNumber === generalFeedback.draftQuestionEditNumber)
+            return { kind: "native" as const, source, generalFeedback };
+        }
+      } catch {
+        // The text editor remains available when the saved Native source cannot be decoded.
+      }
+    }
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const [source, generalFeedback] = await Promise.all([
-        repository.load(draftQuestion),
-        generalFeedbackClient.load(draftQuestion),
-      ]);
-      if (source.draftQuestionEditNumber === generalFeedback.draftQuestionEditNumber) {
-        return { source, generalFeedback };
-      }
+      const source = await draftPreviewClient.loadSource(draftQuestion);
+      const generalFeedback = await generalFeedbackClient.load(draftQuestion);
+      if (source.draftQuestionEditNumber === generalFeedback.draftQuestionEditNumber)
+        return { kind: "text" as const, source, generalFeedback };
     }
-    throw new Error("Draft source and metadata changed during loading. Reload the Draft.");
+    throw new Error("Draft source and support changed during loading. Reload the Draft.");
   });
-  const [textEditorInitial, { refetch: refetchTextEditor }] = createResource(
-    draftSource,
-    async (read) => {
-      const draftQuestion = draftQuestionId();
-      if (read === undefined || draftQuestion === null) return undefined;
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        const source = await draftPreviewClient.loadSource(draftQuestion);
-        const generalFeedback = await generalFeedbackClient.load(draftQuestion);
-        if (source.draftQuestionEditNumber === generalFeedback.draftQuestionEditNumber)
-          return { source, generalFeedback };
-      }
-      throw new Error("Draft source and support changed during loading. Reload the Draft.");
-    },
-  );
-  const initialLoadFailed = createMemo(
-    () =>
-      draftSource.error !== undefined ||
-      (draftSource()?.binding.backend === "ple" &&
-        initial.error !== undefined &&
-        textEditorInitial.error !== undefined) ||
-      (textEditorInitial.error !== undefined && draftSource()?.binding.backend === "webwork"),
-  );
-  const loadedEditor = createMemo(() => initial());
-  const metadataOnlyEditor = createMemo(() => {
-    const loaded = textEditorInitial();
-    const backend = draftSource()?.binding.backend;
-    return loaded !== undefined &&
-      (backend === "webwork" || (backend === "ple" && initial.error !== undefined))
-      ? loaded
-      : undefined;
-  });
-
-  onMount(() => {
-    publication = routeScopePublication();
-  });
-  createEffect(() => {
-    if (metadataOnlyEditor() !== undefined && publication !== undefined) {
-      publishRouteScopeLabels(publication, { questionTitle: "Draft Question" });
-    } else if (
-      publication !== undefined &&
-      (initialLoadFailed() || metadataOnlyEditor() !== undefined)
-    ) {
-      clearRouteScopeLabels(publication);
-    }
-  });
-  onCleanup(() => {
-    if (publication !== undefined) clearRouteScopeLabels(publication);
-  });
+  const nativeEditor = (): LoadedNativeDraft | undefined => {
+    const loaded = initial();
+    return loaded.kind === "native" ? loaded : undefined;
+  };
+  const textEditor = (): LoadedTextDraft | undefined => {
+    const loaded = initial();
+    return loaded.kind === "text" ? loaded : undefined;
+  };
 
   return (
-    <Show
-      when={draftQuestionId()}
-      fallback={
-        <PageFrame
-          // Failure card on the content region. PageFrame still owns the stack.
-          contentClass="route-error"
-          routeSurface="questionDraftEditorInvalid"
-        >
-          <p role="alert">Draft Question not found.</p>
-          <A class="primary-link" href="/authoring/drafts">
-            Return to My Drafts
-          </A>
+    <Errored
+      fallback={(_error, reset) => (
+        <PageFrame routeSurface="questionDraftEditorLoading">
+          <section class="inline-error" role="alert">
+            <p>This Draft Question is unavailable.</p>
+            <button
+              class="quiet-action"
+              type="button"
+              onClick={() => {
+                reset();
+                void refresh(initial).catch(() => undefined);
+              }}
+            >
+              Retry
+            </button>
+          </section>
         </PageFrame>
-      }
+      )}
     >
-      <Show
-        when={loadedEditor()}
+      <Loading
         fallback={
-          <Show
-            when={metadataOnlyEditor()}
-            fallback={
-              <PageFrame routeSurface="questionDraftEditorLoading">
-                <Show
-                  when={initialLoadFailed()}
-                  fallback={
-                    <p class="calm-status" role="status">
-                      Loading private Draft Question...
-                    </p>
-                  }
-                >
-                  <section class="inline-error" role="alert">
-                    <p>This Draft Question is unavailable.</p>
-                    <button
-                      class="quiet-action"
-                      type="button"
-                      onClick={() => {
-                        void refetchDraftSource();
-                        void refetch();
-                        void refetchTextEditor();
-                      }}
-                    >
-                      Retry
-                    </button>
-                  </section>
-                </Show>
-              </PageFrame>
-            }
-          >
-            {(generalFeedback) => (
-              <GeneralFeedbackOnlyPage
-                draftQuestion={draftQuestionId()!}
-                initial={generalFeedback().generalFeedback}
-                source={generalFeedback().source}
-                client={generalFeedbackClient}
-                correctionClient={draftPreviewClient}
-                correctionParent={correctionTarget()}
-                classificationClient={classificationClient}
-                publishDraft={(draftQuestion, request, editNumber) =>
-                  client.publish(draftQuestion, request, editNumber)
-                }
-                allowNewLineagePublication={!correctionContextRequested(location.search)}
-                allowSelfAuthorship={
-                  generalFeedback().generalFeedback.parentPublishedQuestionRevisionTuple === null
-                }
-                renderSourceEditor={({
-                  draftQuestionEditNumber,
-                  setDraftQuestionEditNumber,
-                  onSavedStateChange,
-                  registerReload,
-                  registerFlush,
-                  serializeMutation,
-                  isDraftSaved,
-                  reloadDraft,
-                }) => (
-                  <WebworkDraftSourceEditor
-                    draftQuestion={draftQuestionId()!}
-                    initial={generalFeedback().source}
-                    editNumber={draftQuestionEditNumber}
-                    setEditNumber={setDraftQuestionEditNumber}
-                    client={draftPreviewClient}
-                    responseValidator={wasm}
-                    onSavedStateChange={onSavedStateChange}
-                    isDraftSaved={isDraftSaved}
-                    serializeMutation={serializeMutation}
-                    registerReload={registerReload}
-                    registerFlush={registerFlush}
-                    reloadDraft={reloadDraft}
-                  />
-                )}
-              />
-            )}
-          </Show>
+          <PageFrame routeSurface="questionDraftEditorLoading">
+            <p class="calm-status" role="status">
+              Loading private Draft Question...
+            </p>
+          </PageFrame>
         }
       >
-        {(loaded) => (
-          <PleQuestionJsonEditorPage
-            draftQuestion={draftQuestionId()!}
-            initial={loaded().source}
-            initialGeneralFeedback={loaded().generalFeedback}
-            generalFeedbackClient={generalFeedbackClient}
-            repository={repository}
-            questionImageClient={client}
-            classificationClient={classificationClient}
-            responseValidator={wasm}
-            correctionParent={correctionTarget()}
-            allowSelfAuthorship={
-              loaded().generalFeedback.parentPublishedQuestionRevisionTuple === null
-            }
-          />
-        )}
-      </Show>
-    </Show>
+        <Show
+          when={nativeEditor()}
+          keyed
+          fallback={
+            <Show when={textEditor()} keyed>
+              {(loaded) => (
+                <GeneralFeedbackOnlyPage
+                  draftQuestion={props.draftQuestion}
+                  initial={loaded.generalFeedback}
+                  source={loaded.source}
+                  client={generalFeedbackClient}
+                  correctionClient={draftPreviewClient}
+                  correctionParent={correctionTarget()}
+                  classificationClient={classificationClient}
+                  publishDraft={(draftQuestion, request, editNumber) =>
+                    client.publish(draftQuestion, request, editNumber)
+                  }
+                  allowNewLineagePublication={!correctionContextRequested(location.search)}
+                  allowSelfAuthorship={
+                    loaded.generalFeedback.parentPublishedQuestionRevisionTuple === null
+                  }
+                  renderSourceEditor={({
+                    draftQuestionEditNumber,
+                    setDraftQuestionEditNumber,
+                    onSavedStateChange,
+                    registerReload,
+                    registerFlush,
+                    serializeMutation,
+                    isDraftSaved,
+                    reloadDraft,
+                  }) => (
+                    <WebworkDraftSourceEditor
+                      draftQuestion={props.draftQuestion}
+                      initial={loaded.source}
+                      editNumber={draftQuestionEditNumber}
+                      setEditNumber={setDraftQuestionEditNumber}
+                      client={draftPreviewClient}
+                      responseValidator={wasm}
+                      onSavedStateChange={onSavedStateChange}
+                      isDraftSaved={isDraftSaved}
+                      serializeMutation={serializeMutation}
+                      registerReload={registerReload}
+                      registerFlush={registerFlush}
+                      reloadDraft={reloadDraft}
+                    />
+                  )}
+                />
+              )}
+            </Show>
+          }
+        >
+          {(loaded) => (
+            <PleQuestionJsonEditorPage
+              draftQuestion={props.draftQuestion}
+              initial={loaded.source}
+              initialGeneralFeedback={loaded.generalFeedback}
+              generalFeedbackClient={generalFeedbackClient}
+              repository={repository}
+              questionImageClient={client}
+              classificationClient={classificationClient}
+              responseValidator={wasm}
+              correctionParent={correctionTarget()}
+              allowSelfAuthorship={
+                loaded.generalFeedback.parentPublishedQuestionRevisionTuple === null
+              }
+            />
+          )}
+        </Show>
+      </Loading>
+    </Errored>
   );
 }

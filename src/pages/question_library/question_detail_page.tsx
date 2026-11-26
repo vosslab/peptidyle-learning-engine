@@ -1,16 +1,8 @@
 // question_detail_page.tsx - safe current Question Details and Question Revision lineage View.
 
-import { A, useLocation, useNavigate, useParams } from "@solidjs/router";
-import {
-  createEffect,
-  createResource,
-  createSignal,
-  onCleanup,
-  onMount,
-  Show,
-  Suspense,
-  type JSX,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { useLocation, useNavigate, useParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
 
 import type { QuestionDetails } from "../../../generated/api/QuestionDetails";
 import type { PublishedQuestionId } from "../../../generated/api/PublishedQuestionId";
@@ -25,6 +17,7 @@ import type {
 import { ApiRequestError } from "../../api/http_client/error";
 import { createQuestionLibraryRepository } from "../../api/question_library_repository";
 import { CopyableQuestionId } from "../../components/copyable_question_id";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import { PageFrame } from "../../components/page_frame/page_frame";
 import { BloomClassificationText } from "../../components/bloom_classification";
 import { OpaqueWebworkPreviewFrame } from "../../components/opaque_webwork_preview_frame";
@@ -74,7 +67,7 @@ function QuestionForkControl(props: {
     | { readonly sourceRevisionTuple: PublishedQuestionRevisionTuple; readonly key: string }
     | undefined;
   let disposed = false;
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
 
@@ -116,7 +109,7 @@ function QuestionForkControl(props: {
     <section
       class="question-fork-control"
       aria-label="Fork this Published Question"
-      aria-busy={forking()}
+      aria-busy={forking() ? "true" : "false"}
     >
       <h2>Fork this Published Question</h2>
       <p>
@@ -241,7 +234,7 @@ export interface QuestionArchiveControlProps {
 }
 
 export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.Element {
-  const [lineage, { mutate: mutateLineage, refetch: refetchLineage }] = createResource(
+  const lineage = createKeyedCollectionRead(
     () => props.questionId,
     async (questionId): Promise<QuestionLineageLoad> => {
       try {
@@ -257,7 +250,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
   const [archiveNotice, setArchiveNotice] = createSignal<ArchiveNotice>();
   const [recoveryUnavailable, setRecoveryUnavailable] = createSignal(false);
   const readyLineage = (): LoadedQuestionLineage | undefined => {
-    const loaded = lineage();
+    const loaded = lineage.value();
     return loaded?.kind === "ready" ? loaded.value : undefined;
   };
   const archiveLineage = (): LoadedQuestionLineage | undefined => {
@@ -276,7 +269,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
   }
 
   async function archivePublishedQuestion(): Promise<void> {
-    const currentLineage = lineage();
+    const currentLineage = lineage.value();
     if (
       currentLineage?.kind !== "ready" ||
       !currentLineage.value.viewerMayArchive ||
@@ -292,12 +285,13 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
     try {
       // ASVS 8.2.1, 8.2.2, 8.3.1: this UI gate is only an affordance. The
       // server reauthorizes the current Instructor, exact Question, and owner.
+      const questionId = props.questionId;
       const transition = await props.client.archiveQuestion(
-        props.questionId,
+        questionId,
         archiveConfirmation(),
         currentLineage.value.questionAvailabilityEditNumber,
       );
-      mutateLineage({
+      lineage.update(questionId, () => ({
         kind: "ready",
         value: {
           summary: {
@@ -308,7 +302,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
           viewerMayEditMetadata: currentLineage.value.viewerMayEditMetadata,
           questionAvailabilityEditNumber: transition.questionAvailabilityEditNumber,
         },
-      });
+      }));
       setArchiveOpen(false);
       setArchiveConfirmation("");
       setArchiveNotice({
@@ -319,7 +313,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
       // ASVS 16.5.1, 16.5.3: preserve a fail-closed action and expose only
       // status-classified recovery copy, never a response body or internal detail.
       if (error instanceof ApiRequestError && [404, 409, 412, 422].includes(error.status)) {
-        const refreshed = await refetchLineage();
+        const refreshed = await lineage.reload();
         if (refreshed?.kind !== "ready") {
           setRecoveryUnavailable(true);
           setArchiveOpen(false);
@@ -361,7 +355,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
   }
 
   async function restorePublishedQuestion(): Promise<void> {
-    const current = lineage();
+    const current = lineage.value();
     if (
       current?.kind !== "ready" ||
       current.value.summary.availability.availability !== "archived" ||
@@ -371,11 +365,12 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
     setArchiving(true);
     setArchiveNotice(undefined);
     try {
+      const questionId = props.questionId;
       const transition = await props.client.restoreQuestion(
-        props.questionId,
+        questionId,
         current.value.questionAvailabilityEditNumber,
       );
-      mutateLineage({
+      lineage.update(questionId, () => ({
         kind: "ready",
         value: {
           ...current.value,
@@ -385,7 +380,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
           },
           questionAvailabilityEditNumber: transition.questionAvailabilityEditNumber,
         },
-      });
+      }));
       setArchiveNotice({
         kind: "status",
         text: "Published Question restored to normal availability.",
@@ -402,7 +397,7 @@ export function QuestionArchiveControl(props: QuestionArchiveControlProps): JSX.
 
   return (
     <>
-      <Show when={lineage()?.kind === "error" && !recoveryUnavailable()}>
+      <Show when={lineage.value()?.kind === "error" && !recoveryUnavailable()}>
         <p class="question-archive-unavailable" role="status">
           Archive controls are unavailable. Reload the page to try again.
         </p>
@@ -521,7 +516,7 @@ function QuestionCorrectionDraftControl(props: {
   const [creating, setCreating] = createSignal(false);
   const [error, setError] = createSignal("");
   let disposed = false;
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
 
@@ -579,113 +574,72 @@ export function QuestionDetailPage(): JSX.Element {
     const state = session.state();
     return state.kind === "authenticated" && state.session.account.userRole === "instructor";
   };
-  const [metadataReload, setMetadataReload] = createSignal(0);
-  const [detailSource, { refetch: refetchDetail }] = createResource(
-    () => {
-      metadataReload();
-      const questionId = params["questionId"];
-      if (questionId === undefined || parseQuestionRouteId(questionId) === null) {
-        throw new Error("The Question ID address is incomplete.");
-      }
-      const revisionNumber = questionRevisionNumberFromSearch(location.search);
-      return { questionId, revisionNumber };
-    },
-    async ({ questionId, revisionNumber }) => {
-      const tuple =
-        revisionNumber === undefined
-          ? (await applicationApi.client.resolveQuestion(questionId)).publishedQuestionRevisionTuple
-          : { publishedQuestionId: questionId, revisionNumber };
-      return {
-        questionId,
-        revisionNumber,
-        value: await applicationApi.client.getQuestionRevision(tuple),
-      };
-    },
-  );
-  const detail = (): QuestionDetails | undefined => {
-    const loaded = detailSource.latest;
-    return loaded !== undefined &&
-      loaded.questionId === params["questionId"] &&
-      loaded.revisionNumber === questionRevisionNumberFromSearch(location.search)
-      ? loaded.value
-      : undefined;
-  };
-  function publishLoadedQuestionTitle(): void {
+
+  const detailKey = createMemo(() => ({
+    questionId: params["questionId"],
+    search: location.search,
+  }));
+  const detailRead = createKeyedCollectionRead(detailKey, async ({ questionId, search }) => {
+    if (questionId === undefined || parseQuestionRouteId(questionId) === null) {
+      throw new Error("The Question ID address is incomplete.");
+    }
+    const revisionNumber = questionRevisionNumberFromSearch(search);
+    const tuple =
+      revisionNumber === undefined
+        ? (await applicationApi.client.resolveQuestion(questionId)).publishedQuestionRevisionTuple
+        : { publishedQuestionId: questionId, revisionNumber };
+    return applicationApi.client.getQuestionRevision(tuple);
+  });
+  const detail = detailRead.value;
+  const refetchDetail = detailRead.reload;
+  const loadedTitle = (): string | undefined => detail()?.summary.metadata.questionTitle;
+  function publishLoadedQuestionTitle(title: string | undefined): void {
     if (publication === undefined) return;
-    const title = detail()?.summary.metadata.questionTitle;
     if (title === undefined || title.length === 0) {
       clearRouteScopeLabels(publication);
       return;
     }
     publishRouteScopeLabels(publication, { libraryObjectTitle: title });
   }
-  onMount(() => {
-    publication = routeScopePublication();
-    publishLoadedQuestionTitle();
+  onSettled(() => {
+    const owner = routeScopePublication();
+    publication = owner;
+    publishLoadedQuestionTitle(loadedTitle());
+    return (): void => clearRouteScopeLabels(owner);
   });
-  createEffect(() => {
-    publishLoadedQuestionTitle();
-  });
-  onCleanup(() => {
-    if (publication !== undefined) clearRouteScopeLabels(publication);
-  });
+  createEffect(loadedTitle, publishLoadedQuestionTitle);
   return (
     <PageFrame routeSurface="questionDetail">
-      <A class="quiet-link" href="/library/browse">
+      <a class="quiet-link" href="/library/browse">
         Return to Browse Question Library
-      </A>
-      <Suspense
-        fallback={
-          <p class="loading-state" role="status">
-            Loading question...
+      </a>
+      <Show when={detailRead.loading() && !detail()}>
+        <p class="loading-state" role="status">
+          Loading question...
+        </p>
+      </Show>
+      <Show when={detailRead.error() !== undefined}>
+        <section class="route-error" role="alert">
+          <h2>{detail() ? "Question refresh failed" : "Question unavailable"}</h2>
+          <p>
+            {detail()
+              ? "The current Question is still available. Retry to load the latest changes."
+              : "Return to the library and try again."}
           </p>
-        }
-      >
-        <Show
-          when={detail()}
-          fallback={
-            <section class="route-error" role="alert">
-              <h2>Question unavailable</h2>
-              <p>Return to the library and try again.</p>
-            </section>
-          }
-        >
-          {(record) => (
-            <article>
-              <section aria-label="Question prompt">
-                <Show
-                  when={record().summary.backend === "webwork"}
-                  fallback={
-                    <QuestionPromptRenderer
-                      blocks={record().prompt.blocks}
-                      publishedQuestionRevisionTuple={
-                        record().summary.publishedQuestionRevisionTuple
-                      }
-                      questionImageUrl={(asset) =>
-                        new URL(
-                          applicationApi.client.questionImageUrl(
-                            record().summary.publishedQuestionRevisionTuple,
-                            asset.questionImageAssetId,
-                          ),
-                          window.location.origin,
-                        )
-                      }
-                    />
-                  }
-                >
-                  <OpaqueWebworkPreviewFrame
-                    class="question-library-webwork-preview"
-                    src={applicationApi.client.questionRevisionPreviewDocumentUrl(
-                      record().summary.publishedQuestionRevisionTuple,
-                    )}
-                    title={`Generated example for ${record().summary.metadata.questionTitle}, Revision ${record().summary.publishedQuestionRevisionTuple.revisionNumber}`}
-                  />
-                </Show>
-              </section>
-              <Show when={record().responsePreview}>
-                {(preview) => (
-                  <QuestionResponsePreviewControl
-                    preview={preview()}
+          <button type="button" onClick={() => void refetchDetail()}>
+            Retry Question
+          </button>
+        </section>
+      </Show>
+      <Show when={detail()}>
+        {(record) => (
+          <article>
+            <section aria-label="Question prompt">
+              <Show
+                when={record().summary.backend === "webwork"}
+                fallback={
+                  <QuestionPromptRenderer
+                    blocks={record().prompt.blocks}
                     publishedQuestionRevisionTuple={record().summary.publishedQuestionRevisionTuple}
                     questionImageUrl={(asset) =>
                       new URL(
@@ -697,118 +651,140 @@ export function QuestionDetailPage(): JSX.Element {
                       )
                     }
                   />
-                )}
-              </Show>
-              <section class="question-detail-description" aria-label="Question Description">
-                <h2>Question Description</h2>
-                <p>{record().summary.metadata.questionDescription}</p>
-              </section>
-              <QuestionMetadataEditor
-                detail={record()}
-                onSaved={() => setMetadataReload((count) => count + 1)}
-              />
-              <section class="question-detail-support" aria-label="Question details and actions">
-                <CopyableQuestionId
-                  questionTitle={record().summary.metadata.questionTitle}
-                  displayId={record().summary.questionId}
+                }
+              >
+                <OpaqueWebworkPreviewFrame
+                  class="question-library-webwork-preview"
+                  src={applicationApi.client.questionRevisionPreviewDocumentUrl(
+                    record().summary.publishedQuestionRevisionTuple,
+                  )}
+                  title={`Generated example for ${record().summary.metadata.questionTitle}, Revision ${record().summary.publishedQuestionRevisionTuple.revisionNumber}`}
                 />
-                <dl class="question-detail-metadata">
-                  <div>
-                    <dt>Authors</dt>
-                    <dd>
-                      {record().summary.authorship.authors.map((author, index) => (
-                        <>
-                          {index > 0 ? ", " : ""}
-                          <Show when={author.accountId} fallback={author.displayName}>
-                            {(accountId) => (
-                              <InstructorProfileLink
-                                accountId={accountId()}
-                                displayName={author.displayName}
-                              />
-                            )}
-                          </Show>
-                        </>
-                      ))}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Backend</dt>
-                    <dd>{record().summary.backend}</dd>
-                  </div>
-                  <div>
-                    <dt>Discipline</dt>
-                    <dd>
-                      {record().disciplineName}
-                      <Show when={record().disciplineIsRetired}> (retired)</Show>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Subject</dt>
-                    <dd>{record().subjectName}</dd>
-                  </div>
-                  <Show when={webworkFormatLabel(record().summary.questionFormat)}>
-                    {(format) => (
-                      <div>
-                        <dt>Format</dt>
-                        <dd>{format()}</dd>
-                      </div>
-                    )}
-                  </Show>
-                  <div>
-                    <dt>Revision</dt>
-                    <dd>{record().summary.publishedQuestionRevisionTuple.revisionNumber}</dd>
-                  </div>
-                  <div>
-                    <dt>Bloom Classification</dt>
-                    <dd>
-                      <BloomClassificationText bloom={record().summary.bloom} />
-                    </dd>
-                  </div>
-                </dl>
-                <Show
-                  when={
-                    record().summary.backend === "webwork" ||
-                    record().prompt.kind === "generatedExample"
+              </Show>
+            </section>
+            <Show when={record().responsePreview}>
+              {(preview) => (
+                <QuestionResponsePreviewControl
+                  preview={preview()}
+                  publishedQuestionRevisionTuple={record().summary.publishedQuestionRevisionTuple}
+                  questionImageUrl={(asset) =>
+                    new URL(
+                      applicationApi.client.questionImageUrl(
+                        record().summary.publishedQuestionRevisionTuple,
+                        asset.questionImageAssetId,
+                      ),
+                      window.location.origin,
+                    )
                   }
-                >
-                  <aside class="question-library-generated-example" aria-label="Generated example">
-                    <strong>Generated example</strong>
-                    <p>
-                      This example uses resolved values for Question Library viewing. Assigned
-                      versions may use different values.
-                    </p>
-                  </aside>
-                </Show>
-                <Show when={mayMutateLibrary()}>
-                  <div class="question-detail-support-actions">
-                    <QuestionStarControl questionId={record().summary.questionId} />
-                    <QuestionWatchControl questionId={record().summary.questionId} />
-                  </div>
-                </Show>
-              </section>
-              <QuestionStatisticsPanel evidence={record().evidence} onRefresh={refetchDetail} />
-              <QuestionUsePanel usage={record().usage} onRefresh={refetchDetail} />
-              <QuestionArchiveControl
-                client={applicationApi.client}
-                questionId={record().summary.questionId}
-                renderAvailableAction={() => (
-                  <Show when={mayMutateLibrary()}>
-                    <QuestionPoolFromQuestionControl detail={record()} />
-                  </Show>
-                )}
-                renderCorrectionAction={(sourceRevisionTuple) => (
-                  <QuestionCorrectionDraftControl sourceRevisionTuple={sourceRevisionTuple} />
-                )}
-              />
-              <Show when={mayMutateLibrary()}>
-                <QuestionForkControl
-                  sourceRevisionTuple={record().summary.publishedQuestionRevisionTuple}
                 />
+              )}
+            </Show>
+            <section class="question-detail-description" aria-label="Question Description">
+              <h2>Question Description</h2>
+              <p>{record().summary.metadata.questionDescription}</p>
+            </section>
+            <QuestionMetadataEditor detail={record()} onSaved={() => void refetchDetail()} />
+            <section class="question-detail-support" aria-label="Question details and actions">
+              <CopyableQuestionId
+                questionTitle={record().summary.metadata.questionTitle}
+                displayId={record().summary.questionId}
+              />
+              <dl class="question-detail-metadata">
+                <div>
+                  <dt>Authors</dt>
+                  <dd>
+                    {record().summary.authorship.authors.map((author, index) => (
+                      <>
+                        {index > 0 ? ", " : ""}
+                        <Show when={author.accountId} fallback={author.displayName}>
+                          {(accountId) => (
+                            <InstructorProfileLink
+                              accountId={accountId()}
+                              displayName={author.displayName}
+                            />
+                          )}
+                        </Show>
+                      </>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Backend</dt>
+                  <dd>{record().summary.backend}</dd>
+                </div>
+                <div>
+                  <dt>Discipline</dt>
+                  <dd>
+                    {record().disciplineName}
+                    <Show when={record().disciplineIsRetired}> (retired)</Show>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Subject</dt>
+                  <dd>{record().subjectName}</dd>
+                </div>
+                <Show when={webworkFormatLabel(record().summary.questionFormat)}>
+                  {(format) => (
+                    <div>
+                      <dt>Format</dt>
+                      <dd>{format()}</dd>
+                    </div>
+                  )}
+                </Show>
+                <div>
+                  <dt>Revision</dt>
+                  <dd>{record().summary.publishedQuestionRevisionTuple.revisionNumber}</dd>
+                </div>
+                <div>
+                  <dt>Bloom Classification</dt>
+                  <dd>
+                    <BloomClassificationText bloom={record().summary.bloom} />
+                  </dd>
+                </div>
+              </dl>
+              <Show
+                when={
+                  record().summary.backend === "webwork" ||
+                  record().prompt.kind === "generatedExample"
+                }
+              >
+                <aside class="question-library-generated-example" aria-label="Generated example">
+                  <strong>Generated example</strong>
+                  <p>
+                    This example uses resolved values for Question Library viewing. Assigned
+                    versions may use different values.
+                  </p>
+                </aside>
               </Show>
-            </article>
-          )}
-        </Show>
-      </Suspense>
+              <Show when={mayMutateLibrary()}>
+                <div class="question-detail-support-actions">
+                  <QuestionStarControl questionId={record().summary.questionId} />
+                  <QuestionWatchControl questionId={record().summary.questionId} />
+                </div>
+              </Show>
+            </section>
+            <QuestionStatisticsPanel evidence={record().evidence} onRefresh={refetchDetail} />
+            <QuestionUsePanel usage={record().usage} onRefresh={refetchDetail} />
+            <QuestionArchiveControl
+              client={applicationApi.client}
+              questionId={record().summary.questionId}
+              renderAvailableAction={() => (
+                <Show when={mayMutateLibrary()}>
+                  <QuestionPoolFromQuestionControl detail={record()} />
+                </Show>
+              )}
+              renderCorrectionAction={(sourceRevisionTuple) => (
+                <QuestionCorrectionDraftControl sourceRevisionTuple={sourceRevisionTuple} />
+              )}
+            />
+            <Show when={mayMutateLibrary()}>
+              <QuestionForkControl
+                sourceRevisionTuple={record().summary.publishedQuestionRevisionTuple}
+              />
+            </Show>
+          </article>
+        )}
+      </Show>
     </PageFrame>
   );
 }

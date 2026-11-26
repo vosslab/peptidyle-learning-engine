@@ -108,9 +108,10 @@ process is active and inspect the exact path and owner. For the workspace target
 workspace build cache is intended. Do not automatically delete temporary targets or broadly clean
 other caches. Cargo cleanup does not remove source, Git state, `node_modules`, or Podman data.
 
-The check gates are deliberately not product builds. The vendored `./check_codebase.sh` owns the
-TypeScript typechecks, ESLint, Prettier, and Node tests. The repository-owned `./check_rust.sh`
-owns Rust-generated browser contracts, Rust formatting, default and all-feature
+The check gates are deliberately not product builds. The vendored `./check_codebase.sh` runs two
+strict TypeScript checks for the application and for configuration, tests, and tools. It also runs
+typed Oxlint, Prettier, and Node tests. The repository-owned `./check_rust.sh` owns Rust-generated
+browser contracts, Rust formatting, default and all-feature
 compilation, strict Clippy, workspace tests and doctests, and the browser WebAssembly target check.
 Keeping them separate prevents a vendored codebase-gate refresh from silently removing Rust
 verification.

@@ -1,6 +1,7 @@
 // Instructor workflow for creating one reusable Published Question Pool.
 
-import { createMemo, Show, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, Show, createSignal, onSettled } from "solid-js";
 
 import { MAX_QUESTION_POOL_ITEMS_PER_ASSESSMENT_ENTRY } from "../../generated/api/MAX_QUESTION_POOL_ITEMS_PER_ASSESSMENT_ENTRY";
 import type { PublishedQuestionId } from "../../generated/api/PublishedQuestionId";
@@ -96,27 +97,28 @@ export function QuestionPoolCreateDialog(props: QuestionPoolCreateDialogProps): 
       (selection()?.questions.length ?? 0) > 0);
   let reviewHeading: HTMLHeadingElement | undefined;
   let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-  });
   const pickerSources = questionLibraryPickerSources(false);
   const basePickerRepository = questionLibraryPickerRepository(
     props.questionLibrary,
     props.questionLibrary,
   );
 
-  onMount(() => {
-    if (!sourceBound) return;
-    props.onTaskPhaseChange(true);
-    queueMicrotask(() => reviewHeading?.focus());
-    void loadStartingContext().catch((cause: unknown) => {
-      if (!disposed)
-        setError(
-          cause instanceof QuestionPoolSelectionError
-            ? cause.message
-            : "Pool eligibility could not be loaded. Try again.",
-        );
-    });
+  onSettled(() => {
+    if (sourceBound) {
+      props.onTaskPhaseChange(true);
+      queueMicrotask(() => reviewHeading?.focus());
+      void loadStartingContext().catch((cause: unknown) => {
+        if (!disposed)
+          setError(
+            cause instanceof QuestionPoolSelectionError
+              ? cause.message
+              : "Pool eligibility could not be loaded. Try again.",
+          );
+      });
+    }
+    return (): void => {
+      disposed = true;
+    };
   });
 
   async function loadStartingContext(): Promise<QuestionPoolStartingContext> {

@@ -1,7 +1,9 @@
 // Student-owned, disclosed Question outcomes across every enrolled Course.
 
 import { useNavigate } from "@solidjs/router";
-import { Show, createResource, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { StudentCourseResponseStats } from "../../api/student_course_response_stats";
 import type { LiveStudentCourseLandingSummary } from "../../api/live_student_course_landing";
@@ -125,30 +127,33 @@ function responseContent(
 export function StudentResponseStatsPage(): JSX.Element {
   const api = useApplicationApi();
   const navigate = useNavigate();
-  const [responses, { refetch }] = createResource(async () => {
-    // ASVS 8.2.2: use only Courses and disclosed Question outcomes returned for this session.
-    const currentCourses = await api.client.listLiveStudentCourses();
-    const collection = await loadStudentCrossCourseCollection<ResponseRow>(
-      currentCourses,
-      async (course) => {
-        const stats = await api.client.getStudentCourseResponseStats(course.id);
-        return stats.questions.map((question) => ({ course, question }));
-      },
-    );
-    return {
-      ...collection,
-      courseCount: currentCourses.length,
-    };
-  });
+  const responses = createKeyedCollectionRead(
+    () => true,
+    async () => {
+      // ASVS 8.2.2: use only Courses and disclosed Question outcomes returned for this session.
+      const currentCourses = await api.client.listLiveStudentCourses();
+      const collection = await loadStudentCrossCourseCollection<ResponseRow>(
+        currentCourses,
+        async (course) => {
+          const stats = await api.client.getStudentCourseResponseStats(course.id);
+          return stats.questions.map((question) => ({ course, question }));
+        },
+      );
+      return {
+        ...collection,
+        courseCount: currentCourses.length,
+      };
+    },
+  );
   const search = createLocalCompleteSearch(
     {
       rows: () => {
-        const value = responses();
+        const value = responses.value();
         return value === undefined ? undefined : value.rows;
       },
-      loading: () => responses.loading,
-      error: (): unknown => responses.error,
-      refetchSource: refetch,
+      loading: responses.loading,
+      error: responses.error,
+      refetchSource: responses.reload,
     },
     {
       fields: responseFields,
@@ -161,11 +166,11 @@ export function StudentResponseStatsPage(): JSX.Element {
 
   return (
     <PageFrame routeSurface="studentResponseStats">
-      <Show when={(responses()?.failedCourses.length ?? 0) > 0}>
+      <Show when={(responses.value()?.failedCourses.length ?? 0) > 0}>
         <p class="route-error" role="alert">
           Some Response Stats could not be loaded. Results are partial. Try again for{" "}
-          {responses()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
-          <button type="button" onClick={() => void refetch()}>
+          {responses.value()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
+          <button type="button" onClick={() => void responses.reload()}>
             Retry Response Stats
           </button>
         </p>
@@ -179,9 +184,9 @@ export function StudentResponseStatsPage(): JSX.Element {
           get emptyState() {
             return {
               title:
-                responses()?.courseCount === 0
+                responses.value()?.courseCount === 0
                   ? "You are not enrolled in any Courses."
-                  : (responses()?.failedCourses.length ?? 0) > 0
+                  : (responses.value()?.failedCourses.length ?? 0) > 0
                     ? "No matching Question outcomes in the Courses that loaded. Results are partial."
                     : "No Question outcomes match your search.",
             };

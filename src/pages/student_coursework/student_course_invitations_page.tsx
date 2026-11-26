@@ -1,7 +1,7 @@
 // Student-owned pending course invitation index.
 
-import { A } from "@solidjs/router";
-import { createResource, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { LiveStudentCourseInvitationSummary } from "../../api/live_student_course_landing";
 import { useApplicationApi } from "../../api/application_api";
@@ -44,17 +44,19 @@ function invitationContent(invitation: LiveStudentCourseInvitationSummary): Reco
 /** Lists only pending course invitations addressed to the signed-in Student. */
 export function StudentCourseInvitationsPage(): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [invitations, { refetch }] = createResource(async () =>
-    byStudentCourseNameThenId(
-      await applicationApi.client.listPendingLiveStudentCourseInvitations(),
-    ),
+  const invitations = createKeyedCollectionRead(
+    () => true,
+    async () =>
+      byStudentCourseNameThenId(
+        await applicationApi.client.listPendingLiveStudentCourseInvitations(),
+      ),
   );
   const invitationSearch = createLocalCompleteSearch(
     {
-      rows: invitations,
-      loading: () => invitations.loading,
-      error: (): unknown => invitations.error,
-      refetchSource: refetch,
+      rows: invitations.value,
+      loading: invitations.loading,
+      error: invitations.error,
+      refetchSource: invitations.reload,
     },
     {
       fields: studentInvitationFields,
@@ -67,9 +69,9 @@ export function StudentCourseInvitationsPage(): JSX.Element {
 
   return (
     <PageFrame routeSurface="studentCourseInvitations">
-      <A class="quiet-link" href="/student/courses">
+      <a class="quiet-link" href="/student/courses">
         Your courses
-      </A>
+      </a>
       <SearchBlock
         layout="above"
         controls={

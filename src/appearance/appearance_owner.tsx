@@ -1,15 +1,7 @@
 // appearance_owner.tsx - the sole document-level Theme and display-mode owner.
 
-import {
-  createEffect,
-  createMemo,
-  createResource,
-  createRenderEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-  type JSX,
-} from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { AccountId } from "../../generated/api/AccountId";
 import type { CourseInstanceId } from "../../generated/api/CourseInstanceId";
@@ -41,6 +33,10 @@ export interface AppearanceOwnerProps {
   readonly children: JSX.Element;
 }
 
+type SettingsLoad =
+  | { readonly kind: "ready"; readonly value: AccountScopedSettings }
+  | { readonly kind: "error"; readonly accountId: AccountId };
+
 interface CourseThemePreview {
   readonly courseInstanceId: CourseInstanceId;
   readonly theme: Theme;
@@ -70,7 +66,6 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
   const routeScopeIdentity = useRouteScopeIdentityAccessor();
   const routeScopeLoadState = useRouteScopeLoadState();
   const [browserMode, setBrowserMode] = createSignal<DisplayMode>(browserDisplayMode());
-  const [browserMedia, setBrowserMedia] = createSignal<MediaQueryList>();
   const authenticatedAccountId = createMemo(() => {
     const state = session.state();
     return state.kind === "authenticated" ? state.session.account.id : undefined;
@@ -79,16 +74,35 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
     const state = session.state();
     return state.kind === "authenticated" && state.session.account.userRole === "instructor";
   });
-  const [settingsLoad, { mutate: setSettingsLoad }] = createResource(
-    authenticatedAccountId,
-    async (accountId): Promise<AccountScopedSettings> => ({
-      accountId,
-      settings: await applicationApi.client.getAccountSettings(),
-    }),
-  );
-  const settings = createMemo(() =>
-    settingsForCurrentAccount(settingsLoad(), authenticatedAccountId()),
-  );
+  const [settingsLoad, setSettingsLoad] = createSignal<SettingsLoad>();
+  let settingsRequest = 0;
+  createEffect(authenticatedAccountId, (accountId) => {
+    const request = ++settingsRequest;
+    setSettingsLoad(undefined);
+    if (accountId === undefined) return;
+    void applicationApi.client.getAccountSettings().then(
+      (settings) => {
+        if (request === settingsRequest && authenticatedAccountId() === accountId) {
+          setSettingsLoad({ kind: "ready", value: { accountId, settings } });
+        }
+      },
+      () => {
+        if (request === settingsRequest && authenticatedAccountId() === accountId) {
+          setSettingsLoad({ kind: "error", accountId });
+        }
+      },
+    );
+    return (): void => {
+      settingsRequest += 1;
+    };
+  });
+  const settings = createMemo(() => {
+    const load = settingsLoad();
+    return settingsForCurrentAccount(
+      load?.kind === "ready" ? load.value : undefined,
+      authenticatedAccountId(),
+    );
+  });
   const routeTheme = createMemo(() => {
     const data = routeData();
     if (data === undefined) return undefined;
@@ -116,12 +130,14 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
     }
     setCoursePreview({ courseInstanceId, theme });
   };
-  createEffect(() => {
-    if (coursePreview()?.courseInstanceId !== currentCourseInstanceId())
-      setCoursePreview(undefined);
-  });
-  createEffect(() => {
-    authenticatedAccountId();
+  createEffect(
+    () => [coursePreview(), currentCourseInstanceId()] as const,
+    ([preview, courseInstanceId]) => {
+      if (preview !== undefined && preview.courseInstanceId !== courseInstanceId)
+        setCoursePreview(undefined);
+    },
+  );
+  createEffect(authenticatedAccountId, () => {
     setBusy(false);
     setMutationError(undefined);
   });
@@ -144,56 +160,59 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
     return { theme, mode, tokens: themeTokens(theme, mode) };
   });
   const settingsState = createMemo<AppearanceSettingsState>(() => {
-    if (authenticatedAccountId() === undefined) return "idle";
-    if (settingsLoad.loading) return "loading";
-    return settingsLoad.error === undefined ? "ready" : "error";
+    const accountId = authenticatedAccountId();
+    if (accountId === undefined) return "idle";
+    if (settings() !== undefined) return "ready";
+    const load = settingsLoad();
+    return load?.kind === "error" && load.accountId === accountId ? "error" : "loading";
   });
   const currentAppearanceCanPaint = createMemo(() => {
     if (session.state().kind === "loading") return false;
     if (authenticatedAccountId() === undefined) return true;
-    if (settings() === undefined && settingsLoad.error === undefined) return false;
+    if (settingsState() === "loading") return false;
     const scope = routeScopeIdentity();
     if (scope.kind === "product" || scope.kind === "invalid") return true;
     return routeData() !== undefined || routeScopeLoadState() === "rejected";
   });
   const [readyAccountId, setReadyAccountId] = createSignal<AccountId>();
-  createEffect(() => {
-    const accountId = authenticatedAccountId();
-    if (accountId === undefined) {
-      setReadyAccountId(undefined);
-      return;
-    }
-    if (currentAppearanceCanPaint()) setReadyAccountId(accountId);
-  });
+  createEffect(
+    () => [authenticatedAccountId(), currentAppearanceCanPaint()] as const,
+    ([accountId, canPaint]) => {
+      if (accountId === undefined || canPaint) setReadyAccountId(accountId);
+    },
+  );
   const initialAppearanceReady = createMemo(() => {
     if (session.state().kind === "loading") return false;
     const accountId = authenticatedAccountId();
     return accountId === undefined || readyAccountId() === accountId || currentAppearanceCanPaint();
   });
 
-  onMount(() => setBrowserMedia(window.matchMedia("(prefers-color-scheme: dark)")));
-  createEffect(() => {
-    const media = browserMedia();
-    if (media === undefined || displayModePreference() !== null) return;
+  createEffect(displayModePreference, (preference) => {
+    if (typeof window === "undefined" || preference !== null) return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
     const updateBrowserMode = (): void => {
       setBrowserMode(media.matches ? "dark" : "light");
     };
     updateBrowserMode();
     media.addEventListener("change", updateBrowserMode);
-    onCleanup(() => media.removeEventListener("change", updateBrowserMode));
+    return (): void => media.removeEventListener("change", updateBrowserMode);
   });
 
-  createRenderEffect(() => {
+  createRenderEffect(appearance, (resolved) => {
     if (typeof document === "undefined") return;
-    const resolved = appearance();
     const root = document.documentElement;
     const entries = rootStyleEntries(themeStyle(resolved.tokens));
     for (const [name, value] of entries) root.style.setProperty(name, value);
     root.dataset.theme = resolved.theme;
     root.dataset.displayMode = resolved.mode;
     root.style.colorScheme = resolved.mode;
-    return;
   });
+
+  function commitSettings(update: AccountScopedSettings | undefined): void {
+    if (update === undefined) return;
+    settingsRequest += 1;
+    setSettingsLoad({ kind: "ready", value: update });
+  }
 
   const context: AppearanceContextValue = {
     appearance,
@@ -214,7 +233,7 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
           authenticatedAccountId(),
           nextSettings,
         );
-        if (update !== undefined) setSettingsLoad(update);
+        commitSettings(update);
       } catch (error: unknown) {
         if (authenticatedAccountId() === accountId) {
           setMutationError(error instanceof Error ? error.message : "Time zone could not save.");
@@ -238,7 +257,7 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
           authenticatedAccountId(),
           nextSettings,
         );
-        if (update !== undefined) setSettingsLoad(update);
+        commitSettings(update);
       } catch (error: unknown) {
         if (authenticatedAccountId() === accountId) {
           setMutationError(
@@ -262,7 +281,7 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
           authenticatedAccountId(),
           nextSettings,
         );
-        if (update !== undefined) setSettingsLoad(update);
+        commitSettings(update);
       } catch (error: unknown) {
         if (authenticatedAccountId() === accountId) {
           setMutationError(
@@ -277,5 +296,5 @@ export function AppearanceOwner(props: AppearanceOwnerProps): JSX.Element {
     presentCourseTheme,
   };
 
-  return <AppearanceContext.Provider value={context}>{props.children}</AppearanceContext.Provider>;
+  return <AppearanceContext value={context}>{props.children}</AppearanceContext>;
 }

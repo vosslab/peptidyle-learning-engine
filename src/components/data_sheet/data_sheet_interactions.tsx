@@ -1,15 +1,15 @@
 import {
   Show,
   createContext,
+  createEffect,
   createMemo,
-  createRenderEffect,
   createSignal,
-  on,
-  onCleanup,
+  onSettled,
+  untrack,
   useContext,
   type Accessor,
-  type JSX,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import {
   ControlledRecordReorderProvider,
@@ -45,8 +45,8 @@ type RecordTransferContext = {
   readonly clear: () => void;
 };
 
-const RecordTransferContext = createContext<RecordTransferContext>();
-const RecordInteractionStateContext = createContext<Accessor<object>>();
+const RecordTransferContext = createContext<RecordTransferContext | null>(null);
+const RecordInteractionStateContext = createContext<Accessor<object> | null>(null);
 
 /** Private SearchBlock seam: identity is the current search-state snapshot. */
 export function RecordInteractionStateProvider(props: {
@@ -54,9 +54,9 @@ export function RecordInteractionStateProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <RecordInteractionStateContext.Provider value={() => props.state}>
+    <RecordInteractionStateContext value={() => props.state}>
       {props.children}
-    </RecordInteractionStateContext.Provider>
+    </RecordInteractionStateContext>
   );
 }
 
@@ -64,7 +64,7 @@ export function RecordInteractionStateProvider(props: {
 export function RecordTransferProvider(props: { readonly children: JSX.Element }): JSX.Element {
   const [gesture, setGesture] = createSignal<RecordGesture>();
   function clear(): void {
-    const current = gesture();
+    const current = untrack(gesture);
     setGesture(undefined);
     current?.clearReorder();
   }
@@ -76,12 +76,8 @@ export function RecordTransferProvider(props: { readonly children: JSX.Element }
       setGesture(next);
     },
   };
-  onCleanup(clear);
-  return (
-    <RecordTransferContext.Provider value={context}>
-      {props.children}
-    </RecordTransferContext.Provider>
-  );
+  onSettled(() => clear);
+  return <RecordTransferContext value={context}>{props.children}</RecordTransferContext>;
 }
 
 type RecordInteractions = {
@@ -95,10 +91,10 @@ type RecordInteractions = {
   readonly clear: () => void;
 };
 
-const RecordInteractionsContext = createContext<RecordInteractions>();
+const RecordInteractionsContext = createContext<RecordInteractions | null>(null);
 
 export function useRecordInteractions(): RecordInteractions | undefined {
-  return useContext(RecordInteractionsContext);
+  return useContext(RecordInteractionsContext) ?? undefined;
 }
 
 /** Connects native record interactions to the current DataSheet and its optional domain
@@ -128,15 +124,15 @@ function RecordInteractionsProvider<Row>(props: {
     !reorder.isDisabled(id);
   const canTransfer = (id: string): boolean => {
     const command = resolve(id);
-    return transfer !== undefined && command !== undefined && !command.disabled;
+    return transfer !== null && command !== undefined && !command.disabled;
   };
   function clear(): void {
     transfer?.clear();
     reorder?.endDrag();
   }
   // State identity changes include retained rows, loading, errors, filters, and page transitions.
-  createRenderEffect(on(() => lifecycle?.() ?? props.recordIds, clear, { defer: true }));
-  onCleanup(clear);
+  createEffect(() => lifecycle?.() ?? props.recordIds, clear, { defer: true });
+  onSettled(() => clear);
 
   function transferCommand(id?: string): RecordTransferCommand | undefined {
     const gesture = transfer?.gesture();
@@ -156,7 +152,7 @@ function RecordInteractionsProvider<Row>(props: {
     return command?.disabled === false ? command : undefined;
   }
   const context: RecordInteractions = {
-    enabled: () => props.reorderEnabled || (transfer !== undefined && props.transfer !== undefined),
+    enabled: () => props.reorderEnabled || (transfer !== null && props.transfer !== undefined),
     canDrag: (id) => canReorder(id) || canTransfer(id),
     canReorder,
     canDrop: (id) => transferCommand(id) !== undefined,
@@ -202,11 +198,7 @@ function RecordInteractionsProvider<Row>(props: {
       } else clear();
     },
   };
-  return (
-    <RecordInteractionsContext.Provider value={context}>
-      {props.children}
-    </RecordInteractionsContext.Provider>
-  );
+  return <RecordInteractionsContext value={context}>{props.children}</RecordInteractionsContext>;
 }
 
 /** Shared handle in every RecordItem mode; existing domain buttons remain the transfer
@@ -228,7 +220,7 @@ export function RecordInteractionControls(props: {
           <button
             class="quiet-action record-list__drag-handle"
             type="button"
-            draggable={interactions?.canDrag(props.recordId)}
+            draggable={interactions?.canDrag(props.recordId) ? "true" : "false"}
             disabled={!interactions?.canDrag(props.recordId)}
             onDragStart={(event) => interactions?.startDrag(props.recordId, event)}
             onDragEnd={() => interactions?.clear()}
@@ -331,9 +323,8 @@ function RecordInteractionRegion(props: {
   const interactions = useRecordInteractions();
   return (
     <div
-      ref={props.rootRef}
-      class="data-sheet-block"
-      classList={{ "record-list--transfer-target": interactions?.canDrop() }}
+      ref={(element) => props.rootRef(element)}
+      class={["data-sheet-block", { "record-list--transfer-target": interactions?.canDrop() }]}
       onDragOver={(event) => interactions?.allowDrop(event)}
       onDrop={(event) => interactions?.completeDrop(event)}
     >

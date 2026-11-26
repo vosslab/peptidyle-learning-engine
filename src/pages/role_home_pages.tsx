@@ -1,7 +1,8 @@
 // role_home_pages.tsx - explicit User Role home dashboards and root resolution.
 
-import { A, useNavigate } from "@solidjs/router";
-import { createEffect, Show, type JSX } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createEffect, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useSessionBootstrap } from "../auth/session_context";
 import { userRoleHomePath } from "../route_contract";
@@ -17,8 +18,7 @@ export function RoleHomeResolutionPage(): JSX.Element {
   const session = useSessionBootstrap();
   const navigate = useNavigate();
 
-  createEffect(() => {
-    const state = session.state();
+  createEffect(session.state, (state) => {
     if (state.kind === "authenticated") {
       navigate(userRoleHomePath(state.session.account.userRole), { replace: true });
     }
@@ -33,9 +33,9 @@ export function RoleHomeResolutionPage(): JSX.Element {
             when={session.state().kind === "error"}
             fallback={
               <>
-                <A class="primary-link" href="/sign-in">
+                <a class="primary-link" href="/sign-in">
                   Sign in
-                </A>
+                </a>
               </>
             }
           >
@@ -74,30 +74,30 @@ export function SysadminHomePage(): JSX.Element {
         <article class="course-card">
           <h2>Courses</h2>
           <p>Find and inspect Courses across the installation.</p>
-          <A class="primary-link" href="/sysadmin/courses">
+          <a class="primary-link" href="/sysadmin/courses">
             Find Courses
-          </A>
+          </a>
         </article>
         <article class="course-card">
           <h2>Disciplines</h2>
           <p>Manage the stable shared content-classification vocabulary.</p>
-          <A class="primary-link" href="/sysadmin/disciplines">
+          <a class="primary-link" href="/sysadmin/disciplines">
             Open Disciplines
-          </A>
+          </a>
         </article>
         <article class="course-card">
           <h2>Library activity</h2>
           <p>Read published Library content and manage its improvement activity.</p>
-          <A class="primary-link" href="/library">
+          <a class="primary-link" href="/library">
             Open Library activity
-          </A>
+          </a>
         </article>
         <article class="course-card">
           <h2>Instructor Accounts</h2>
           <p>Create and manage Instructor Account access.</p>
-          <A class="primary-link" href="/sysadmin/instructor-accounts">
+          <a class="primary-link" href="/sysadmin/instructor-accounts">
             Open Instructor Accounts
-          </A>
+          </a>
         </article>
       </nav>
       <BlueprintPromotion client={runtime.client} />

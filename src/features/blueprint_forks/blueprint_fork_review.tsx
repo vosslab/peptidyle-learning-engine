@@ -1,17 +1,16 @@
 // Lazy, ordinary-visibility Blueprint fork discovery and current Revision review.
 
-import { A } from "@solidjs/router";
 import {
   createMemo,
   For,
   Show,
   createEffect,
-  createResource,
   createSignal,
   createUniqueId,
-  onMount,
-  type JSX,
+  onSettled,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
 import type { BlueprintComparisonView } from "../../../generated/api/BlueprintComparisonView";
 import type { BlueprintKnownForkView } from "../../../generated/api/BlueprintKnownForkView";
@@ -51,13 +50,13 @@ export function BlueprintForkSource(props: {
         <section class="blueprint-forks">
           <h2>Fork source</h2>
           <p>
-            Forked from <A href={coursePath(source().blueprintCourseId)}>source Blueprint Course</A>
+            Forked from <a href={coursePath(source().blueprintCourseId)}>source Blueprint Course</a>
             , Revision {source().revisionNumber}. This fork develops independently.
           </p>
           <button
             type="button"
             class="quiet-action"
-            aria-expanded={comparing()}
+            aria-expanded={comparing() ? "true" : "false"}
             onClick={() => setComparing(!comparing())}
           >
             {comparing() ? "Close comparison" : "Compare with source"}
@@ -111,15 +110,17 @@ function Comparison(props: {
     const current = selected();
     return current ? rows()?.[current.kind].find((row) => row.id === current.id) : undefined;
   };
-  function closeInspection(): void {
-    const current = selected();
+  function closeInspection(kind: FrozenComparisonKind | undefined): void {
     setSelected(undefined);
     if (inspectTrigger?.isConnected) inspectTrigger.focus();
-    else if (current) containers[current.kind]?.focus();
+    else if (kind !== undefined) containers[kind]?.focus();
   }
-  createEffect(() => {
-    if (selected() && !selectedRow()) closeInspection();
-  });
+  createEffect(
+    () => (selectedRow() === undefined ? selected()?.kind : undefined),
+    (kind) => {
+      if (kind !== undefined) closeInspection(kind);
+    },
+  );
   const fields: ReadonlyArray<
     RecordField<FrozenComparisonRow, "title" | "placement", "differences">
   > = [
@@ -197,9 +198,9 @@ function Comparison(props: {
           {(key) => (
             <section>
               <h3>{key === "left" ? "Left" : "Right"}: latest saved Revision</h3>
-              <A href={coursePath(props.view[key].currentRevisionTuple.blueprintCourseId)}>
+              <a href={coursePath(props.view[key].currentRevisionTuple.blueprintCourseId)}>
                 {props.view[key].names.longName}
-              </A>
+              </a>
               <p>
                 {props.view[key].names.shortName};{" "}
                 {props.view[key].currentRevisionTuple.blueprintCourseId}; Revision{" "}
@@ -349,7 +350,11 @@ function Comparison(props: {
             >
               {row().title}
             </h3>
-            <button type="button" class="quiet-action" onClick={closeInspection}>
+            <button
+              type="button"
+              class="quiet-action"
+              onClick={() => closeInspection(selected()?.kind)}
+            >
               Close inspection
             </button>
             <p>{row().differences}</p>
@@ -425,7 +430,7 @@ function RelatedComparison(props: ForkProps): JSX.Element {
           value={relatedBlueprintCourseId()}
           maxlength={8}
           required
-          aria-invalid={invalid()}
+          aria-invalid={invalid() ? "true" : "false"}
           aria-describedby={invalid() ? `${inputId}-error` : undefined}
           onInput={(event) => setRelatedBlueprintCourseId(event.currentTarget.value)}
         />
@@ -552,7 +557,7 @@ export function BlueprintKnownForks(
       },
       setSelectedFork,
     );
-  const [forks, { refetch }] = createResource(
+  const forks = createKeyedCollectionRead(
     () => props.blueprintCourseId,
     async (blueprintCourseId) => {
       try {
@@ -598,12 +603,12 @@ export function BlueprintKnownForks(
   const search = createLocalCompleteSearch(
     {
       rows: () => {
-        const value = forks();
+        const value = forks.value();
         return value === undefined ? undefined : (value ?? []);
       },
-      loading: () => forks.loading,
-      error: (): unknown => forks.error,
-      refetchSource: refetch,
+      loading: forks.loading,
+      error: forks.error,
+      refetchSource: forks.reload,
     },
     {
       fields,
@@ -626,7 +631,7 @@ export function BlueprintKnownForks(
     <section
       class="blueprint-forks"
       aria-labelledby="blueprint-known-forks-heading"
-      aria-busy={forks.loading}
+      aria-busy={forks.loading() ? "true" : "false"}
     >
       <RelatedComparison
         client={props.client}
@@ -635,16 +640,16 @@ export function BlueprintKnownForks(
         onApplied={props.onApplied}
       />
       <h2 id="blueprint-known-forks-heading">Known forks</h2>
-      <Show when={forks.loading}>
+      <Show when={forks.loading()}>
         <p role="status">Loading visible forks...</p>
       </Show>
-      <Show when={!forks.loading && forks() === null}>
+      <Show when={!forks.loading() && forks.value() === null}>
         <p role="alert">Known forks are unavailable through your current access.</p>
-        <button type="button" onClick={() => void refetch()}>
+        <button type="button" onClick={() => void forks.reload()}>
           Retry loading known forks
         </button>
       </Show>
-      <Show when={forks() !== null}>
+      <Show when={forks.value() !== null}>
         <SearchBlock
           layout="above"
           controls={<SearchControls state={search.state} textLabel="Fork name or Instructor" />}
@@ -690,29 +695,30 @@ export function BlueprintForkReview(
   let heading: HTMLHeadingElement | undefined;
   const uniqueId = createUniqueId();
   const reviewId = (): string => props.id ?? uniqueId;
-  onMount(() => heading?.focus());
+  onSettled(() => heading?.focus());
   // Reactive pair owns this request; pending hides stale data when either Blueprint Course ID changes.
-  const [review, { refetch }] = createResource(
-    () => ({ left: props.leftBlueprintCourseId, right: props.blueprintCourseId }),
-    async (pair) => {
-      try {
-        const [comparison, target] = await Promise.all([
-          props.client.getBlueprintComparison(pair.left, pair.right),
-          // Ordinary right-side detail access alone supplies the ownership gate.
-          props.client.getBlueprintCourse(pair.right).catch(() => null),
-        ]);
-        return { comparison, target: target?.blueprintCourse ?? null };
-      } catch {
-        return null;
-      } // ASVS 16.5.1: hidden, unrelated and unavailable pairs share a neutral state.
-    },
-  );
+  const pair = createMemo(() => ({
+    left: props.leftBlueprintCourseId,
+    right: props.blueprintCourseId,
+  }));
+  const review = createKeyedCollectionRead(pair, async ({ left, right }) => {
+    try {
+      const [comparison, target] = await Promise.all([
+        props.client.getBlueprintComparison(left, right),
+        // Ordinary right-side detail access alone supplies the ownership gate.
+        props.client.getBlueprintCourse(right).catch(() => null),
+      ]);
+      return { comparison, target: target?.blueprintCourse ?? null };
+    } catch {
+      return null;
+    } // ASVS 16.5.1: hidden, unrelated and unavailable pairs share a neutral state.
+  });
   return (
     <section
       id={reviewId()}
       class="blueprint-forks"
       aria-labelledby={`${reviewId()}-heading`}
-      aria-busy={review.loading}
+      aria-busy={review.loading() ? "true" : "false"}
     >
       <div class="blueprint-fork-review-heading">
         <h2
@@ -727,23 +733,23 @@ export function BlueprintForkReview(
         <button
           class="quiet-action"
           type="button"
-          disabled={review.loading}
-          onClick={() => void refetch()}
+          disabled={review.loading()}
+          onClick={() => void review.reload()}
         >
           Refresh comparison
         </button>
       </div>
-      <Show when={review.loading}>
+      <Show when={review.loading()}>
         <p role="status">Loading latest saved Revisions...</p>
       </Show>
-      <Show when={!review.loading && review() === null}>
+      <Show when={!review.loading() && review.value() === null}>
         <p role="alert">Comparison is unavailable through your current access.</p>
-        <button type="button" onClick={() => void refetch()}>
+        <button type="button" onClick={() => void review.reload()}>
           Retry comparison
         </button>
       </Show>
       {/* ASVS 1.2.1: authored content is escaped JSX text, never interpreted as HTML. */}
-      <Show when={!review.loading && review()} keyed>
+      <Show when={!review.loading() && review.value()} keyed>
         {(loaded) => (
           <>
             <Comparison client={props.client} view={loaded.comparison} />
@@ -768,7 +774,7 @@ export function BlueprintForkReview(
                 onApplied={() => {
                   // Refresh both saved Revisions and ordinary target detail; keyed rendering
                   // discards choices made against the previous comparison.
-                  void refetch();
+                  void review.reload();
                   props.onApplied?.();
                 }}
               />

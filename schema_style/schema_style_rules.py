@@ -403,7 +403,8 @@ def rule_2_constant_columns(catalog: dict) -> list:
 				continue
 			if _is_account_role_carrier(table, column):
 				continue
-			findings.append(make_finding("rule_2_constant_columns", table, qualified + "." + column["name"], "CHECK admits exactly one literal",
+			findings.append(make_finding("rule_2_constant_columns", table, qualified + "." + column["name"],
+				"CHECK admits exactly one literal",
 			))
 	return findings
 
@@ -451,7 +452,8 @@ def rule_5_duplicate_literal_sets(catalog: dict) -> list:
 		if len(owners) < 2:
 			continue
 		for qualified, table, name in owners:
-			findings.append(make_finding("rule_5_duplicate_literal_sets", table, qualified + "." + name, "duplicate IN set used on "
+			findings.append(make_finding("rule_5_duplicate_literal_sets", table, qualified + "." + name,
+				"duplicate IN set used on "
 				+ str(len(owners))
 				+ " columns",
 			))
@@ -628,10 +630,12 @@ def rule_16_clock_type(catalog: dict) -> list:
 			is_date = col_type == "date" or col_type.startswith("date ")
 			is_tz = _is_clock_type(col_type) and not is_date
 			if want_date and not is_date:
-				findings.append(make_finding("rule_16_clock_type", table, qualified + "." + column["name"], "authored role wants date",
+				findings.append(make_finding("rule_16_clock_type", table, qualified + "." + column["name"],
+					"authored role wants date",
 				))
 			if not want_date and not is_tz:
-				findings.append(make_finding("rule_16_clock_type", table, qualified + "." + column["name"], "role wants timestamptz",
+				findings.append(make_finding("rule_16_clock_type", table, qualified + "." + column["name"],
+					"role wants timestamptz",
 				))
 	return findings
 
@@ -664,7 +668,8 @@ def rule_11_student_work_keys(catalog: dict) -> list:
 			if not key:
 				continue
 			if key[0] != "course_instance_id":
-				findings.append(make_finding("rule_11_student_work_keys", table, qualified, "key does not lead with course_instance_id",
+				findings.append(make_finding("rule_11_student_work_keys", table, qualified,
+					"key does not lead with course_instance_id",
 				))
 	return findings
 
@@ -702,10 +707,12 @@ def rule_8_identity(catalog: dict) -> list:
 			# Public-ID tables use a text domain; internals use uuid;
 			# content-addressed snapshots use the SHA-256 digest as PK.
 			if not _is_uuid_or_public_id_type(col_type):
-				findings.append(make_finding("rule_8_identity", table, qualified + "." + pk[0], "PK type is not uuid, text public ID, or sha256 digest",
+				findings.append(make_finding("rule_8_identity", table, qualified + "." + pk[0],
+					"PK type is not uuid, text public ID, or sha256 digest",
 				))
 			elif ("sha256_digest" in col_type or col_type == "bytea") and table.get("role") != "snapshot":
-				findings.append(make_finding("rule_8_identity", table, qualified + "." + pk[0], "sha256 digest PK is only for snapshot tables",
+				findings.append(make_finding("rule_8_identity", table, qualified + "." + pk[0],
+					"sha256 digest PK is only for snapshot tables",
 				))
 	for qualified, table in catalog["tables"].items():
 		for fk in table["foreign_keys"]:
@@ -752,7 +759,8 @@ def rule_9_null_meaning(catalog: dict) -> list:
 			comment = column["comment"]
 			if column["name"] in check or comment:
 				continue
-			findings.append(make_finding("rule_9_null_meaning", table, qualified + "." + column["name"], "nullable column lacks CHECK or comment",
+			findings.append(make_finding("rule_9_null_meaning", table, qualified + "." + column["name"],
+				"nullable column lacks CHECK or comment",
 			))
 	return findings
 

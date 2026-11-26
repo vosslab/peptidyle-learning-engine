@@ -1,6 +1,7 @@
 // question_json_editor_page.tsx - private instructor surface for ple-question-json authoring.
 
-import { Show, createEffect, onCleanup, onMount, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show, createEffect, onSettled } from "solid-js";
 
 import { PageFrame } from "../../components/page_frame/page_frame";
 import { UnsavedChangesGuard } from "../../components/unsaved_changes_guard";
@@ -60,8 +61,10 @@ export function PleQuestionJsonEditorPage(props: PleQuestionJsonEditorPageProps)
     if (publication !== undefined) clearRouteScopeLabels(publication);
   }
 
-  onMount(() => {
+  onSettled(() => {
     publication = routeScopePublication();
+    publishQuestionTitle(editor.metadata().questionTitle);
+    return clearQuestionTitle;
   });
   const editor = createQuestionJsonEditorController(props, {
     publishQuestionTitle,
@@ -69,34 +72,31 @@ export function PleQuestionJsonEditorPage(props: PleQuestionJsonEditorPageProps)
     focusHeading,
     focusAuthorship: () => authorshipInput?.focus(),
   });
-  createEffect(() => {
-    if (
-      headingFocusDelivered ||
-      props.focusHeadingOnMount !== true ||
-      props.replacementPending === true
-    ) {
-      return;
-    }
-    headingFocusDelivered = true;
-    queueMicrotask(() => {
-      if (props.replacementPending === true) {
-        headingFocusDelivered = false;
+  createEffect(
+    () => props.focusHeadingOnMount === true && props.replacementPending !== true,
+    (canFocus) => {
+      if (headingFocusDelivered || !canFocus) {
         return;
       }
-      if (document.getElementById("main-content") !== null) {
-        focusHeading();
-        props.onHeadingFocusDelivered?.();
-      }
-    });
-  });
-
-  onCleanup(clearQuestionTitle);
+      headingFocusDelivered = true;
+      queueMicrotask(() => {
+        if (props.replacementPending === true) {
+          headingFocusDelivered = false;
+          return;
+        }
+        if (document.getElementById("main-content") !== null) {
+          focusHeading();
+          props.onHeadingFocusDelivered?.();
+        }
+      });
+    },
+  );
 
   return (
     <div
       class="ple-question-json-authoring"
       inert={props.replacementPending === true}
-      aria-busy={props.replacementPending === true}
+      aria-busy={props.replacementPending === true ? "true" : "false"}
     >
       <UnsavedChangesGuard
         autoSaveOnLeave

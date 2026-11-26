@@ -1,6 +1,8 @@
 // Student-owned released Scores across every current Course.
 
-import { createResource, Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type {
   LiveStudentAssessmentLandingSummary,
@@ -48,7 +50,7 @@ function CrossCourseScores(props: {
   readonly courses: ReadonlyArray<LiveStudentCourseLandingSummary>;
 }): JSX.Element {
   const api = useApplicationApi();
-  const [scores, { refetch }] = createResource(
+  const scores = createKeyedCollectionRead(
     () => props.courses,
     (courses) =>
       loadStudentCrossCourseCollection<StudentCrossCourseAssessment>(courses, async (course) =>
@@ -60,12 +62,12 @@ function CrossCourseScores(props: {
   const scoreSearch = createLocalCompleteSearch(
     {
       rows: () => {
-        const source = scores();
+        const source = scores.value();
         return source === undefined ? undefined : byStudentCrossCourseTitleThenId(source.rows);
       },
-      loading: () => scores.loading,
-      error: (): unknown => scores.error,
-      refetchSource: refetch,
+      loading: scores.loading,
+      error: scores.error,
+      refetchSource: scores.reload,
     },
     {
       fields: studentCrossCourseScoreFields,
@@ -84,14 +86,14 @@ function CrossCourseScores(props: {
       },
     },
   );
-  const partial = (): boolean => (scores()?.failedCourses.length ?? 0) > 0;
+  const partial = (): boolean => (scores.value()?.failedCourses.length ?? 0) > 0;
   return (
     <section aria-label="Scores across Courses">
       <Show when={partial()}>
         <p class="route-error" role="alert">
           Some Scores could not be loaded. Results are partial. Try again for{" "}
-          {scores()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
-          <button type="button" onClick={() => void refetch()}>
+          {scores.value()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
+          <button type="button" onClick={() => void scores.reload()}>
             Retry Scores
           </button>
         </p>
@@ -121,32 +123,35 @@ function CrossCourseScores(props: {
 /** Shows only released Student scores and identifies the Course for each group. */
 export function StudentScoresPage(): JSX.Element {
   const api = useApplicationApi();
-  const [courses, { refetch: refetchCourses }] = createResource(() =>
-    api.client.listLiveStudentCourses(),
+  const courses = createKeyedCollectionRead(
+    () => true,
+    () => api.client.listLiveStudentCourses(),
   );
 
   return (
     <PageFrame routeSurface="studentScores">
-      <Show when={courses.loading}>
+      <Show when={courses.loading()}>
         <p class="loading-state">Loading Courses...</p>
       </Show>
-      <Show when={courses.error !== undefined}>
+      <Show when={courses.error() !== undefined}>
         <section class="route-error" role="alert">
           <h2>Scores unavailable</h2>
           <p>Scores could not be loaded right now.</p>
-          <button type="button" onClick={() => void refetchCourses()}>
+          <button type="button" onClick={() => void courses.reload()}>
             Retry Scores
           </button>
         </section>
       </Show>
-      <Show when={!courses.loading && courses.error === undefined && courses()?.length === 0}>
+      <Show
+        when={!courses.loading() && courses.error() === undefined && courses.value()?.length === 0}
+      >
         <p class="empty-state">You do not have any current Courses.</p>
       </Show>
       <Show
         keyed
         when={
-          !courses.loading && courses.error === undefined && (courses()?.length ?? 0) > 0
-            ? courses()
+          !courses.loading() && courses.error() === undefined && (courses.value()?.length ?? 0) > 0
+            ? courses.value()
             : undefined
         }
       >

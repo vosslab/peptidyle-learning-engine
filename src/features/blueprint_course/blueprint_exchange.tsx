@@ -1,7 +1,8 @@
 // Small, browser-owned exchange controls over the canonical Blueprint JSON contract.
 
 import { useNavigate } from "@solidjs/router";
-import { Show, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintCourseId } from "../../../generated/api/BlueprintCourseId";
 import { decodeCanonicalBlueprintCourse } from "../../api/decoders/blueprint_comparison";

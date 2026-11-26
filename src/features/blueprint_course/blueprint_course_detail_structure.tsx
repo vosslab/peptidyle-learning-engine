@@ -1,5 +1,6 @@
 // Reusable Blueprint Course structure: save, names, assessment outline, and the open editor.
-import { createMemo, Show, type JSX } from "solid-js";
+import { createMemo, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintAssessmentContentInput } from "../../../generated/api/BlueprintAssessmentContentInput";
 import type { ReplaceBlueprintCourseContentInput } from "../../../generated/api/ReplaceBlueprintCourseContentInput";
 import type { RecordContent } from "../../components/data_sheet/record_content";

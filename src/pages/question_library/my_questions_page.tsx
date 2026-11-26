@@ -1,6 +1,6 @@
 // my_questions_page.tsx - authored Question Library route composition.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useApplicationApi } from "../../api/application_api";
 import { createQuestionLibraryRepository } from "../../api/question_library_repository";

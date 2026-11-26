@@ -1,6 +1,7 @@
 // question_json_preview.tsx - protected Instructor Answer checks beside the saved Draft preview.
 
-import { For, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type {
   PleQuestionJsonNumericResponseTolerance,

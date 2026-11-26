@@ -1,6 +1,7 @@
 // course_entry_banner.tsx - optional Course entry artwork.
 
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useApplicationApi } from "../../api/application_api";
 import { useRouteScopeData } from "../../ribbon/route_scope_context";

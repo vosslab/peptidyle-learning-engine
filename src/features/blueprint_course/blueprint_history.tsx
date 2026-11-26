@@ -1,5 +1,6 @@
 // Lazy, read-only inspection of exact saved Blueprint content and recorded metadata.
-import { Show, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
 import type { BlueprintHistoryEntryView } from "../../../generated/api/BlueprintHistoryEntryView";
 import type { BlueprintRevisionView } from "../../../generated/api/BlueprintRevisionView";
@@ -210,7 +211,7 @@ function historyFields(
         value: (row) => (row.kind === "savedRevision" ? row.savedAt : null),
         render: (row) =>
           row.kind === "savedRevision" ? (
-            <time dateTime={new Date(row.savedAt).toISOString()}>
+            <time datetime={new Date(row.savedAt).toISOString()}>
               {formatDateTime(row.savedAt)}
             </time>
           ) : null,
@@ -246,7 +247,7 @@ function historyFields(
       value: (row) => (row.kind === "metadataChange" ? row.recordedAt : null),
       render: (row) =>
         row.kind === "metadataChange" ? (
-          <time dateTime={new Date(row.recordedAt).toISOString()}>
+          <time datetime={new Date(row.recordedAt).toISOString()}>
             {formatDateTime(row.recordedAt)}
           </time>
         ) : null,

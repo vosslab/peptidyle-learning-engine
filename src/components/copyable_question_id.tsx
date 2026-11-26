@@ -1,5 +1,6 @@
 // copyable_question_id.tsx - one operational instructor-facing Question ID.
-import { createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { validateCanonicalQuestionIdSyntax } from "../question_id";
 import "./copyable_question_id.css";

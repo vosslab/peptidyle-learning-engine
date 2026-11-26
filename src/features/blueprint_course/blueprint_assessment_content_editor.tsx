@@ -1,6 +1,7 @@
 // blueprint_assessment_content_editor.tsx - task-focused editing for one Blueprint Assessment.
 
-import { For, Show, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, latest, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import {
   ASSESSMENT_DURATION_OVERRIDE_MAXIMUM_MINUTES,
   assessmentDurationDefaultDescription,
@@ -66,7 +67,7 @@ export function BlueprintAssessmentContentEditor(
 ): JSX.Element {
   const [editingTask, setEditingTask] = createSignal<"questions" | "properties">("questions");
   const [pointDrafts, setPointDrafts] = createSignal<Readonly<Record<string, string>>>({});
-  const [timeLimit, setTimeLimit] = createSignal(
+  const [timeLimit, setTimeLimit] = createSignal(() =>
     assessmentDurationOverrideMinutesDraft(
       props.content.defaults.assessment_attempt_time_limit_seconds,
     ),
@@ -77,8 +78,8 @@ export function BlueprintAssessmentContentEditor(
   type EntryRecord = { readonly entry: EntryInput; readonly index: number; readonly id: string };
   let nextEntryIdentity = 0;
   const newEntryIdentity = (): string => `blueprint-entry-${++nextEntryIdentity}`;
-  let trackedEntries = props.content.entries;
-  let entryIdentities: ReadonlyArray<string> = trackedEntries.map(() => newEntryIdentity());
+  let trackedEntries: ReadonlyArray<EntryInput> | undefined;
+  let entryIdentities: ReadonlyArray<string> = [];
   const entryRecords = createMemo<ReadonlyArray<EntryRecord>>(() => {
     const entries = props.content.entries;
     if (entries !== trackedEntries) {
@@ -93,28 +94,25 @@ export function BlueprintAssessmentContentEditor(
   onCleanup(() => props.onInvalidDraftChange?.(false));
 
   function notifyInvalidDraft(): void {
-    if (editor === undefined) return;
+    if (!editor?.isConnected) return;
     props.onInvalidDraftChange?.(
-      Object.keys(pointDrafts()).length > 0 ||
+      Object.keys(latest(pointDrafts)).length > 0 ||
         editor.querySelector("input:invalid:not([data-point-entry-id])") !== null,
     );
   }
 
-  createEffect(() => {
-    const liveIds = new Set(entryRecords().map((record) => record.id));
-    setPointDrafts((current) => {
-      const next = Object.fromEntries(
-        Object.entries(current).filter(([identity]) => liveIds.has(identity)),
-      );
-      return Object.keys(next).length === Object.keys(current).length ? current : next;
-    });
-    notifyInvalidDraft();
-  });
-
-  createEffect(() => {
-    const seconds = props.content.defaults.assessment_attempt_time_limit_seconds;
-    setTimeLimit(assessmentDurationOverrideMinutesDraft(seconds));
-  });
+  createEffect(
+    () => new Set(entryRecords().map((record) => record.id)),
+    (liveIds) => {
+      setPointDrafts((current) => {
+        const next = Object.fromEntries(
+          Object.entries(current).filter(([identity]) => liveIds.has(identity)),
+        );
+        return Object.keys(next).length === Object.keys(current).length ? current : next;
+      });
+      queueMicrotask(notifyInvalidDraft);
+    },
+  );
 
   function changeEntries(
     content: BlueprintAssessmentContentInput,
@@ -360,16 +358,16 @@ export function BlueprintAssessmentContentEditor(
       >
         <button
           type="button"
-          classList={{ "quiet-action": editingTask() !== "questions" }}
-          aria-pressed={editingTask() === "questions"}
+          class={{ "quiet-action": editingTask() !== "questions" }}
+          aria-pressed={editingTask() === "questions" ? "true" : "false"}
           onClick={() => setEditingTask("questions")}
         >
           Questions
         </button>
         <button
           type="button"
-          classList={{ "quiet-action": editingTask() !== "properties" }}
-          aria-pressed={editingTask() === "properties"}
+          class={{ "quiet-action": editingTask() !== "properties" }}
+          aria-pressed={editingTask() === "properties" ? "true" : "false"}
           onClick={() => setEditingTask("properties")}
         >
           Properties
@@ -563,7 +561,9 @@ export function BlueprintAssessmentContentEditor(
               step="1"
               inputmode="numeric"
               value={timeLimit()}
-              aria-invalid={assessmentDurationOverrideMinutesError(timeLimit()) !== undefined}
+              aria-invalid={
+                assessmentDurationOverrideMinutesError(timeLimit()) !== undefined ? "true" : "false"
+              }
               aria-describedby={
                 assessmentDurationOverrideMinutesError(timeLimit()) === undefined
                   ? undefined
@@ -652,7 +652,7 @@ export function BlueprintAssessmentContentEditor(
                   <input
                     type="text"
                     data-point-entry-id={record.id}
-                    inputMode="decimal"
+                    inputmode="decimal"
                     autocomplete="off"
                     value={
                       pointDrafts()[record.id] ??
@@ -660,7 +660,7 @@ export function BlueprintAssessmentContentEditor(
                         ? record.entry.points_possible
                         : record.entry.points_per_item)
                     }
-                    aria-invalid={pointDrafts()[record.id] !== undefined}
+                    aria-invalid={pointDrafts()[record.id] !== undefined ? "true" : "false"}
                     onInput={(event) => changePoints(record, event.currentTarget)}
                   />
                   <Show when={pointDrafts()[record.id] !== undefined}>

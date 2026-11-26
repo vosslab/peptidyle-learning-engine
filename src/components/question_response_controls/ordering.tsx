@@ -1,6 +1,7 @@
 // ordering.tsx - ordered-response controller with focus-preserving movement.
 
-import { createSignal, For, type JSX } from "solid-js";
+import { createSignal, For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ResponseItemId } from "../../../generated/api/ResponseItemId";
 import type { OrderingItem } from "../../../generated/api/OrderingItem";
@@ -103,7 +104,7 @@ export function OrderingResponse(
     >
       <fieldset
         aria-describedby={`${props.attemptId}-order-help ${props.attemptId}-order-movement ${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
       >
         <legend>Put the Ordering Items in order</legend>

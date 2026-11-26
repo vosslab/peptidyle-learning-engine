@@ -355,17 +355,23 @@
 }
 
 .ple-app-ribbon__profile-menu {
-  position: absolute;
-  z-index: 4;
-  inset-block-start: calc(100% + var(--ple-ribbon-space-tight));
-  inset-inline-end: 0;
-  display: grid;
-  min-inline-size: 12rem;
+  inset: auto;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  justify-self: end;
+  inline-size: 12rem;
+  max-inline-size: 100%;
+  margin: 0;
+  margin-block-start: var(--ple-ribbon-space-tight);
   padding: var(--ple-ribbon-space-tight);
   border: 1px solid var(--ple-ribbon-rule);
   border-radius: var(--ple-radius-control);
   background: var(--ple-surface);
   box-shadow: var(--ple-shadow);
+}
+
+.ple-app-ribbon__profile-menu:popover-open {
+  display: grid;
 }
 
 .ple-app-ribbon__profile-menu-item {
@@ -385,7 +391,8 @@
 
 .ple-app-ribbon__link:hover,
 .ple-app-ribbon__brand:hover,
-.ple-app-ribbon__profile:hover {
+.ple-app-ribbon__profile:hover,
+.ple-app-ribbon__profile[aria-expanded="true"] {
   background-color: var(--ple-ribbon-interaction-surface);
 }
 

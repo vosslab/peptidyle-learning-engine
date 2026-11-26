@@ -1,18 +1,12 @@
 // staff_avatar_settings.tsx - self-only Profile-image capability for staff Account settings.
 
-import {
-  Show,
-  createEffect,
-  createResource,
-  createSignal,
-  onCleanup,
-  type Accessor,
-  type JSX,
-} from "solid-js";
+import { Show, createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ApiClient } from "../../api/client";
 import type { ProfileAvatarView, ProfileImageCropInput } from "../../api/profile_avatar";
 import { RibbonIcon } from "../../ribbon/ribbon_icon";
+import { createProfileAvatarImage } from "./profile_avatar_projection_state";
 import {
   PROFILE_IMAGE_SIDE_PIXELS,
   decodeProfileImage,
@@ -39,16 +33,14 @@ export interface StaffAvatarSettingsProps {
  */
 export function StaffAvatarSettings(props: StaffAvatarSettingsProps): JSX.Element {
   const [source, setSource] = createSignal<ImageBitmap>();
-  const [preview, setPreview] = createSignal<HTMLCanvasElement>();
+  let preview: HTMLCanvasElement | undefined;
   const [loading, setLoading] = createSignal(false);
   const [horizontal, setHorizontal] = createSignal(50);
   const [vertical, setVertical] = createSignal(50);
   const [zoom, setZoom] = createSignal(100);
   const [saving, setSaving] = createSignal(false);
   const [message, setMessage] = createSignal("");
-  const [imageUrl, setImageUrl] = createSignal<string>();
   let input: HTMLInputElement | undefined;
-  let activeUrl: string | undefined;
   let selection = 0;
   let original: File | undefined;
 
@@ -64,24 +56,9 @@ export function StaffAvatarSettings(props: StaffAvatarSettingsProps): JSX.Elemen
     const current = props.avatar();
     return current?.avatar?.kind === "profileImage" ? current.avatar.profileImageId : undefined;
   };
-  const [image] = createResource(profileImageId, (id) => props.client.fetchProfileAvatarImage(id));
-
-  function clearImageUrl(): void {
-    if (activeUrl !== undefined) URL.revokeObjectURL(activeUrl);
-    activeUrl = undefined;
-    setImageUrl(undefined);
-  }
-
-  createEffect(() => {
-    if (image.loading || image.error !== undefined || image() === undefined) {
-      clearImageUrl();
-      return;
-    }
-    clearImageUrl();
-    activeUrl = URL.createObjectURL(image()!);
-    setImageUrl(activeUrl);
-  });
-  onCleanup(clearImageUrl);
+  const { url: imageUrl, failed: imageFailed } = createProfileAvatarImage(profileImageId, (id) =>
+    props.client.fetchProfileAvatarImage(id),
+  );
   onCleanup(() => {
     selection += 1;
     source()?.close();
@@ -119,23 +96,27 @@ export function StaffAvatarSettings(props: StaffAvatarSettingsProps): JSX.Elemen
     }
   }
 
-  createEffect(() => {
-    const bitmap = source();
-    const canvas = preview();
-    if (bitmap === undefined || canvas === undefined) return;
-    try {
-      drawProfileImageCrop(canvas, bitmap, profileImageCrop(cropInput(bitmap)));
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Your image preview is unavailable.");
-      setSource(undefined);
-      bitmap.close();
-    }
-  });
+  createEffect(
+    () => {
+      const bitmap = source();
+      return bitmap === undefined ? undefined : { bitmap, input: cropInput(bitmap) };
+    },
+    (crop) => {
+      if (crop === undefined || preview === undefined) return;
+      try {
+        drawProfileImageCrop(preview, crop.bitmap, profileImageCrop(crop.input));
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Your image preview is unavailable.");
+        setSource(undefined);
+        crop.bitmap.close();
+      }
+    },
+  );
 
   async function replaceImage(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (saving()) return;
-    const canvas = preview();
+    const canvas = preview;
     const bitmap = source();
     if (loading() || bitmap === undefined || original === undefined || canvas === undefined) {
       setMessage("Choose an image to replace your profile image.");
@@ -177,12 +158,16 @@ export function StaffAvatarSettings(props: StaffAvatarSettingsProps): JSX.Elemen
           {(url) => <img src={url()} alt="Your profile" />}
         </Show>
       </div>
-      <Show when={image.error !== undefined}>
+      <Show when={imageFailed()}>
         <p class="calm-status" role="status">
           Your profile image is unavailable.
         </p>
       </Show>
-      <form class="auth-panel" aria-busy={saving()} onSubmit={(event) => void replaceImage(event)}>
+      <form
+        class="auth-panel"
+        aria-busy={saving() ? "true" : "false"}
+        onSubmit={(event) => void replaceImage(event)}
+      >
         <p id="profile-image-help">
           Choose a PNG, JPEG, or WebP at least 128 pixels wide and tall, up to 8 MiB and 20 million
           pixels. Position and crop it in the square preview before saving.
@@ -211,7 +196,9 @@ export function StaffAvatarSettings(props: StaffAvatarSettingsProps): JSX.Elemen
               class="profile-image-crop-preview"
               width={PROFILE_IMAGE_SIDE_PIXELS}
               height={PROFILE_IMAGE_SIDE_PIXELS}
-              ref={setPreview}
+              ref={(element) => {
+                preview = element;
+              }}
               role="img"
               aria-label="Square profile image preview"
             />

@@ -1,6 +1,7 @@
 // question_json_matching_editor.tsx - compact private controls for semantic MATCH pairs.
 
-import { For, Index, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type {
   PleQuestionJsonMatchingChoice,
@@ -51,7 +52,7 @@ export function PleQuestionJsonMatchingEditor(
       <div class="ple-question-json-authoring__grid">
         <section aria-labelledby="ple-question-json-match-prompts-heading">
           <h3 id="ple-question-json-match-prompts-heading">Prompts</h3>
-          <Index each={props.prompts}>
+          <For keyed={false} each={props.prompts}>
             {(item, index) => (
               <div class="ple-question-json-authoring__choice">
                 <label class="ple-question-json-authoring__field">
@@ -92,11 +93,11 @@ export function PleQuestionJsonMatchingEditor(
                 </div>
               </div>
             )}
-          </Index>
+          </For>
         </section>
         <section aria-labelledby="ple-question-json-match-choices-heading">
           <h3 id="ple-question-json-match-choices-heading">Choices</h3>
-          <Index each={props.choices}>
+          <For keyed={false} each={props.choices}>
             {(item, index) => (
               <div class="ple-question-json-authoring__choice">
                 <label class="ple-question-json-authoring__field">
@@ -129,7 +130,7 @@ export function PleQuestionJsonMatchingEditor(
                 </div>
               </div>
             )}
-          </Index>
+          </For>
         </section>
       </div>
       <div class="ple-question-json-authoring__actions">

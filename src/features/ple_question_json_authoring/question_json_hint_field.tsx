@@ -1,6 +1,7 @@
 // question_json_hint_field.tsx - author-only pre-response Question Hint control.
 
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 export interface PleQuestionJsonHintFieldProps {
   readonly value: string | null;
@@ -24,7 +25,7 @@ export function PleQuestionJsonHintField(props: PleQuestionJsonHintFieldProps): 
         <textarea
           value={props.value ?? ""}
           disabled={props.disabled}
-          aria-invalid={error() !== undefined}
+          aria-invalid={error() !== undefined ? "true" : "false"}
           aria-describedby={error() === undefined ? undefined : "ple-question-json-hint-error"}
           onInput={(event) =>
             props.onChange(

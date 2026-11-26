@@ -1,7 +1,9 @@
 // Student-owned Course completion and released-score overview.
 
-import { A, useParams } from "@solidjs/router";
-import { createMemo, createResource, Show, type Accessor, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { createMemo, Show, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type {
   LiveStudentCourseLandingSummary,
@@ -90,17 +92,17 @@ function StudentCourseProgressCollection(props: {
   readonly formatDateTime: Accessor<ReturnType<typeof createDisplayDateTimeFormatter> | undefined>;
 }): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [assessments, { refetch }] = createResource(
+  const assessments = createKeyedCollectionRead(
     () => props.course.id,
     async (courseId) =>
       byStudentTitleThenId(await applicationApi.client.getStudentCourseProgress(courseId)),
   );
   const progressSearch = createLocalCompleteSearch(
     {
-      rows: assessments,
-      loading: () => assessments.loading,
-      error: (): unknown => assessments.error,
-      refetchSource: refetch,
+      rows: assessments.value,
+      loading: assessments.loading,
+      error: assessments.error,
+      refetchSource: assessments.reload,
     },
     {
       fields: studentProgressFields,
@@ -118,8 +120,9 @@ function StudentCourseProgressCollection(props: {
       aria-label={`${props.course.shortName} Course Progress`}
     >
       <p class="student-course-progress__completion">
-        {completedStudentAssessmentCount(assessments() ?? [])} of {assessments()?.length ?? 0}{" "}
-        released Coursework items completed with at least one submitted Attempt.
+        {completedStudentAssessmentCount(assessments.value() ?? [])} of{" "}
+        {assessments.value()?.length ?? 0} released Coursework items completed with at least one
+        submitted Attempt.
       </p>
       <p class="student-course-progress__disclosure">
         "Score pending" means automatic grading is still running. Completion and a perfect score are
@@ -155,40 +158,46 @@ export function StudentCourseProgressPage(): JSX.Element {
   function courseInstanceId(): ReturnType<typeof parseCourseInstanceId> {
     return parseCourseInstanceId(params["courseInstanceId"] ?? "");
   }
-  const [courses] = createResource(() => applicationApi.client.listLiveStudentCourses());
-  const [accountSettings] = createResource(() => applicationApi.client.getAccountSettings());
+  const courses = createKeyedCollectionRead(
+    () => true,
+    () => applicationApi.client.listLiveStudentCourses(),
+  );
+  const accountSettings = createKeyedCollectionRead(
+    () => true,
+    () => applicationApi.client.getAccountSettings(),
+  );
   const formatDateTime = createMemo(() => {
-    const timeZone = accountSettings()?.timeZone;
+    const timeZone = accountSettings.value()?.timeZone;
     if (timeZone !== undefined) return createDisplayDateTimeFormatter(timeZone);
-    return accountSettings.error !== undefined ? (): string => "Time unavailable" : undefined;
+    return accountSettings.error() !== undefined ? (): string => "Time unavailable" : undefined;
   });
   const course = createMemo(() => {
     const id = courseInstanceId();
-    return id === null ? undefined : courses()?.find((candidate) => candidate.id === id);
+    return id === null ? undefined : courses.value()?.find((candidate) => candidate.id === id);
   });
-  const unavailable = (): boolean => courseInstanceId() === null || courses.error !== undefined;
+  const unavailable = (): boolean => courseInstanceId() === null || courses.error() !== undefined;
 
   return (
     <PageFrame routeSurface="studentCourseProgress">
-      <Show when={courses.loading}>
+      <Show when={courses.loading()}>
         <p class="loading-state">Loading Course Progress...</p>
       </Show>
-      <Show when={unavailable() || (!courses.loading && course() === undefined)}>
+      <Show when={unavailable() || (!courses.loading() && course() === undefined)}>
         <section class="route-error" role="alert">
           <h2>Course Progress unavailable</h2>
           <p>This Course Progress is not available.</p>
-          <A class="primary-link" href="/student/courses">
+          <a class="primary-link" href="/student/courses">
             Return to Courses
-          </A>
+          </a>
         </section>
       </Show>
       <Show keyed when={!unavailable() ? course() : undefined}>
         {(current) => (
           <>
             <CourseEntryBanner />
-            <A class="quiet-link" href="/student/courses">
+            <a class="quiet-link" href="/student/courses">
               Your courses
-            </A>
+            </a>
             <StudentCourseProgressCollection course={current} formatDateTime={formatDateTime} />
           </>
         )}

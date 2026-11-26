@@ -1,6 +1,7 @@
 // question_json_response_fields.tsx - response-format controls for ple-question-json authoring.
 
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 import { PleQuestionJsonHotspotEditor } from "./question_json_hotspot_editor";
 
 import { PleQuestionJsonChoiceList } from "./question_json_choice_list";

@@ -22,6 +22,7 @@
 }
 
 .record-list--semantic {
+  container: data-sheet-records / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
@@ -266,12 +267,6 @@
   background: var(--ple-compact-row-surface);
 }
 
-@media (max-width: 40rem) {
-  .record-list--compact .record-table [data-record-column-id="record_actions"] {
-    position: static;
-  }
-}
-
 .record-list__compact-identity {
   display: flex;
   flex-wrap: nowrap;
@@ -350,6 +345,30 @@
 
 .record-list--compact .record-list__action-label {
   white-space: nowrap;
+}
+
+@container data-sheet-table (inline-size <= 40rem) {
+  .record-list--compact .record-table tbody [data-record-column-id="record_actions"] {
+    position: static;
+  }
+
+  .record-list--compact .record-table thead [data-record-column-id="record_actions"] {
+    position: relative;
+  }
+
+  .record-list--compact .record-list__compact-actions {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .record-list--compact .record-list__action {
+    max-inline-size: 100%;
+  }
+
+  .record-list--compact .record-list__action-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (pointer: coarse) {
@@ -572,7 +591,7 @@
   border-block-start: 1px solid var(--ple-border);
 }
 
-@media (max-width: 32rem) {
+@container data-sheet-records (inline-size <= 32rem) {
   .record-list__semantic-frame {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -590,6 +609,7 @@
 
 /* List uses the same semantic table with readable wrapping and canonical facts. */
 .data-sheet-table {
+  container: data-sheet-table / inline-size;
   min-inline-size: 0;
 }
 

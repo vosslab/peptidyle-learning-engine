@@ -1,6 +1,7 @@
 // student_assessment_attempt_navigation.tsx - answer-free Student Question position controls.
 
-import { createMemo, createSignal, For, onCleanup, onMount, Show, type JSX } from "solid-js";
+import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import "./student_assessment_attempt_navigation.css";
 
@@ -89,16 +90,17 @@ export function StudentAssessmentAttemptNavigation(
       Math.floor((available - markerWidth * 2 - listGap * 2 + listGap) / (numberWidth + listGap)),
     );
   }
-  onMount(() => {
-    if (!navigation) return;
+  onSettled(() => {
+    const element = navigation;
+    if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       // Enlarged text and localized movement labels reduce the visible range.
       if (entry.target instanceof HTMLElement) setNumberSlots(measureNumberSlots(entry.target));
     });
-    observer.observe(navigation);
-    queueMicrotask(() => setNumberSlots(measureNumberSlots(navigation as HTMLElement)));
-    onCleanup(() => observer.disconnect());
+    observer.observe(element);
+    setNumberSlots(measureNumberSlots(element));
+    return (): void => observer.disconnect();
   });
   return (
     <nav
@@ -145,11 +147,13 @@ export function StudentAssessmentAttemptNavigation(
                     <li>
                       <button
                         type="button"
-                        classList={{
-                          "student-assessment-question-navigation-entry": true,
-                          "is-current": isCurrent(),
-                          "is-saved": question.responseState === "saved",
-                        }}
+                        class={[
+                          "student-assessment-question-navigation-entry",
+                          {
+                            "is-current": isCurrent(),
+                            "is-saved": question.responseState === "saved",
+                          },
+                        ]}
                         aria-current={isCurrent() ? "step" : undefined}
                         aria-label={label()}
                         title={label()}

@@ -1,5 +1,6 @@
 // My Blueprint Courses uses the same complete discovery query as Public Search.
-import { Show, createSignal, type JSX } from "solid-js";
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { BlueprintCourseCollection } from "./blueprint_course_collection";
 import { BlueprintCourseCreateDialog } from "./blueprint_course_create_dialog";

@@ -1,7 +1,8 @@
 // Local Blueprint Course working state before one live create request.
 
 import { useBeforeLeave, useNavigate } from "@solidjs/router";
-import { For, Show, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { CreateBlueprintCourseInput } from "../../../generated/api/CreateBlueprintCourseInput";
 import type { BlueprintAssessmentContentInput } from "../../../generated/api/BlueprintAssessmentContentInput";
@@ -205,16 +206,13 @@ export function BlueprintCourseCreateDialog(props: BlueprintCourseCreateDialogPr
     });
   }
 
-  onMount(() => {
-    queueMicrotask(() => {
-      dialog.showModal();
-      shortNameInput.focus();
-    });
-  });
-
-  onCleanup(() => {
-    disposed = true;
-    if (dialog.open) dialog.close();
+  onSettled(() => {
+    dialog.showModal();
+    shortNameInput.focus();
+    return (): void => {
+      disposed = true;
+      if (dialog.open) dialog.close();
+    };
   });
 
   return (

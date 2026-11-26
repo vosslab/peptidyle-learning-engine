@@ -82,10 +82,9 @@ schema reservations or compatibility layers.
 
 ## Deferred developer tooling
 
-Evaluate Oxlint against the current ESLint/typescript-eslint setup when Neil resumes this work.
-Compare rule coverage, useful findings, dependencies, and check time before choosing a replacement.
-This is deferred maintenance, separate from production readiness. The bounded comparison belongs
-in [TODO.md](TODO.md#deferred-lint-toolchain-evaluation).
+The frontend modernization adopted typed Oxlint alongside TypeScript 7 project checks.
+The lint comparison, check results, and progress on connected Solid 2 verification are recorded in
+[active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
 
 ## Evidence and release boundary
 

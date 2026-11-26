@@ -1,12 +1,5 @@
-import {
-  createEffect,
-  createMemo,
-  createResource,
-  createSignal,
-  ErrorBoundary,
-  Show,
-  type JSX,
-} from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { createEffect, createMemo, isPending, latest, createSignal, Errored, Show } from "solid-js";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 import {
@@ -25,6 +18,7 @@ import {
   type DraftQuestionPreviewClient,
   type DraftSourceBinding,
   type DraftTestResult,
+  type NativeDraftPreview,
 } from "./draft_preview_client";
 
 export type DraftPreviewPanelProps = {
@@ -37,6 +31,10 @@ export type DraftPreviewPanelProps = {
   readonly client?: DraftQuestionPreviewClient;
   readonly clientConfig?: DraftPreviewClientConfig;
 };
+
+type NativePreviewRead =
+  | { readonly kind: "ready"; readonly editNumber: string; readonly preview: NativeDraftPreview }
+  | { readonly kind: "error"; readonly editNumber: string; readonly error: unknown };
 
 function resultMessage(result: DraftTestResult): string {
   if (result.kind === "ungraded") return "The Question Backend did not score this response.";
@@ -60,38 +58,61 @@ export function DraftPreviewPanel(props: DraftPreviewPanelProps): JSX.Element {
   const [testError, setTestError] = createSignal("");
   const [testing, setTesting] = createSignal(false);
   const [seed] = createSignal(draftPreviewSeed());
-  const nativePreviewKey = createMemo(() =>
-    props.binding.backend === "ple" && props.isSaved ? props.draftQuestionEditNumber : undefined,
+  const savedEditNumber = createMemo(() =>
+    props.isSaved ? props.draftQuestionEditNumber : undefined,
   );
-  createEffect(() => {
-    nativePreviewKey();
-    setNativeResponse(undefined);
-    setTestResult(undefined);
-    setTestError("");
-  });
-  const [nativePreview] = createResource(
-    nativePreviewKey,
-    async (editNumber) => await client.loadNativePreview(props.draftQuestion, editNumber),
+  createEffect(
+    () => latest(savedEditNumber),
+    () => {
+      setNativeResponse(undefined);
+      setTestResult(undefined);
+      setTestError("");
+    },
   );
-  const nativePreviewError = (): unknown => nativePreview.error as unknown;
+  const nativePreview = createMemo<NativePreviewRead | undefined>(
+    () => {
+      const editNumber = savedEditNumber();
+      if (props.binding.backend !== "ple" || editNumber === undefined) return undefined;
+      return client.loadNativePreview(props.draftQuestion, editNumber).then(
+        (preview) => ({ kind: "ready" as const, editNumber, preview }),
+        (error: unknown) => ({ kind: "error" as const, editNumber, error }),
+      );
+    },
+    { loadingValue: undefined },
+  );
+  const currentPreview = (): NativePreviewRead | undefined => {
+    const result = latest(nativePreview);
+    return result?.editNumber === latest(savedEditNumber) && !isPending(nativePreview)
+      ? result
+      : undefined;
+  };
+  const readyNativePreview = (): NativeDraftPreview | undefined => {
+    const result = currentPreview();
+    return result?.kind === "ready" ? result.preview : undefined;
+  };
+  const nativePreviewError = (): unknown => {
+    const result = currentPreview();
+    return result?.kind === "error" ? result.error : undefined;
+  };
   const webworkPreviewSource = createMemo(() => {
-    if (props.binding.backend !== "webwork" || !props.isSaved) return undefined;
-    return client.webworkPreviewPath(props.draftQuestion, props.draftQuestionEditNumber, seed());
+    const editNumber = latest(savedEditNumber);
+    if (props.binding.backend !== "webwork" || editNumber === undefined) return undefined;
+    return client.webworkPreviewPath(props.draftQuestion, editNumber, seed());
   });
 
   async function testResponse(response: StudentResponse, testSeed?: number): Promise<void> {
-    if (!props.isSaved || testing()) return;
-    const testedEditNumber = props.draftQuestionEditNumber;
+    const testedEditNumber = latest(savedEditNumber);
+    if (testedEditNumber === undefined || testing()) return;
     setTesting(true);
     setTestError("");
     setTestResult(undefined);
     try {
       const result = await client.test(props.draftQuestion, testedEditNumber, response, testSeed);
-      if (props.isSaved && props.draftQuestionEditNumber === testedEditNumber) {
+      if (latest(savedEditNumber) === testedEditNumber) {
         setTestResult(result);
       }
     } catch (error: unknown) {
-      if (props.isSaved && props.draftQuestionEditNumber === testedEditNumber) {
+      if (latest(savedEditNumber) === testedEditNumber) {
         setTestError(
           safeErrorMessage(
             error,
@@ -119,14 +140,14 @@ export function DraftPreviewPanel(props: DraftPreviewPanelProps): JSX.Element {
     <section class="draft-preview-panel" aria-labelledby="draft-preview-heading">
       <h2 id="draft-preview-heading">Saved Draft preview and test</h2>
       <Show
-        when={props.isSaved}
+        when={latest(savedEditNumber) !== undefined}
         fallback={
           <p role="status">Save the latest Draft edits before previewing or testing them.</p>
         }
       >
         <Show when={props.binding.backend === "ple"}>
           <Show
-            when={nativePreview()}
+            when={readyNativePreview()}
             keyed
             fallback={
               <Show
@@ -146,7 +167,7 @@ export function DraftPreviewPanel(props: DraftPreviewPanelProps): JSX.Element {
               <div class="draft-preview-native">
                 <article aria-label="Native Draft question prompt">
                   <h3>{preview.questionTitle}</h3>
-                  <ErrorBoundary
+                  <Errored
                     fallback={(_error, reset) => (
                       <section role="alert">
                         <p>
@@ -169,7 +190,7 @@ export function DraftPreviewPanel(props: DraftPreviewPanelProps): JSX.Element {
                         return resolve(asset);
                       }}
                     />
-                  </ErrorBoundary>
+                  </Errored>
                 </article>
                 <QuestionResponseControl
                   attemptId="draft-preview-response"
@@ -199,12 +220,13 @@ export function DraftPreviewPanel(props: DraftPreviewPanelProps): JSX.Element {
         <Show when={props.binding.backend === "webwork"}>
           <Show
             when={webworkPreviewSource()}
+            keyed
             fallback={<p role="status">Loading the saved WebWork Draft preview...</p>}
           >
             {(src) => (
               <OpaqueWebworkPreviewFrame
                 class="draft-preview-webwork-frame"
-                src={src()}
+                src={src}
                 title={`${props.binding.format === "webworkPgml" ? "PGML" : "PG"} Draft preview`}
                 onDraftTestResponse={testWebworkResponse}
               />

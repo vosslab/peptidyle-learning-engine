@@ -1,18 +1,8 @@
 // Student Assessment Access before the issued one-question attempt lane.
 
 import { useNavigate, useParams } from "@solidjs/router";
-import {
-  createEffect,
-  createMemo,
-  createResource,
-  createSignal,
-  Match,
-  on,
-  onCleanup,
-  Show,
-  Switch,
-  type JSX,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, Match, onCleanup, Show, Switch } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { assessmentTypePresentation } from "../../assessment_type_presentation";
 import type {
@@ -38,6 +28,7 @@ import {
   assessmentAttemptRouteState,
 } from "../../navigation/assessment_attempt_route";
 import { formatPointScore } from "../../score_format";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import {
   previousAttemptSearchFields,
   type PreviousAttemptSortKey,
@@ -96,33 +87,25 @@ export function AssessmentOverviewPage(): JSX.Element {
     parseCourseInstanceId(params["courseInstanceId"] ?? "");
   const assessment = (): AssessmentRouteId | null =>
     parseAssessmentId(params["assessmentId"] ?? "");
-  const [accessSource, { refetch: refetchAccess }] = createResource(
-    () => {
-      const courseInstanceId = course();
-      const assessmentId = assessment();
-      return courseInstanceId === null || assessmentId === null
-        ? undefined
-        : { courseInstanceId, assessmentId };
-    },
-    async ({ courseInstanceId, assessmentId }) => ({
-      courseInstanceId,
-      assessmentId,
-      value: await runtime.client.getLiveAssessmentAccess(courseInstanceId, assessmentId),
-    }),
+  const accessKey = createMemo(() => {
+    const courseInstanceId = course();
+    const assessmentId = assessment();
+    return courseInstanceId === null || assessmentId === null
+      ? undefined
+      : { courseInstanceId, assessmentId };
+  });
+  const accessSource = createKeyedCollectionRead(accessKey, ({ courseInstanceId, assessmentId }) =>
+    runtime.client.getLiveAssessmentAccess(courseInstanceId, assessmentId),
   );
-  const access = (): LiveAssessmentAccess | undefined => {
-    const loaded = accessSource.latest;
-    return loaded?.courseInstanceId === course() && loaded?.assessmentId === assessment()
-      ? loaded.value
-      : undefined;
-  };
+  const access = (): LiveAssessmentAccess | undefined =>
+    accessSource.error() === undefined ? accessSource.value() : undefined;
   const previousAttempts = createMemo(() => access()?.previousAttempts);
   const previousAttemptSearch = createLocalCompleteSearch(
     {
       rows: previousAttempts,
-      loading: () => accessSource.loading,
-      error: (): unknown => accessSource.error,
-      refetchSource: refetchAccess,
+      loading: accessSource.loading,
+      error: accessSource.error,
+      refetchSource: accessSource.reload,
     },
     {
       fields: previousAttemptSearchFields,
@@ -139,12 +122,10 @@ export function AssessmentOverviewPage(): JSX.Element {
       ? null
       : assessmentAttemptRouteId(activeAttempt);
   });
-  createEffect(
-    on(activeAttemptId, (attemptId) => {
-      // Only a changed active Assessment Attempt ID triggers automatic Resume, never busy/error updates.
-      if (attemptId !== null) void startAssessment();
-    }),
-  );
+  createEffect(activeAttemptId, (attemptId) => {
+    // Only a changed active Assessment Attempt ID triggers automatic Resume, never busy/error updates.
+    if (attemptId !== null) void startAssessment();
+  });
 
   async function startAssessment(): Promise<void> {
     const courseInstanceId = course();
@@ -189,9 +170,27 @@ export function AssessmentOverviewPage(): JSX.Element {
       <Show
         when={access()}
         fallback={
-          <p class="loading-state" role="status">
-            Loading...
-          </p>
+          <Show
+            when={accessSource.loading()}
+            fallback={
+              <section class="route-error" role="alert">
+                <p>This Assessment could not be loaded.</p>
+                <Show when={accessKey() !== undefined}>
+                  <button
+                    class="quiet-action"
+                    type="button"
+                    onClick={() => void accessSource.reload()}
+                  >
+                    Retry
+                  </button>
+                </Show>
+              </section>
+            }
+          >
+            <p class="loading-state" role="status">
+              Loading...
+            </p>
+          </Show>
         }
       >
         {(current) => (

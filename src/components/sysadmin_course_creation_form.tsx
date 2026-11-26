@@ -1,6 +1,8 @@
 // Sysadmin home form. The selected Instructor teaches the Course.
 
-import { createResource, createSignal, For, Show, type JSX } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "./search_block/keyed_collection_read";
 
 import type { CourseCreationInstructor } from "../api/course_instance";
 import { useApplicationApi } from "../api/application_api";
@@ -19,8 +21,9 @@ const unavailableInstructors: ReadonlyArray<CourseCreationInstructor> = [];
 /** Loads Instructor Account IDs and creates a Course those Instructors teach. */
 export function SysadminCourseCreation(): JSX.Element {
   const api = useApplicationApi();
-  const [instructors, { refetch }] = createResource(async () =>
-    api.client.listCourseCreationInstructors(),
+  const instructors = createKeyedCollectionRead(
+    (): true => true,
+    () => api.client.listCourseCreationInstructors(),
   );
   const [creating, setCreating] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
@@ -51,19 +54,19 @@ export function SysadminCourseCreation(): JSX.Element {
 
   return (
     <Show
-      when={instructors.error === undefined}
+      when={instructors.error() === undefined}
       fallback={
         <p class="route-error" role="alert">
           Instructor Accounts could not be loaded.
-          <button type="button" onClick={() => void refetch()}>
+          <button type="button" onClick={() => void instructors.reload()}>
             Try again
           </button>
         </p>
       }
     >
       <SysadminCourseCreationForm
-        instructors={instructors() ?? unavailableInstructors}
-        loading={instructors.loading}
+        instructors={instructors.value() ?? unavailableInstructors}
+        loading={instructors.loading()}
         disabled={creating()}
         error={error()}
         status={status()}
@@ -113,7 +116,7 @@ export function SysadminCourseCreationForm(props: {
     <form
       id="sysadmin-create-course"
       class="course-create-form"
-      aria-busy={props.disabled}
+      aria-busy={props.disabled === undefined ? undefined : props.disabled ? "true" : "false"}
       novalidate
       onSubmit={(event) => void submit(event)}
     >

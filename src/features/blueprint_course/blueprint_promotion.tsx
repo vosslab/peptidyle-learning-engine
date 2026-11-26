@@ -1,5 +1,6 @@
 // Narrow Sysadmin control for the existing Blueprint Course ID promotion endpoint.
-import { Show, createSignal, type JSX } from "solid-js";
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type {
   BlueprintPromotion as Promotion,
   BlueprintStewardshipClient,
@@ -81,7 +82,11 @@ export function BlueprintPromotion(props: Props): JSX.Element {
   }
 
   return (
-    <section class="auth-panel" aria-labelledby="blueprint-promotion-heading" aria-busy={busy()}>
+    <section
+      class="auth-panel"
+      aria-labelledby="blueprint-promotion-heading"
+      aria-busy={busy() ? "true" : "false"}
+    >
       <h2 id="blueprint-promotion-heading">Blueprint Course promotion</h2>
       <p>Manage the Promoted flag used in Instructor Blueprint Course search.</p>
       <form
@@ -117,7 +122,7 @@ export function BlueprintPromotion(props: Props): JSX.Element {
               type="button"
               class="quiet-action"
               disabled={busy()}
-              aria-pressed={current().promotion.promoted}
+              aria-pressed={current().promotion.promoted ? "true" : "false"}
               onClick={() => void toggle()}
             >
               {current().promotion.promoted ? "Remove Promoted flag" : "Mark as Promoted"}

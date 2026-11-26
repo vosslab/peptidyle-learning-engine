@@ -1,4 +1,5 @@
-import { For, Show, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { checkboxChange } from "../controlled_form_change";
 import type { RecordField, RecordFilterBinding, RecordFilterChoice } from "./data_sheet_fields";
@@ -73,21 +74,24 @@ export function DataSheetFilterControls<
   let activeRequest: AbortController | undefined;
   let requestNumber = 0;
 
-  function load(cursor: string | null, append: boolean): void {
-    const key = props.openKey;
-    if (key === null) return;
+  function load(
+    key: FilterKey,
+    query: string,
+    choices: RecordFilterBinding<FilterKey>["choices"],
+    cursor: string | null,
+  ): void {
     activeRequest?.abort();
     const request = new AbortController();
     activeRequest = request;
     const number = ++requestNumber;
     setLoading(true);
     setError(false);
-    void props.binding.choices(key, search(), cursor, request.signal).then(
+    void choices(key, query, cursor, request.signal).then(
       (result) => {
         if (request.signal.aborted || number !== requestNumber) return;
         const previous = choiceState();
         const byKey = new Map<string, RecordFilterChoice>();
-        for (const choice of append && previous?.key === key ? previous.choices : []) {
+        for (const choice of cursor !== null && previous?.key === key ? previous.choices : []) {
           byKey.set(choice.key, choice);
         }
         for (const choice of result.choices) byKey.set(choice.key, choice);
@@ -108,33 +112,37 @@ export function DataSheetFilterControls<
     );
   }
 
-  createEffect(() => {
-    const key = props.openKey;
-    const query = search();
-    retry();
-    if (key === null) return;
-    void query;
-    setChoiceState((previous) => ({
-      key,
-      choices: [],
-      selected: previous?.key === key ? previous.selected : [],
-      nextCursor: null,
-      unavailableReason: undefined,
-    }));
-    load(null, false);
-    onCleanup(() => {
-      activeRequest?.abort();
-      requestNumber++;
-    });
-  });
+  createEffect(
+    () => {
+      const key = props.openKey;
+      if (key === null) return null;
+      return { key, query: search(), choices: props.binding.choices, retry: retry() };
+    },
+    (request) => {
+      if (request === null) return undefined;
+      const { key, query, choices } = request;
+      setChoiceState((previous) => ({
+        key,
+        choices: [],
+        selected: previous?.key === key ? previous.selected : [],
+        nextCursor: null,
+        unavailableReason: undefined,
+      }));
+      load(key, query, choices, null);
+      return (): void => {
+        activeRequest?.abort();
+        requestNumber++;
+      };
+    },
+  );
 
-  createEffect(() => {
-    if (props.openKey !== null && activeField()) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  });
+  createEffect(
+    () => props.openKey !== null && activeField() !== undefined,
+    (open) => {
+      if (open && !dialog.open) dialog.showModal();
+      else if (!open && dialog.open) dialog.close();
+    },
+  );
 
   const visibleChoices = createMemo(() => {
     // ASVS 1.2.1: Solid renders provider labels as text in the option, not HTML.
@@ -150,6 +158,12 @@ export function DataSheetFilterControls<
     const state = choiceState();
     return state?.key === props.openKey ? state.nextCursor : null;
   };
+
+  function loadMore(): void {
+    const key = props.openKey;
+    const cursor = nextCursor();
+    if (key !== null && cursor !== null) load(key, search(), props.binding.choices, cursor);
+  }
 
   const unavailableReason = (): string | undefined => {
     const state = choiceState();
@@ -221,16 +235,6 @@ export function DataSheetFilterControls<
           props.onClose();
           setSearch("");
         }}
-        onCancel={(event) => {
-          event.preventDefault();
-          dialog.close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          event.preventDefault();
-          event.stopPropagation();
-          dialog.close();
-        }}
       >
         <div class="record-filters__dialog-content">
           <div class="record-filters__dialog-heading">
@@ -245,6 +249,12 @@ export function DataSheetFilterControls<
               type="search"
               value={search()}
               onInput={(event) => setSearch(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                // Chromium and Firefox clear a populated search field on Escape before the modal can close.
+                if (event.key !== "Escape" || event.currentTarget.value === "") return;
+                event.preventDefault();
+                if (!event.isComposing) dialog.close();
+              }}
             />
           </label>
           <p aria-live="polite">
@@ -287,7 +297,7 @@ export function DataSheetFilterControls<
             <p>No values found.</p>
           </Show>
           <Show when={nextCursor() !== null && !error()}>
-            <button type="button" disabled={loading()} onClick={() => load(nextCursor(), true)}>
+            <button type="button" disabled={loading()} onClick={loadMore}>
               Load more values
             </button>
           </Show>

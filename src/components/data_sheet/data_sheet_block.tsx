@@ -1,4 +1,5 @@
-import { For, Show, createMemo, createUniqueId, mapArray, type Accessor, type JSX } from "solid-js";
+import { For, Show, createMemo, createUniqueId, mapArray, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import {
   RecordCollectionStateView,
@@ -105,11 +106,13 @@ export function DataSheetBlock<
               emptyState={props.emptyState}
             >
               <div
-                class="record-list record-list--semantic"
-                classList={{
-                  "record-list--cards": presentation.mode() === "cards",
-                  "record-list--visual-boxes": presentation.mode() === "visual_boxes",
-                }}
+                class={[
+                  "record-list record-list--semantic",
+                  {
+                    "record-list--cards": presentation.mode() === "cards",
+                    "record-list--visual-boxes": presentation.mode() === "visual_boxes",
+                  },
+                ]}
                 role="list"
                 aria-label={props.ariaLabel}
               >

@@ -1,4 +1,5 @@
-import { For, Show, createMemo, type Accessor, type JSX } from "solid-js";
+import { For, Show, createMemo, onSettled, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import {
   defaultRecordActionsWidth,
@@ -200,7 +201,7 @@ function TableView<Row>(props: TableViewProps<Row>): JSX.Element {
               {(row) => (
                 <tr
                   data-record-id={props.rowId(row)}
-                  classList={{
+                  class={{
                     "record-list__row--transfer-target": interactions?.canDrop(props.rowId(row)),
                   }}
                   onDragOver={(event) => interactions?.allowDrop(event, props.rowId(row))}
@@ -263,7 +264,7 @@ export function DataSheetColumnControls<
   let columnControlsBody: HTMLDivElement | undefined;
   function moveColumnFromControl(id: string, direction: -1 | 1, trigger: HTMLButtonElement): void {
     props.table.moveColumnBy(id, direction);
-    queueMicrotask(() => {
+    onSettled(() => {
       if (trigger.isConnected && !trigger.disabled) {
         trigger.focus();
         return;
@@ -286,7 +287,9 @@ export function DataSheetColumnControls<
         <summary>Columns</summary>
         <div
           class="record-list__column-controls-body"
-          ref={(element) => (columnControlsBody = element)}
+          ref={(element) => {
+            columnControlsBody = element;
+          }}
         >
           <For each={props.table.orderedFieldIds()}>
             {(id) => {
@@ -500,14 +503,20 @@ export function DataSheetTable<Row, SortKey extends string, FilterKey extends st
       ...(hasRecordActions() ? ["record_actions"] : []),
     ];
   };
+  let scrollContainer: HTMLDivElement | undefined;
+  onSettled(() => scrollContainer && props.table.observeTableWidth(scrollContainer));
   return (
     <div
-      class="data-sheet-table"
-      classList={{
-        "record-list--compact": props.presentation.mode() === "compact",
-        "record-list--list": props.presentation.mode() === "list",
+      class={[
+        "data-sheet-table",
+        {
+          "record-list--compact": props.presentation.mode() === "compact",
+          "record-list--list": props.presentation.mode() === "list",
+        },
+      ]}
+      ref={(element) => {
+        scrollContainer = element;
       }}
-      ref={props.table.observeTableWidth}
     >
       <TableView
         rows={recordIds()}

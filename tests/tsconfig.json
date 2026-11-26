@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "//": "Oxlint discovers tsconfig.json by filename. Use the application compiler options for test files.",
+  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+  "exclude": ["_temp"]
+}

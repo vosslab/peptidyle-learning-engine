@@ -1,7 +1,9 @@
 // Sysadmin find and inspect for installation Courses. Management stays out of this page.
 
 import { useParams } from "@solidjs/router";
-import { Show, createResource, createSignal, type JSX } from "solid-js";
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import { useApplicationApi } from "../../api/application_api";
 import type { CourseInstanceId } from "../../../generated/api/CourseInstanceId";
@@ -23,7 +25,7 @@ import { SearchBlock } from "../../components/search_block/search_block";
 import { SearchControls } from "../../components/search_block/search_controls";
 import { createLocalCompleteSearch } from "../../components/search_block/local_complete_search_state";
 import { createSearchState } from "../../components/search_block/search_state";
-import { parseCourseInstanceId } from "../../navigation/public_route";
+import { type CourseInstanceRouteId, parseCourseInstanceId } from "../../navigation/public_route";
 
 function activityLabel(state: CourseInstanceLifecycleState): string {
   return state === "active" ? "Active" : "Inactive";
@@ -388,24 +390,23 @@ export function SysadminCourseInspectionListPage(): JSX.Element {
   );
 }
 
-/** Shows the Instructor and Course status for one installation Course. */
-export function SysadminCourseInspectionPage(): JSX.Element {
+function SysadminCourseInspectionContent(props: {
+  readonly courseId: CourseInstanceRouteId;
+}): JSX.Element {
   const runtime = useApplicationApi();
-  const params = useParams();
-  const courseId = (): ReturnType<typeof parseCourseInstanceId> =>
-    parseCourseInstanceId(params.courseInstanceId ?? "");
-  const [course, { refetch }] = createResource(courseId, (id) =>
-    runtime.client.loadInstallationCourse(id),
+  const course = createKeyedCollectionRead(
+    () => props.courseId,
+    (id) => runtime.client.loadInstallationCourse(id),
   );
   const inspectionSearch = createLocalCompleteSearch(
     {
       rows: () => {
-        const inspection = course();
+        const inspection = course.value();
         return inspection === undefined ? undefined : [inspection];
       },
-      loading: () => course.loading,
-      error: (): unknown => course.error,
-      refetchSource: refetch,
+      loading: course.loading,
+      error: course.error,
+      refetchSource: course.reload,
     },
     {
       fields: courseFields,
@@ -425,37 +426,52 @@ export function SysadminCourseInspectionPage(): JSX.Element {
     },
   );
   const loaded = (): InstallationCourseInspection | undefined => {
-    const inspection = course.error === undefined ? course() : undefined;
-    return inspection?.id === courseId() ? inspection : undefined;
+    const inspection = course.value();
+    return course.error() === undefined && inspection?.id === props.courseId
+      ? inspection
+      : undefined;
   };
 
   return (
     <PageFrame routeSurface="sysadminCourseInspectionDetail">
-      <Show when={course.loading}>
+      <Show when={course.loading()}>
         <p role="status">Loading Course...</p>
       </Show>
-      <Show when={courseId() === null}>
-        <p role="alert">This Course could not be loaded.</p>
-      </Show>
-      <Show when={courseId() !== null}>
-        <SearchBlock
-          layout="above"
-          state={inspectionSearch.state}
-          controls={
-            <SearchControls state={inspectionSearch.state} textLabel="Find in Course inspection" />
-          }
-          collection={{
-            ariaLabel: "Course inspection",
-            ...inspectionSearch.collection,
-            emptyState: {
-              title: "No Course inspection matches the current search or filters.",
-            },
-          }}
-        />
-      </Show>
+      <SearchBlock
+        layout="above"
+        state={inspectionSearch.state}
+        controls={
+          <SearchControls state={inspectionSearch.state} textLabel="Find in Course inspection" />
+        }
+        collection={{
+          ariaLabel: "Course inspection",
+          ...inspectionSearch.collection,
+          emptyState: {
+            title: "No Course inspection matches the current search or filters.",
+          },
+        }}
+      />
       <Show when={loaded()}>
         {(inspection) => <SysadminStudentDataAccessForm courseInstanceId={inspection().id} />}
       </Show>
     </PageFrame>
+  );
+}
+
+/** Keeps each exact installation Course inspection and its search state scoped to its route ID. */
+export function SysadminCourseInspectionPage(): JSX.Element {
+  const params = useParams();
+  return (
+    <Show
+      when={parseCourseInstanceId(params.courseInstanceId ?? "")}
+      keyed
+      fallback={
+        <PageFrame routeSurface="sysadminCourseInspectionDetail">
+          <p role="alert">This Course could not be loaded.</p>
+        </PageFrame>
+      }
+    >
+      {(courseId) => <SysadminCourseInspectionContent courseId={courseId} />}
+    </Show>
   );
 }

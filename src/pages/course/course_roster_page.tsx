@@ -1,7 +1,9 @@
 // course_roster_page.tsx - Course Roster Import and protected roster projection.
 
-import { A, useParams } from "@solidjs/router";
-import { Show, createResource, createSignal, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import "./course_roster_page.css";
 
@@ -27,7 +29,7 @@ function CourseRosterCoursePage(props: {
   readonly courseInstanceId: CourseInstanceRouteId;
 }): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [roster, { refetch }] = createResource(
+  const roster = createKeyedCollectionRead(
     () => props.courseInstanceId,
     applicationApi.client.getLiveCourseRoster,
   );
@@ -42,10 +44,10 @@ function CourseRosterCoursePage(props: {
   // A keyed Course child owns the cache, query, dialogs, and FERPA drafts.
   const rosterSearch = createLocalCompleteSearch(
     {
-      rows: roster,
-      loading: () => roster.loading,
-      error: (): unknown => roster.error,
-      refetchSource: refetch,
+      rows: roster.value,
+      loading: roster.loading,
+      error: roster.error,
+      refetchSource: roster.reload,
     },
     {
       fields: rosterFields,
@@ -83,7 +85,7 @@ function CourseRosterCoursePage(props: {
         kind: "success",
         text: "Roster import recorded. Course roster names updated; new Students remain pending until they claim their Course Invitation.",
       });
-      await refetch();
+      await roster.reload();
     } catch (error) {
       setToolMessage({
         kind: "error",
@@ -109,7 +111,7 @@ function CourseRosterCoursePage(props: {
         kind: "success",
         text: "Course access was removed. Protected educational records remain under retention.",
       });
-      await refetch();
+      await roster.reload();
     } catch {
       setMessage({
         kind: "error",
@@ -201,7 +203,9 @@ function CourseRosterCoursePage(props: {
             },
           }}
         />
-        <Show when={roster.state === "ready" && roster()?.length === 0}>
+        <Show
+          when={!roster.loading() && roster.error() === undefined && roster.value()?.length === 0}
+        >
           <div class="roster-empty-state">
             <button
               class="primary-action"
@@ -276,7 +280,7 @@ function CourseRosterCoursePage(props: {
         </Show>
       </details>
       <p>
-        <A href="/">Return to Course Instances</A>
+        <a href="/">Return to Course Instances</a>
       </p>
       <Show when={pendingRemoval()}>
         {(confirmation) => (

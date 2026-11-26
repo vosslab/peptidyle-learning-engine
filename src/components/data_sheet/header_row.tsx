@@ -1,4 +1,5 @@
-import { For, Show, type JSX } from "solid-js";
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { DataSheetTableColumn, DataSheetTableRowHeader } from "./data_sheet_table";
 
@@ -107,11 +108,11 @@ export function HeaderRow<Row>(props: HeaderRowProps<Row>): JSX.Element {
                   : (props.column(id)?.sortDirection?.() ?? "none")
               }
               data-record-column-id={id}
-              draggable={props.canMove(id)}
+              draggable={props.canMove(id) ? "true" : "false"}
               onDragStart={(event) => props.onStartDrag(event, id)}
               onDragOver={(event) => props.onDragOver(event, id)}
               onDrop={(event) => props.onDrop(event, id)}
-              onDragEnd={props.onDragEnd}
+              onDragEnd={() => props.onDragEnd()}
               style={{
                 width: id === props.rowHeader.id ? props.rowHeader.width : props.column(id)?.width,
                 "text-align": props.column(id)?.align ?? "start",

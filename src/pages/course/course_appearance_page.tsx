@@ -1,6 +1,7 @@
 // course_appearance_page.tsx - Instructor Course Appearance controls.
 
-import { Show, createEffect, createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { CourseAppearanceView } from "../../../generated/api/CourseAppearanceView";
 import type { CourseInstanceId } from "../../../generated/api/CourseInstanceId";
@@ -63,10 +64,12 @@ function AppearanceThemeEditor(props: {
 
   // A banner write replaces the aggregate cache. Do not replace a live theme draft with its
   // unchanged stored theme while that independent banner mutation is completing.
-  createEffect(() => {
-    const theme = storedTheme();
-    if (!themeDraftDirty()) setSelectedTheme(theme);
-  });
+  createEffect(
+    () => [storedTheme(), themeDraftDirty()] as const,
+    ([theme, dirty]) => {
+      if (!dirty) setSelectedTheme(theme);
+    },
+  );
   onCleanup(() => presentCourseTheme(undefined));
   function selectTheme(theme: Theme): void {
     if (saving()) return;
@@ -148,7 +151,7 @@ function BannerImage(props: {
         class="course-appearance-banner-image"
         src={props.url}
         alt={decorative ? "" : alternativeText.text}
-        aria-hidden={decorative || undefined}
+        aria-hidden={decorative ? "true" : undefined}
       />
     </div>
   );
@@ -194,8 +197,7 @@ function AppearanceBannerEditor(props: {
   };
 
   // Each saved banner ID owns its preview URLs; release old URLs and ignore late prior fetches.
-  createEffect(() => {
-    const bannerId = savedBannerId();
+  createEffect(savedBannerId, (bannerId) => {
     clearSavedPreviews();
     if (bannerId === undefined) return;
     let active = true;
@@ -209,9 +211,9 @@ function AppearanceBannerEditor(props: {
       .catch(() => {
         if (active) setMessage("The saved banner previews could not load.");
       });
-    onCleanup(() => {
+    return (): void => {
       active = false;
-    });
+    };
   });
   onCleanup(() => {
     clearLocalPreview();

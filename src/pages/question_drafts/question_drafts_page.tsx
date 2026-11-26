@@ -1,13 +1,15 @@
 // question_drafts_page.tsx - private Authoring Workspace entry and Draft Question list.
 
+import { type JSX } from "@solidjs/web";
 import { useNavigate } from "@solidjs/router";
-import { Show, createResource, createSignal, type JSX } from "solid-js";
+import { Show, createSignal } from "solid-js";
 
 import { PageFrame } from "../../components/page_frame/page_frame";
 import { QuestionImportScreen } from "./question_import_screen";
 import type { RecordContent } from "../../components/data_sheet/record_content";
 import { SearchBlock } from "../../components/search_block/search_block";
 import { SearchControls } from "../../components/search_block/search_controls";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import { createLocalCompleteSearch } from "../../components/search_block/local_complete_search_state";
 import {
   createQuestionDraftClient,
@@ -70,7 +72,11 @@ function draftContent(
 export function QuestionDraftsPage(): JSX.Element {
   const navigate = useNavigate();
   const draftClient = createQuestionDraftClient();
-  const [drafts, { refetch }] = createResource(() => draftClient.listDrafts());
+  const drafts = createKeyedCollectionRead(
+    () => "drafts",
+    () => draftClient.listDrafts(),
+  );
+  const refetch = drafts.reload;
   const [creating, setCreating] = createSignal(false);
   const [importing, setImporting] = createSignal(false);
   const [creationFormat, setCreationFormat] =
@@ -82,9 +88,9 @@ export function QuestionDraftsPage(): JSX.Element {
   const [message, setMessage] = createSignal<PageMessage>();
   const draftSearch = createLocalCompleteSearch(
     {
-      rows: drafts,
-      loading: () => drafts.loading,
-      error: (): unknown => drafts.error,
+      rows: drafts.value,
+      loading: drafts.loading,
+      error: drafts.error,
       refetchSource: refetch,
     },
     {
@@ -195,7 +201,7 @@ export function QuestionDraftsPage(): JSX.Element {
                   value={webworkPgPath()}
                   disabled={creating()}
                   aria-describedby="question-draft-webwork-path-help"
-                  aria-invalid={!isAllowedWebworkPgPath(webworkPgPath())}
+                  aria-invalid={!isAllowedWebworkPgPath(webworkPgPath()) ? "true" : "false"}
                   onInput={(event) => setWebworkPgPath(event.currentTarget.value)}
                 />
               </label>

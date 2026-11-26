@@ -14,7 +14,7 @@ import { studentCourseworkDisplay } from "./student_coursework_presentation";
 export function byStudentTitleThenId<T extends { readonly title: string; readonly id: string }>(
   rows: ReadonlyArray<T>,
 ): T[] {
-  return [...rows].sort(
+  return rows.toSorted(
     (left, right) => left.title.localeCompare(right.title) || left.id.localeCompare(right.id),
   );
 }
@@ -22,7 +22,7 @@ export function byStudentTitleThenId<T extends { readonly title: string; readonl
 export function byStudentCourseNameThenId<
   T extends { readonly longName: string; readonly id: string },
 >(rows: ReadonlyArray<T>): T[] {
-  return [...rows].sort(
+  return rows.toSorted(
     (left, right) => left.longName.localeCompare(right.longName) || left.id.localeCompare(right.id),
   );
 }
@@ -148,7 +148,7 @@ export function studentCrossCourseAssessmentId(row: StudentCrossCourseAssessment
 export function byStudentCrossCourseTitleThenId(
   rows: ReadonlyArray<StudentCrossCourseAssessment>,
 ): StudentCrossCourseAssessment[] {
-  return [...rows].sort(
+  return rows.toSorted(
     (left, right) =>
       left.assessment.title.localeCompare(right.assessment.title) ||
       studentCrossCourseAssessmentId(left).localeCompare(studentCrossCourseAssessmentId(right)),

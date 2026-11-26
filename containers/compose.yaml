@@ -315,6 +315,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: Z
       - type: bind
         # The controller creates this CSPRNG seed in ignored mode-0600 local
         # state. It is copied only into the API's private runtime volume.
@@ -323,6 +324,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: Z
       - type: bind
         # This wrapping key is independent from Morgan's authenticator seed.
         source: ${PLE_LOCAL_SYSADMIN_TOTP_SEED_KEY_HOST_FILE:?set PLE_LOCAL_SYSADMIN_TOTP_SEED_KEY_HOST_FILE to the controller-owned Morgan TOTP wrapping-key file}
@@ -330,6 +332,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: Z
       - type: bind
         # This controller-written attestation is copied into the existing
         # private runtime volume after the renderer has passed its probe.
@@ -338,6 +341,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: Z
       - ple_identity_runtime:/run/ple-secrets
       - ple_sysadmin_totp_runtime:/run/ple-sysadmin-totp
     command:
@@ -661,12 +665,14 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: z
       - type: bind
         source: ../dist
         target: /srv/peptidyle
         read_only: true
         bind:
           create_host_path: false
+          selinux: z
     user: "1000:1000"
     read_only: true
     cap_drop:
@@ -726,6 +732,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+          selinux: z
     cap_drop:
       - ALL
     security_opt:

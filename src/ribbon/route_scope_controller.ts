@@ -155,13 +155,16 @@ export function createRouteScopeController(
 
   // Scope changes own loading. A consumer may read `data` late (or not at all)
   // without changing which route scope has begun resolving.
-  createEffect(() => {
-    cacheVersion();
-    const pathnameForScope = currentPathname();
-    const scope = identity();
-    const key = scopeCacheKey(scope, pathnameForScope);
-    if (key !== undefined && entries.get(key) === undefined) load(scope, pathnameForScope, key);
-  });
+  createEffect(
+    () => {
+      cacheVersion();
+      return [identity(), currentPathname()] as const;
+    },
+    ([scope, pathnameForScope]) => {
+      const key = scopeCacheKey(scope, pathnameForScope);
+      if (key !== undefined && entries.get(key) === undefined) load(scope, pathnameForScope, key);
+    },
+  );
 
   // This remains a pure projection of the current keyed cache entry.
   const data = createMemo((): CourseThemeRouteData | undefined => {
@@ -182,13 +185,9 @@ export function createRouteScopeController(
     return entries.get(key)?.state ?? "unavailable";
   });
 
-  createEffect(() => {
-    const route = routeContractForPathname(currentPathname());
+  createEffect(currentPathname, (pathnameForScope) => {
     // Drop presentation data when navigation reaches Sign in.
-    if (route?.id !== "signIn") return;
-    entries.clear();
-    assessmentAttemptScopes.clear();
-    setCacheVersion((version) => version + 1);
+    if (routeContractForPathname(pathnameForScope)?.id === "signIn") invalidateSession();
   });
 
   const retry = (): void => {

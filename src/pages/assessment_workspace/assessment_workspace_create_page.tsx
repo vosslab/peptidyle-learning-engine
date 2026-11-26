@@ -1,7 +1,8 @@
 // assessment_workspace_create_page.tsx - deliberate Assessment creation for the workspace.
 
-import { A, useNavigate, useParams } from "@solidjs/router";
-import { For, Show, createSignal, onMount, type JSX } from "solid-js";
+import { useNavigate, useParams } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createSignal, onSettled } from "solid-js";
 
 import {
   ASSESSMENT_TYPE_OPTIONS,
@@ -114,7 +115,7 @@ export function AssessmentWorkspaceCreatePage(): JSX.Element {
           : assessmentWorkspaceCreateErrorMessage(),
       );
       setState("ready");
-      queueMicrotask(() => titleInput?.focus());
+      onSettled(() => titleInput?.focus());
     }
   }
 
@@ -145,7 +146,7 @@ export function AssessmentWorkspaceCreatePage(): JSX.Element {
     });
   }
 
-  onMount(() => void loadTemplates());
+  onSettled(() => void loadTemplates());
 
   return (
     <Show
@@ -158,9 +159,9 @@ export function AssessmentWorkspaceCreatePage(): JSX.Element {
             routeSurface="assessmentCreate"
           >
             <p>Return to a course you manage to create an assessment.</p>
-            <A class="primary-link" href="/">
+            <a class="primary-link" href="/">
               Return to courses
-            </A>
+            </a>
           </PageFrame>
         </div>
       }
@@ -172,7 +173,7 @@ export function AssessmentWorkspaceCreatePage(): JSX.Element {
       >
         <form
           class="assessment-editor-panel"
-          aria-busy={state() === "saving"}
+          aria-busy={state() === "saving" ? "true" : "false"}
           onSubmit={(event) => {
             event.preventDefault();
             void createAssessment();
@@ -321,16 +322,16 @@ export function AssessmentWorkspaceCreatePage(): JSX.Element {
             <button class="primary-action" type="submit" disabled={state() === "saving"}>
               {state() === "saving" ? "Creating Assessment..." : "Create Assessment"}
             </button>
-            <A
+            <a
               class="quiet-link"
               href={`/courses/${courseInstanceId()!}`}
-              aria-disabled={state() === "saving"}
+              aria-disabled={state() === "saving" ? "true" : "false"}
               onClick={(event) => {
                 if (state() === "saving") event.preventDefault();
               }}
             >
               Return to assessments
-            </A>
+            </a>
           </div>
           <Show when={message()}>
             {(value) => (

@@ -1,5 +1,6 @@
 // Shared Assessment composition; callers retain the complete authored draft and commands.
-import { Show, createMemo, createSignal, type Accessor, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createMemo, createSignal, type Accessor } from "solid-js";
 
 import type { ContentClassificationClient } from "../../api/content_classification";
 import type { RecordContent } from "../../components/data_sheet/record_content";

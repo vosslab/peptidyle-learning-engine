@@ -118,7 +118,9 @@ def decode_base64url_secret32(value: bytes) -> bytes:
 		raise local_stack_control.models.ControllerError(
 			"private secret must be unpadded base64url encoding of exactly 32 bytes"
 		) from error
-	if len(text) != 43 or any(character not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for character in text):
+	if len(text) != 43 or any(
+		character not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for character in text
+	):
 		raise local_stack_control.models.ControllerError(
 			"private secret must be unpadded base64url encoding of exactly 32 bytes"
 		)

@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 /** Values stay separate from rendered labels so query bindings use domain data. */
 export type RecordFieldScalar = string | number | boolean;

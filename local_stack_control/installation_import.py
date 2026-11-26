@@ -85,12 +85,17 @@ def provision(
 				ca_file = workspace / "gateway_root.crt"
 				ca_file.write_text(ca, encoding="ascii")
 				command.extend(["--ca-file", str(ca_file)])
-			local_stack_control.lifecycle_commands.report_step("importing all four complete Blueprint Courses through the shared Python loader")
+			local_stack_control.lifecycle_commands.report_step(
+				"importing all four complete Blueprint Courses through the shared Python loader"
+			)
 			result = run_loader(target, runner, command,
 				json.dumps({"sessionCookie": session["sessionCookie"]}), private_values)
 			local_stack_control.lifecycle_commands.require_command(result, "Curriculum HTTP import", private_values)
 			imported = json.loads((workspace / "result.json").read_text(encoding="utf-8"))
-			local_stack_control.lifecycle_commands.report_step("adopting Biochemistry and preparing representative Student work" if include_live_demo else "finalizing imported curriculum")
+			local_stack_control.lifecycle_commands.report_step(
+				"adopting Biochemistry and preparing representative Student work"
+				if include_live_demo else "finalizing imported curriculum"
+			)
 			finalized = installer_phase(target, runner, ["finalize"],
 				json.dumps({"session": session, "importResult": imported}))
 			local_stack_control.lifecycle_commands.require_command(finalized, "Installation finalization", private_values)

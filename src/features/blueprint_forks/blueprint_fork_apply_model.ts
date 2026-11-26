@@ -18,8 +18,8 @@ export function destinationKey(value: Layout["module"] | Layout["assessments"][n
   );
 }
 export function currentForkLayout(review: BlueprintComparisonView): Layout[] {
-  return [...review.right.modules]
-    .sort((a, b) => a.position - b.position)
+  return review.right.modules
+    .toSorted((a, b) => a.position - b.position)
     .map((module) => ({
       module: { kind: "existing", targetModuleId: module.blueprintModuleId },
       assessments: review.right.assessments

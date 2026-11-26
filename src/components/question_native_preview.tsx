@@ -1,6 +1,6 @@
 // One lazy prompt-only adapter for already-loaded exact Question Revisions.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { QuestionContentBlock } from "../../generated/api/QuestionContentBlock";
 import type { PublishedQuestionRevisionTuple } from "../../generated/api/PublishedQuestionRevisionTuple";
 import { QuestionPromptRenderer } from "./question_renderer";

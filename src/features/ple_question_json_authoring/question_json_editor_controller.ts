@@ -1,11 +1,10 @@
 // Native Question draft workflow: editing, autosave, recovery, uploads, and publication.
 
 import {
-  batch,
   createEffect,
   createSignal,
   onCleanup,
-  onMount,
+  untrack,
   type Accessor,
   type Setter,
 } from "solid-js";
@@ -149,41 +148,42 @@ export function createQuestionJsonEditorController(
   props: PleQuestionJsonEditorPageProps,
   presentation: QuestionJsonEditorPresentation,
 ): QuestionJsonEditorController {
-  const [state, setState] = createSignal<PleQuestionJsonEditorState>(
-    initialPleQuestionJsonEditorState(),
-  );
+  const initial = untrack(() => props.initial);
+  const initialFeedback = untrack(() => props.initialGeneralFeedback);
+  const initialState = reducePleQuestionJsonEditor(initialPleQuestionJsonEditorState(), {
+    kind: "loaded",
+    source: initial.source,
+  });
+  const [state, setState] = createSignal<PleQuestionJsonEditorState>(initialState);
   const [latestDraftQuestionEditNumber, setLatestDraftQuestionEditNumber] = createSignal(
-    props.initial.draftQuestionEditNumber,
+    initial.draftQuestionEditNumber,
   );
   const [review, setReview] = createSignal<Review | null>(null);
-  const [authorshipText, setAuthorshipText] = createSignal(
-    props.initialGeneralFeedback.authors.join("\n"),
-  );
+  const [authorshipText, setAuthorshipText] = createSignal(initialFeedback.authors.join("\n"));
   const [reviewEdited, setReviewEdited] = createSignal(false);
   const [selfAuthorPosition, setSelfAuthorPosition] = createSignal<number | null>(null);
-  createEffect(() => {
-    if (!reviewEdited()) {
-      setSelfAuthorPosition(null);
-      setAuthorshipText(props.initialGeneralFeedback.authors.join("\n"));
-    }
-  });
   const [disciplineUuid, setDisciplineUuid] = createSignal<string | null>(null);
   const [subjectUuid, setSubjectUuid] = createSignal<string | null>(null);
   const [topicUuid, setTopicUuid] = createSignal<string | null>(null);
   const [subtopicUuid, setSubtopicUuid] = createSignal<string | null>(null);
   const [reviewBaseline, setReviewBaseline] = createSignal<PublicationReviewSnapshot>({
-    authorshipText: props.initialGeneralFeedback.authors.join("\n"),
+    authorshipText: initialFeedback.authors.join("\n"),
     selfAuthorPosition: null,
     disciplineUuid: null,
     subjectUuid: null,
     topicUuid: null,
     subtopicUuid: null,
   });
-  createEffect(() => {
-    const authorshipText = props.initialGeneralFeedback.authors.join("\n");
-    if (!reviewEdited() && reviewBaseline().authorshipText !== authorshipText)
-      setReviewBaseline({ ...reviewBaseline(), authorshipText });
-  });
+  createEffect(
+    () => (!reviewEdited() ? props.initialGeneralFeedback.authors.join("\n") : undefined),
+    (nextAuthorship) => {
+      if (nextAuthorship === undefined) return;
+      setSelfAuthorPosition(null);
+      setAuthorshipText(nextAuthorship);
+      if (reviewBaseline().authorshipText !== nextAuthorship)
+        setReviewBaseline({ ...reviewBaseline(), authorshipText: nextAuthorship });
+    },
+  );
   const [publishedSummary, setPublishedSummary] = createSignal<QuestionSummary>();
   const reviewSnapshot = (): PublicationReviewSnapshot => ({
     authorshipText: authorshipText(),
@@ -198,15 +198,13 @@ export function createQuestionJsonEditorController(
     isPublicationReviewDirty(reviewSnapshot(), reviewBaseline());
   function discardReviewChanges(): void {
     const baseline = reviewBaseline();
-    batch(() => {
-      setAuthorshipText(baseline.authorshipText);
-      setSelfAuthorPosition(baseline.selfAuthorPosition);
-      setDisciplineUuid(baseline.disciplineUuid);
-      setSubjectUuid(baseline.subjectUuid);
-      setTopicUuid(baseline.topicUuid);
-      setSubtopicUuid(baseline.subtopicUuid);
-      setReviewEdited(false);
-    });
+    setAuthorshipText(baseline.authorshipText);
+    setSelfAuthorPosition(baseline.selfAuthorPosition);
+    setDisciplineUuid(baseline.disciplineUuid);
+    setSubjectUuid(baseline.subjectUuid);
+    setTopicUuid(baseline.topicUuid);
+    setSubtopicUuid(baseline.subtopicUuid);
+    setReviewEdited(false);
   }
   const [status, setStatus] = createSignal<string | null>(null);
   const [showInstructorCheck, setShowInstructorCheck] = createSignal(false);
@@ -214,36 +212,38 @@ export function createQuestionJsonEditorController(
   const [hotspotPending, setHotspotPending] = createSignal(false);
   const [hotspotLiteralsValid, setHotspotLiteralsValid] = createSignal(true);
   const [generalFeedback, setGeneralFeedback] = createSignal<string | null>(
-    props.initialGeneralFeedback.generalFeedback,
+    initialFeedback.generalFeedback,
   );
   const [savedGeneralFeedback, setSavedGeneralFeedback] = createSignal<string | null>(
-    props.initialGeneralFeedback.generalFeedback,
+    initialFeedback.generalFeedback,
   );
-  const [hint, setHint] = createSignal<string | null>(props.initialGeneralFeedback.hint);
-  const [savedHint, setSavedHint] = createSignal<string | null>(props.initialGeneralFeedback.hint);
+  const [hint, setHint] = createSignal<string | null>(initialFeedback.hint);
+  const [savedHint, setSavedHint] = createSignal<string | null>(initialFeedback.hint);
   const [workedSolution, setWorkedSolution] = createSignal<string | null>(
-    props.initialGeneralFeedback.workedSolution,
+    initialFeedback.workedSolution,
   );
   const [savedWorkedSolution, setSavedWorkedSolution] = createSignal<string | null>(
-    props.initialGeneralFeedback.workedSolution,
+    initialFeedback.workedSolution,
   );
   const [generalFeedbackSaving, setGeneralFeedbackSaving] = createSignal(false);
   // The draft accessor is the sole render-time source. Each reducer transition updates this
   // draft editor state together with workflow state, so a rendered response editor never captures a stale
   // Question Response Format branch.
-  const [source, setSource] = createSignal<PleQuestionJsonDocument | null>(null);
+  const [source, setSource] = createSignal<PleQuestionJsonDocument | null>(
+    sourceFrom(initialState),
+  );
   const [metadata, setMetadata] = createSignal<PleQuestionJsonRecordMetadata>(
-    props.initialGeneralFeedback.metadata,
+    initialFeedback.metadata,
   );
   const [savedMetadata, setSavedMetadata] = createSignal<PleQuestionJsonRecordMetadata>(
-    props.initialGeneralFeedback.metadata,
+    initialFeedback.metadata,
   );
   const [autosaveState, setAutosaveState] = createSignal<QuestionDraftAutosaveState>({
     status: "saved",
     generation: 0,
     acknowledgedGeneration: 0,
   });
-  let lastAcknowledgedSource = props.initial.source;
+  let lastAcknowledgedSource = initial.source;
   const autosave = createQuestionDraftAutosave<DraftSnapshot>({
     save: persistDraftSnapshot,
     debounceMs: 500,
@@ -252,24 +252,26 @@ export function createQuestionJsonEditorController(
   const [metadataSaving, setMetadataSaving] = createSignal(false);
   // Numeric source values are numbers. This local literal is intentionally separate so partially
   // typed values such as "6.02e" remain visible without replacing the last valid source value.
-  const [numericAnswerLiteral, setNumericAnswerLiteral] = createSignal("0");
-  let displayedResponseKind: PleQuestionJsonDocument["response"]["kind"] | null = null;
+  const [numericAnswerLiteral, setNumericAnswerLiteral] = createSignal(
+    initial.source.response.kind === "numeric" ? String(initial.source.response.answer) : "0",
+  );
   function currentSource(): PleQuestionJsonDocument {
     const draft = source();
     if (draft === null) throw new Error("The private draft is unavailable.");
     return draft;
   }
-  function draftSnapshot(nextSource = currentSource()): DraftSnapshot {
+  function draftSnapshot(overrides?: Partial<DraftSnapshot>): DraftSnapshot {
     return {
-      source: nextSource,
+      source: overrides?.source ?? currentSource(),
       metadata: metadata(),
       generalFeedback: generalFeedback(),
       hint: hint(),
       workedSolution: workedSolution(),
+      ...overrides,
     };
   }
-  function queueDraftSnapshot(nextSource = currentSource()): void {
-    autosave.edit(draftSnapshot(nextSource));
+  function queueDraftSnapshot(overrides?: Partial<DraftSnapshot>): void {
+    autosave.edit(draftSnapshot(overrides));
   }
   function autosaveStatusChanged(next: QuestionDraftAutosaveState): void {
     setAutosaveState(next);
@@ -299,9 +301,11 @@ export function createQuestionJsonEditorController(
     }
   }
   async function persistDraftSnapshot(snapshot: DraftSnapshot): Promise<void> {
+    let expectedEditNumber = latestDraftQuestionEditNumber();
     if (JSON.stringify(snapshot.source) !== JSON.stringify(lastAcknowledgedSource)) {
       const result = await props.repository.save(props.draftQuestion, snapshot.source);
-      setLatestDraftQuestionEditNumber(result.draftQuestionEditNumber);
+      expectedEditNumber = result.draftQuestionEditNumber;
+      setLatestDraftQuestionEditNumber(expectedEditNumber);
       lastAcknowledgedSource = snapshot.source;
       transition({ kind: "autosaveAcknowledged", source: snapshot.source });
     }
@@ -320,7 +324,7 @@ export function createQuestionJsonEditorController(
           hint: snapshot.hint,
           workedSolution: snapshot.workedSolution,
         },
-        latestDraftQuestionEditNumber(),
+        expectedEditNumber,
       );
       setLatestDraftQuestionEditNumber(result.draftQuestionEditNumber);
       props.repository.synchronizeDraftQuestionEditNumber(
@@ -346,27 +350,22 @@ export function createQuestionJsonEditorController(
     const numericError = numericLiteralError();
     return numericError === undefined ? base : { ...base, "response.answer": numericError };
   };
-  createEffect(() => {
-    const next = source();
-    const nextKind = next?.response.kind ?? null;
-    if (next?.response.kind === "numeric" && displayedResponseKind !== "numeric") {
-      setNumericAnswerLiteral(String(next.response.answer));
+  function transition(
+    action: PleQuestionJsonEditorAction,
+    followUp?: PleQuestionJsonEditorAction,
+  ): void {
+    const previous = state();
+    const updated = reducePleQuestionJsonEditor(previous, action);
+    const next = followUp === undefined ? updated : reducePleQuestionJsonEditor(updated, followUp);
+    const nextSource = sourceFrom(next);
+    setState(next);
+    setSource(nextSource);
+    if (
+      nextSource?.response.kind === "numeric" &&
+      (action.kind === "reloadSucceeded" || sourceFrom(previous)?.response.kind !== "numeric")
+    ) {
+      setNumericAnswerLiteral(String(nextSource.response.answer));
     }
-    displayedResponseKind = nextKind;
-  });
-  function transition(action: PleQuestionJsonEditorAction): void {
-    const next = reducePleQuestionJsonEditor(state(), action);
-    batch(() => {
-      setState(next);
-      setSource(sourceFrom(next));
-      const nextSource = sourceFrom(next);
-      if (
-        (action.kind === "loaded" || action.kind === "reloadSucceeded") &&
-        nextSource?.response.kind === "numeric"
-      ) {
-        setNumericAnswerLiteral(String(nextSource.response.answer));
-      }
-    });
   }
   const isBusy = (): boolean => {
     const current = state();
@@ -432,8 +431,8 @@ export function createQuestionJsonEditorController(
     return current.kind === "ready" && current.status === "clean" && !isLocked();
   };
 
-  createEffect(() => {
-    props.onDraftDisplayStateChange?.({
+  createEffect(
+    () => ({
       draftQuestionEditNumber: latestDraftQuestionEditNumber(),
       dirty:
         hasLocalDraftChanges(state()) ||
@@ -442,13 +441,9 @@ export function createQuestionJsonEditorController(
         hotspotPending() ||
         !hotspotLiteralsValid() ||
         assetUploading(),
-    });
-  });
-
-  onMount(() => {
-    transition({ kind: "loaded", source: props.initial.source });
-    presentation.publishQuestionTitle(metadata().questionTitle);
-  });
+    }),
+    (displayState) => props.onDraftDisplayStateChange?.(displayState),
+  );
   onCleanup(() => {
     autosave.dispose();
   });
@@ -459,34 +454,34 @@ export function createQuestionJsonEditorController(
     setReview(null);
     setStatus(null);
     transition({ kind: "edit", source: next });
-    queueDraftSnapshot(next);
+    queueDraftSnapshot({ source: next });
   }
 
   function applyGeneralFeedbackEdit(value: Parameters<Setter<string | null>>[0]): string | null {
     const next = typeof value === "function" ? value(generalFeedback()) : value;
     setGeneralFeedback(next);
-    queueDraftSnapshot();
+    queueDraftSnapshot({ generalFeedback: next });
     return next;
   }
 
   function applyHintEdit(value: Parameters<Setter<string | null>>[0]): string | null {
     const next = typeof value === "function" ? value(hint()) : value;
     setHint(next);
-    queueDraftSnapshot();
+    queueDraftSnapshot({ hint: next });
     return next;
   }
 
   function applyWorkedSolutionEdit(value: Parameters<Setter<string | null>>[0]): string | null {
     const next = typeof value === "function" ? value(workedSolution()) : value;
     setWorkedSolution(next);
-    queueDraftSnapshot();
+    queueDraftSnapshot({ workedSolution: next });
     return next;
   }
 
   function applyMetadataEdit(next: PleQuestionJsonRecordMetadata): void {
     if (isLocked()) return;
     setMetadata(next);
-    queueDraftSnapshot();
+    queueDraftSnapshot({ metadata: next });
     setReview(null);
     setShowInstructorCheck(false);
     if (state().kind === "publishReview") transition({ kind: "edit", source: currentSource() });
@@ -498,7 +493,7 @@ export function createQuestionJsonEditorController(
     if (current === null || current.response.kind !== "numeric") return;
     const answer = parseNumericLiteral(literal);
     if (answer === null) {
-      queueDraftSnapshot(current);
+      queueDraftSnapshot({ source: current });
       return;
     }
     applyEdit({ ...current, response: { ...current.response, answer } });
@@ -526,8 +521,9 @@ export function createQuestionJsonEditorController(
       }
       setReview(null);
       setShowInstructorCheck(false);
-      transition({ kind: "edit", source: setPleQuestionJsonHotspotImage(currentSource(), asset) });
-      queueDraftSnapshot();
+      const sourceWithImage = setPleQuestionJsonHotspotImage(currentSource(), asset);
+      transition({ kind: "edit", source: sourceWithImage });
+      queueDraftSnapshot({ source: sourceWithImage });
       setStatus("Image uploaded. Your Draft changes will save automatically.");
     } catch (error: unknown) {
       if (signal.aborted) {
@@ -581,18 +577,32 @@ export function createQuestionJsonEditorController(
       setReview(null);
       setShowInstructorCheck(false);
       lastAcknowledgedSource = newest.source;
-      transition({ kind: "reloadSucceeded", source: newest.source });
+      transition(
+        { kind: "reloadSucceeded", source: newest.source },
+        preserveLocal && local !== null ? { kind: "edit", source: local } : undefined,
+      );
       presentation.publishQuestionTitle(newestGeneralFeedback.metadata.questionTitle);
-      if (preserveLocal && local !== null) transition({ kind: "edit", source: local });
       if (preserveLocal) {
         setMetadata(localMetadata);
         setGeneralFeedback(localGeneralFeedback);
         setHint(localHint);
         setWorkedSolution(localWorkedSolution);
         presentation.publishQuestionTitle(localMetadata.questionTitle);
-        queueDraftSnapshot(local ?? newest.source);
+        queueDraftSnapshot({
+          source: local ?? newest.source,
+          metadata: localMetadata,
+          generalFeedback: localGeneralFeedback,
+          hint: localHint,
+          workedSolution: localWorkedSolution,
+        });
       } else {
-        autosave.reset(draftSnapshot(newest.source));
+        autosave.reset({
+          source: newest.source,
+          metadata: newestGeneralFeedback.metadata,
+          generalFeedback: newestGeneralFeedback.generalFeedback,
+          hint: newestGeneralFeedback.hint,
+          workedSolution: newestGeneralFeedback.workedSolution,
+        });
       }
       if (!preserveLocal) {
         setHotspotPending(false);

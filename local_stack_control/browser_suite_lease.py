@@ -161,9 +161,15 @@ class BrowserSuiteLease:
 				root_descriptor, root_identity = _open_checked_directory(repository_root / LIVE_DEMO_BROWSER_STATE_DIRECTORY, 0o700)
 			finally:
 				os.close(parent_descriptor)
-			lock_descriptor = os.open(LOCK_NAME, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600, dir_fd=root_descriptor)
+			lock_descriptor = os.open(
+				LOCK_NAME, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600, dir_fd=root_descriptor,
+			)
 			lock_metadata = os.fstat(lock_descriptor)
-			if not stat.S_ISREG(lock_metadata.st_mode) or lock_metadata.st_uid != os.getuid() or stat.S_IMODE(lock_metadata.st_mode) != 0o600:
+			if (
+				not stat.S_ISREG(lock_metadata.st_mode)
+				or lock_metadata.st_uid != os.getuid()
+				or stat.S_IMODE(lock_metadata.st_mode) != 0o600
+			):
 				raise BrowserSuiteError("browser-suite lease is unavailable")
 			os.set_inheritable(lock_descriptor, False)
 			fcntl.flock(lock_descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -185,7 +191,10 @@ class BrowserSuiteLease:
 			if isinstance(error, BrowserSuiteError):
 				raise
 			raise BrowserSuiteError("browser-suite lease is unavailable") from error
-		return cls(repository_root, repository_descriptor, repository_identity, root_descriptor, root_identity, lock_descriptor)
+		return cls(
+			repository_root, repository_descriptor, repository_identity,
+			root_descriptor, root_identity, lock_descriptor,
+		)
 
 	def __enter__(self) -> "BrowserSuiteLease":
 		"""Return this held lease for a scoped browser-suite run."""
@@ -222,10 +231,19 @@ class BrowserSuiteLease:
 		except OSError as error:
 			raise BrowserSuiteError("browser-suite workspace is unavailable") from error
 		if metadata is not None:
-			if stat.S_ISLNK(metadata.st_mode) or not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) != 0o700:
+			if (
+				stat.S_ISLNK(metadata.st_mode)
+				or not stat.S_ISDIR(metadata.st_mode)
+				or metadata.st_uid != os.getuid()
+				or stat.S_IMODE(metadata.st_mode) != 0o700
+			):
 				raise BrowserSuiteError("browser-suite workspace is unavailable")
 			try:
-				descriptor = os.open(WORKSPACE_NAME, os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0), dir_fd=self._root_descriptor)
+				descriptor = os.open(
+					WORKSPACE_NAME,
+					os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0),
+					dir_fd=self._root_descriptor,
+				)
 			except OSError as error:
 				raise BrowserSuiteError("browser-suite workspace is unavailable") from error
 			try:

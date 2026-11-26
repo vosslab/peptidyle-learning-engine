@@ -1,14 +1,7 @@
 // student_feedback_panel.tsx - accessible display of server-disclosed Student Feedback.
 
-import {
-  createEffect,
-  createSignal,
-  createUniqueId,
-  For,
-  onCleanup,
-  Show,
-  type JSX,
-} from "solid-js";
+import { createEffect, createSignal, createUniqueId, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { QuestionContentBlock } from "../../generated/api/QuestionContentBlock";
 import type { StudentFeedback } from "../../generated/api/StudentFeedback";
@@ -228,35 +221,40 @@ export function StudentFeedbackPanel(props: StudentFeedbackPanelProps): JSX.Elem
   const [heading, setHeading] = createSignal<HTMLHeadingElement>();
   const [advance, setAdvance] = createSignal<HTMLButtonElement>();
   let focusedStudentFeedback: StudentFeedback | undefined;
-
-  createEffect(() => {
-    if (props.disclosure.kind === "awaiting") {
-      focusedStudentFeedback = undefined;
-      return;
-    }
-    if (focusedStudentFeedback === props.disclosure.feedback) {
-      return;
-    }
-    const currentHeading = heading();
-    const currentAdvance = advance();
-    if (currentHeading === undefined || currentAdvance === undefined) {
-      return;
-    }
-    focusedStudentFeedback = props.disclosure.feedback;
-    currentHeading.focus({ preventScroll: true });
-    scrollNewStudentFeedbackIntoView(currentHeading);
-    const delay = props.focusAdvanceDelayMs ?? 250;
-    const timer = globalThis.setTimeout(() => {
-      if (document.activeElement === currentHeading) {
-        currentAdvance.focus({ preventScroll: true });
-      }
-    }, delay);
-    onCleanup(() => globalThis.clearTimeout(timer));
-  });
-
   const feedback = (): StudentFeedback | undefined => {
     return props.disclosure.kind === "released" ? props.disclosure.feedback : undefined;
   };
+
+  createEffect(
+    () => ({
+      feedback: feedback(),
+      heading: heading(),
+      advance: advance(),
+      delay: props.focusAdvanceDelayMs ?? 250,
+    }),
+    ({ feedback, heading: currentHeading, advance: currentAdvance, delay }) => {
+      if (feedback === undefined) {
+        focusedStudentFeedback = undefined;
+        return;
+      }
+      if (focusedStudentFeedback === feedback) {
+        return;
+      }
+      if (currentHeading === undefined || currentAdvance === undefined) {
+        return;
+      }
+      focusedStudentFeedback = feedback;
+      currentHeading.focus({ preventScroll: true });
+      scrollNewStudentFeedbackIntoView(currentHeading);
+      const timer = globalThis.setTimeout(() => {
+        if (document.activeElement === currentHeading) {
+          currentAdvance.focus({ preventScroll: true });
+        }
+      }, delay);
+      return (): void => globalThis.clearTimeout(timer);
+    },
+  );
+
   const advanceLabel = (): string => props.advanceLabel ?? "Continue";
   const response = (): ReadonlyArray<QuestionContentBlock> => props.studentResponse ?? [];
 

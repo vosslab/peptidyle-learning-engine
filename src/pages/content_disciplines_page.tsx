@@ -1,6 +1,8 @@
 // Small Sysadmin workspace for the stable global Discipline vocabulary.
 
-import { Show, createMemo, createResource, createSignal, type JSX } from "solid-js";
+import { Show, createMemo, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../components/search_block/keyed_collection_read";
 
 import type {
   ContentClassificationItem,
@@ -16,9 +18,6 @@ import type { RecordContent } from "../components/data_sheet/record_content";
 import { SearchBlock } from "../components/search_block/search_block";
 import { SearchControls } from "../components/search_block/search_controls";
 import { createLocalCompleteSearch } from "../components/search_block/local_complete_search_state";
-
-const unavailableDisciplines: ReadonlyArray<ContentClassificationItem> = [];
-const unavailableRequests: ReadonlyArray<ContentDisciplineRequest> = [];
 
 const requestFields: ReadonlyArray<RecordField<ContentDisciplineRequest, "name", never>> = [
   {
@@ -67,18 +66,13 @@ export function ContentDisciplinesPage(): JSX.Element {
     const current = session.state();
     return current.kind === "authenticated" && current.session.account.userRole === "sysadmin";
   });
-  const [disciplines, { mutate, refetch }] = createResource<
-    ReadonlyArray<ContentClassificationItem>,
-    boolean
-  >(isSysadmin, async (allowed) =>
-    // ASVS 8.2.1: the Sysadmin route and server own authorization; the client gate avoids eager fetches.
-    allowed ? runtime.client.listDisciplinesIncludingRetired() : unavailableDisciplines,
+  // ASVS 8.2.1: the Sysadmin route and server own authorization; the client gate avoids eager fetches.
+  const sysadminSelection = (): true | undefined => (isSysadmin() ? true : undefined);
+  const disciplines = createKeyedCollectionRead(sysadminSelection, () =>
+    runtime.client.listDisciplinesIncludingRetired(),
   );
-  const [requests, { mutate: mutateRequests, refetch: refetchRequests }] = createResource<
-    ReadonlyArray<ContentDisciplineRequest>,
-    boolean
-  >(isSysadmin, async (allowed) =>
-    allowed ? runtime.client.listOpenDisciplineRequests() : unavailableRequests,
+  const requests = createKeyedCollectionRead(sysadminSelection, () =>
+    runtime.client.listOpenDisciplineRequests(),
   );
   const [newName, setNewName] = createSignal("");
   const [nameByUuid, setNameByUuid] = createSignal<Record<string, string>>({});
@@ -132,10 +126,10 @@ export function ContentDisciplinesPage(): JSX.Element {
 
   const requestSearch = createLocalCompleteSearch(
     {
-      rows: requests,
-      loading: () => requests.loading,
-      error: (): unknown => requests.error,
-      refetchSource: refetchRequests,
+      rows: requests.value,
+      loading: requests.loading,
+      error: requests.error,
+      refetchSource: requests.reload,
     },
     {
       fields: requestFields,
@@ -146,10 +140,10 @@ export function ContentDisciplinesPage(): JSX.Element {
   );
   const disciplineSearch = createLocalCompleteSearch(
     {
-      rows: disciplines,
-      loading: () => disciplines.loading,
-      error: (): unknown => disciplines.error,
-      refetchSource: refetch,
+      rows: disciplines.value,
+      loading: disciplines.loading,
+      error: disciplines.error,
+      refetchSource: disciplines.reload,
     },
     {
       fields: disciplineFields,
@@ -169,7 +163,7 @@ export function ContentDisciplinesPage(): JSX.Element {
 
   const hasUnsavedName = (): boolean =>
     newName().trim().length > 0 ||
-    (disciplines() ?? []).some((item) => displayedName(item) !== item.name);
+    (disciplines.value() ?? []).some((item) => displayedName(item) !== item.name);
 
   function trackNameSave(operation: Promise<boolean>): void {
     void setPendingNameSave(operation);
@@ -180,7 +174,7 @@ export function ContentDisciplinesPage(): JSX.Element {
   }
 
   function updateItem(updated: ContentClassificationItem, savedName = false): void {
-    mutate((current) =>
+    disciplines.update(true, (current) =>
       current === undefined
         ? current
         : current.map((item) => (item.uuid === updated.uuid ? updated : item)),
@@ -199,8 +193,10 @@ export function ContentDisciplinesPage(): JSX.Element {
     setError(null);
     try {
       const created = await createDisciplineFromRequest(runtime.client, request);
-      mutate((current) => (current === undefined ? current : [...current, created]));
-      mutateRequests((current) =>
+      disciplines.update(true, (current) =>
+        current === undefined ? current : [...current, created],
+      );
+      requests.update(true, (current) =>
         current === undefined ? current : current.filter((item) => item.uuid !== request.uuid),
       );
       setAnnouncement(`Discipline ${created.name} created.`);
@@ -217,7 +213,7 @@ export function ContentDisciplinesPage(): JSX.Element {
     setError(null);
     try {
       await runtime.client.resolveDisciplineRequest(request.uuid);
-      mutateRequests((current) =>
+      requests.update(true, (current) =>
         current === undefined ? current : current.filter((item) => item.uuid !== request.uuid),
       );
       setAnnouncement(`Discipline request ${request.requestedName} dismissed.`);
@@ -236,7 +232,9 @@ export function ContentDisciplinesPage(): JSX.Element {
     setError(null);
     try {
       const created = await runtime.client.createDiscipline(name);
-      mutate((current) => (current === undefined ? current : [...current, created]));
+      disciplines.update(true, (current) =>
+        current === undefined ? current : [...current, created],
+      );
       setNewName("");
       setAnnouncement(`Discipline ${created.name} created.`);
       return true;
@@ -301,7 +299,7 @@ export function ContentDisciplinesPage(): JSX.Element {
       </p>
       <form
         class="auth-panel"
-        aria-busy={creating()}
+        aria-busy={creating() ? "true" : "false"}
         novalidate
         onSubmit={(event) => trackNameSave(create(event))}
       >

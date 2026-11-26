@@ -1,17 +1,8 @@
 // profile_page.tsx - role-neutral authenticated-self Profile surface.
 
-import { A } from "@solidjs/router";
-import {
-  For,
-  Match,
-  Show,
-  Switch,
-  createEffect,
-  createMemo,
-  createResource,
-  createSignal,
-  type JSX,
-} from "solid-js";
+import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { AccountId } from "../../../generated/api/AccountId";
 
 import { useApplicationApi } from "../../api/application_api";
 import { useAppearance } from "../../appearance/appearance_context";
@@ -29,6 +20,10 @@ import { profileRoleMayManageImage } from "../../features/profile_avatar/profile
 import { StaffAvatarSettings } from "../../features/profile_avatar/staff_avatar_settings";
 import { ProfileAccountId } from "./profile_account_id";
 
+type ProfileAvatarLoad =
+  | { readonly kind: "ready"; readonly accountId: AccountId; readonly avatar: ProfileAvatarView }
+  | { readonly kind: "error"; readonly accountId: AccountId };
+
 /**
  * The common Profile destination identifies the signed-in Account and owns
  * self-avatar selection. The server remains authoritative for both the
@@ -38,7 +33,8 @@ export function ProfilePage(): JSX.Element {
   const applicationApi = useApplicationApi();
   const session = useSessionBootstrap();
   const appearance = useAppearance();
-  const [avatar, { mutate }] = createResource(() => applicationApi.client.getProfileAvatar());
+  const [avatarLoad, setAvatarLoad] = createSignal<ProfileAvatarLoad>();
+  let avatarRequest = 0;
   const [avatarSaving, setAvatarSaving] = createSignal(false);
   const [avatarMessage, setAvatarMessage] = createSignal("");
   const [timeZoneDraft, setTimeZoneDraft] = createSignal<string>();
@@ -50,12 +46,39 @@ export function ProfilePage(): JSX.Element {
   });
   const selectedTimeZone = (): string =>
     timeZoneDraft() ?? appearance.settings()?.timeZone ?? "UTC";
-  createEffect(() => {
-    authenticatedAccountId();
+  createEffect(authenticatedAccountId, (accountId) => {
+    const request = ++avatarRequest;
     setTimeZoneDraft(undefined);
     setTimeZoneSaving(false);
     setTimeZoneMessage("");
+    setAvatarLoad(undefined);
+    setAvatarSaving(false);
+    setAvatarMessage("");
+    if (accountId === undefined) return;
+    void applicationApi.client.getProfileAvatar().then(
+      (avatar) => {
+        if (request === avatarRequest && authenticatedAccountId() === accountId) {
+          setAvatarLoad({ kind: "ready", accountId, avatar });
+        }
+      },
+      () => {
+        if (request === avatarRequest && authenticatedAccountId() === accountId) {
+          setAvatarLoad({ kind: "error", accountId });
+        }
+      },
+    );
+    return (): void => {
+      avatarRequest += 1;
+    };
   });
+  const currentAvatarLoad = createMemo(() => {
+    const load = avatarLoad();
+    return load?.accountId === authenticatedAccountId() ? load : undefined;
+  });
+  const avatar = (): ProfileAvatarView | undefined => {
+    const load = currentAvatarLoad();
+    return load?.kind === "ready" ? load.avatar : undefined;
+  };
   const timeZones = (): readonly string[] => {
     const intl = Intl as typeof Intl & {
       readonly supportedValuesOf?: (key: "timeZone") => readonly string[];
@@ -82,8 +105,10 @@ export function ProfilePage(): JSX.Element {
       PROVIDED_AVATAR_CATALOG.some((entry) => entry.id === selected && !entry.isSelectable)
     );
   };
-  function recordAvatarChange(nextAvatar: ProfileAvatarView): void {
-    mutate(nextAvatar);
+  function recordAvatarChange(accountId: AccountId, nextAvatar: ProfileAvatarView): void {
+    if (authenticatedAccountId() !== accountId) return;
+    avatarRequest += 1;
+    setAvatarLoad({ kind: "ready", accountId, avatar: nextAvatar });
     dispatchProfileAvatarChanged();
   }
 
@@ -108,17 +133,25 @@ export function ProfilePage(): JSX.Element {
   }
 
   async function selectProvidedAvatar(providedAvatarId: string): Promise<void> {
-    if (avatarSaving() || selectedProvidedAvatarId() === providedAvatarId) return;
+    const accountId = authenticatedAccountId();
+    if (
+      accountId === undefined ||
+      avatarSaving() ||
+      selectedProvidedAvatarId() === providedAvatarId
+    )
+      return;
     setAvatarSaving(true);
     setAvatarMessage("");
     try {
       await applicationApi.client.selectProvidedProfileAvatar({ providedAvatarId });
-      recordAvatarChange({ avatar: { kind: "provided", providedAvatarId } });
+      if (authenticatedAccountId() !== accountId) return;
+      recordAvatarChange(accountId, { avatar: { kind: "provided", providedAvatarId } });
       setAvatarMessage("Your provided avatar was saved.");
     } catch {
-      setAvatarMessage("Your provided avatar could not be saved. Try again.");
+      if (authenticatedAccountId() === accountId)
+        setAvatarMessage("Your provided avatar could not be saved. Try again.");
     } finally {
-      setAvatarSaving(false);
+      if (authenticatedAccountId() === accountId) setAvatarSaving(false);
     }
   }
 
@@ -140,7 +173,10 @@ export function ProfilePage(): JSX.Element {
           </Match>
           <Match when={appearance.settingsState() === "ready" && appearance.settings()}>
             {(settings) => (
-              <form aria-busy={timeZoneSaving()} onSubmit={(event) => void saveTimeZone(event)}>
+              <form
+                aria-busy={timeZoneSaving() ? "true" : "false"}
+                onSubmit={(event) => void saveTimeZone(event)}
+              >
                 <label for="profile-time-zone">
                   Time zone
                   <select
@@ -171,12 +207,12 @@ export function ProfilePage(): JSX.Element {
       <section aria-labelledby="profile-avatar-heading">
         <h2 id="profile-avatar-heading">Avatar Gallery</h2>
         <Switch>
-          <Match when={avatar.loading}>
+          <Match when={currentAvatarLoad() === undefined}>
             <p class="calm-status" role="status">
               Loading your avatar choices...
             </p>
           </Match>
-          <Match when={avatar.error !== undefined}>
+          <Match when={currentAvatarLoad()?.kind === "error"}>
             <p role="alert">Your avatar choices are unavailable. Refresh to try again.</p>
           </Match>
           <Match when={avatar()}>
@@ -204,16 +240,18 @@ export function ProfilePage(): JSX.Element {
           </Match>
         </Switch>
       </section>
-      <Show when={canManageProfileImage()}>
-        <StaffAvatarSettings
-          avatar={avatar}
-          client={applicationApi.client}
-          onAvatarChanged={recordAvatarChange}
-        />
+      <Show when={canManageProfileImage() ? authenticatedAccountId() : undefined} keyed>
+        {(accountId) => (
+          <StaffAvatarSettings
+            avatar={avatar}
+            client={applicationApi.client}
+            onAvatarChanged={(changedAvatar) => recordAvatarChange(accountId, changedAvatar)}
+          />
+        )}
       </Show>
-      <A class="quiet-link" href="/">
+      <a class="quiet-link" href="/">
         Return to your dashboard
-      </A>
+      </a>
     </PageFrame>
   );
 }

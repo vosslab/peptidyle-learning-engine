@@ -1,5 +1,6 @@
 // Lazy, explicit time-only saves for existing active Course roster Students.
-import { For, Show, createEffect, createSignal, on, onCleanup, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 import type { AssessmentStudentTimeAccommodation } from "../../../generated/api/AssessmentStudentTimeAccommodation";
 import type { CourseRosterEntry } from "../../api/course_roster";
 import { useApplicationApi } from "../../api/application_api";
@@ -134,11 +135,12 @@ export function AssessmentStudentTimeAccommodations(props: {
   // A saved base-policy change invalidates the finite preview. Reload from the
   // shared server calculation; never retain a derived-duration cache.
   createEffect(
-    on([(): string => workspace.assessment().workspace.assessmentEditNumber, open, student], () => {
-      if (open() && student() !== "") void loadConfiguration(student());
-    }),
+    () => [workspace.assessment().workspace.assessmentEditNumber, open(), student()] as const,
+    ([, isOpen, rosterId]) => {
+      if (isOpen) void loadConfiguration(rosterId);
+    },
   );
-  onCleanup(() => {
+  onSettled(() => (): void => {
     requestNumber += 1;
     rosterRequestNumber += 1;
   });
@@ -151,11 +153,12 @@ export function AssessmentStudentTimeAccommodations(props: {
       <h2 id="student-time-accommodations-heading">Student time accommodations</h2>
       <button
         type="button"
-        aria-expanded={open()}
+        aria-expanded={open() ? "true" : "false"}
         disabled={busy()}
         onClick={() => {
-          setOpen(!open());
-          if (open() && !rosterLoaded()) void loadRoster();
+          const opening = !open();
+          setOpen(opening);
+          if (opening && !rosterLoaded()) void loadRoster();
         }}
       >
         {open() ? "Hide Student time settings" : "Manage Student time settings"}

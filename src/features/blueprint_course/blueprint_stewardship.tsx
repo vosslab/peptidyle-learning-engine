@@ -1,5 +1,7 @@
 // Instructor-only lineage endorsements and self-only Watch activity.
-import { Show, createEffect, createResource, createSignal, type JSX } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import type {
   BlueprintWatchEvent,
   BlueprintWatchEventKind,
@@ -81,7 +83,7 @@ function watchFields(
       sortKey: "occurredAt",
       value: (row) => row.occurredAt,
       render: (row) => (
-        <time dateTime={new Date(row.occurredAt).toISOString()}>
+        <time datetime={new Date(row.occurredAt).toISOString()}>
           {formatDateTime(row.occurredAt)}
         </time>
       ),
@@ -174,7 +176,7 @@ export function BlueprintStewardship(props: Props): JSX.Element {
   const [busy, setBusy] = createSignal(false);
   const [notice, setNotice] = createSignal("");
   const [failed, setFailed] = createSignal(false);
-  const [state, { refetch }] = createResource(
+  const state = createKeyedCollectionRead(
     () => props.blueprintCourseId,
     async (blueprintCourseId) => {
       const [star, watch] = await Promise.all([
@@ -184,7 +186,7 @@ export function BlueprintStewardship(props: Props): JSX.Element {
       return { star, watch };
     },
   );
-  const [instructors, { refetch: refetchInstructors }] = createResource(
+  const instructors = createKeyedCollectionRead(
     () => props.blueprintCourseId,
     (blueprintCourseId) => props.client.getBlueprintStarredInstructors(blueprintCourseId),
   );
@@ -192,7 +194,7 @@ export function BlueprintStewardship(props: Props): JSX.Element {
   const instructorSearch = createLocalCompleteSearch(
     {
       rows: () => {
-        const names = instructors();
+        const names = instructors.value();
         if (names === undefined) return undefined;
         const occurrences = new Map<string, number>();
         return names.map(({ displayName }) => {
@@ -202,9 +204,9 @@ export function BlueprintStewardship(props: Props): JSX.Element {
           return { id: JSON.stringify([displayName, occurrence]), displayName };
         });
       },
-      loading: () => instructors.loading,
-      error: (): unknown => instructors.error,
-      refetchSource: refetchInstructors,
+      loading: instructors.loading,
+      error: instructors.error,
+      refetchSource: instructors.reload,
     },
     {
       fields: instructorFields,
@@ -215,28 +217,32 @@ export function BlueprintStewardship(props: Props): JSX.Element {
   );
 
   async function toggle(kind: "star" | "watch"): Promise<void> {
-    const current = state();
-    if (current === undefined || busy() || state.loading || state.error !== undefined) return;
+    const current = state.value();
+    if (current === undefined || busy() || state.loading() || state.error() !== undefined) return;
+    const courseId = props.blueprintCourseId;
     setBusy(true);
     setNotice("");
     setFailed(false);
     try {
       if (kind === "star")
-        await props.client.setBlueprintStar(
-          props.blueprintCourseId,
-          !current.star.viewerHasStarred,
-        );
-      else await props.client.setBlueprintWatch(props.blueprintCourseId, !current.watch.watching);
+        await props.client.setBlueprintStar(courseId, !current.star.viewerHasStarred);
+      else await props.client.setBlueprintWatch(courseId, !current.watch.watching);
+      if (props.blueprintCourseId !== courseId) return;
       // Refresh the preference that owns the control before confirming the action.
-      await Promise.all([refetch(), ...(kind === "star" ? [refetchInstructors()] : [])]);
-      if (kind === "star" && (state.error !== undefined || instructors.error !== undefined))
-        throw new Error("Blueprint Star stewardship could not be refreshed");
+      const refreshed = await Promise.all([
+        state.reload(),
+        ...(kind === "star" ? [instructors.reload()] : []),
+      ]);
+      if (props.blueprintCourseId !== courseId) return;
+      if (refreshed.includes(undefined))
+        throw new Error("Blueprint stewardship could not be refreshed");
       setNotice(
         kind === "star"
           ? "Your Star preference is saved."
           : "Your private Watch preference is saved.",
       );
     } catch {
+      if (props.blueprintCourseId !== courseId) return;
       setFailed(true);
       setNotice("Your preference could not be confirmed. Reload stewardship before trying again.");
     } finally {
@@ -247,36 +253,38 @@ export function BlueprintStewardship(props: Props): JSX.Element {
   async function reload(): Promise<void> {
     setFailed(false);
     setNotice("");
-    const results = await Promise.allSettled([refetch(), refetchInstructors()]);
+    const courseId = props.blueprintCourseId;
+    const [fresh] = await Promise.all([state.reload(), instructors.reload()]);
+    if (props.blueprintCourseId !== courseId) return;
     setActivityRefreshRevision((revision) => revision + 1);
-    if (results[0]?.status === "rejected") setFailed(true);
+    if (fresh === undefined) setFailed(true);
   }
 
   return (
     <section
       class="blueprint-stewardship"
       aria-label="Blueprint stewardship"
-      aria-busy={busy() || state.loading}
+      aria-busy={busy() || state.loading() ? "true" : "false"}
     >
       <h2>Stars and Watch activity</h2>
       <p>A Star is a visible endorsement. Your Watch preference and activity are private.</p>
-      <Show when={state.error !== undefined || failed()}>
+      <Show when={state.error() !== undefined || failed()}>
         <p role="alert">
           Blueprint stewardship could not be confirmed. Reload to see its current state.
         </p>
       </Show>
-      <Show when={state.loading}>
+      <Show when={state.loading()}>
         <p role="status">Loading Blueprint stewardship...</p>
       </Show>
-      <Show when={state.error === undefined && state()}>
+      <Show when={state.error() === undefined && state.value()}>
         {(current) => (
           <>
             <div class="blueprint-stewardship__actions">
               <button
                 type="button"
                 class="quiet-action"
-                aria-pressed={current().star.viewerHasStarred}
-                disabled={busy() || state.loading}
+                aria-pressed={current().star.viewerHasStarred ? "true" : "false"}
+                disabled={busy() || state.loading()}
                 onClick={() => void toggle("star")}
               >
                 {current().star.viewerHasStarred ? "Starred" : "Star"}
@@ -287,8 +295,8 @@ export function BlueprintStewardship(props: Props): JSX.Element {
               <button
                 type="button"
                 class="quiet-action"
-                aria-pressed={current().watch.watching}
-                disabled={busy() || state.loading}
+                aria-pressed={current().watch.watching ? "true" : "false"}
+                disabled={busy() || state.loading()}
                 onClick={() => void toggle("watch")}
               >
                 {current().watch.watching ? "Watching" : "Watch"}
@@ -329,7 +337,7 @@ export function BlueprintStewardship(props: Props): JSX.Element {
       <button
         type="button"
         class="quiet-action"
-        disabled={busy() || state.loading}
+        disabled={busy() || state.loading()}
         onClick={() => void reload()}
       >
         Reload stewardship
@@ -353,13 +361,11 @@ function WatchActivity(props: Props & { readonly refreshRevision: number }): JSX
     watchDefinition(load, (row) => watchEventContent(props.formatDateTime, row)),
     { runOnMount: true },
   );
-  let previousRefreshRevision = props.refreshRevision;
-  createEffect(() => {
-    const revision = props.refreshRevision;
-    if (revision === previousRefreshRevision) return;
-    previousRefreshRevision = revision;
-    void state.refresh();
-  });
+  createEffect(
+    () => props.refreshRevision,
+    () => queueMicrotask(() => void state.refresh()),
+    { defer: true },
+  );
   const recordQuery: DataSheetQuery<WatchSort, WatchFilter> = {
     sort: {
       get value() {

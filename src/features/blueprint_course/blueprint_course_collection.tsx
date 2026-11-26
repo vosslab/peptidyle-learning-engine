@@ -1,9 +1,9 @@
 // Shared Instructor discovery of Blueprint Courses.
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintCourseClient } from "../../api/blueprint_course";
 import type { ContentClassificationClient } from "../../api/content_classification";
-import { useSessionBootstrap } from "../../auth/session_context";
 import { SearchBlock } from "../../components/search_block/search_block";
 import { SearchControls } from "../../components/search_block/search_controls";
 import { createSearchState } from "../../components/search_block/search_state";
@@ -31,10 +31,6 @@ export interface BlueprintCourseCollectionProps {
 
 /** Both routes submit the same whole-collection predicates to one paged query owner. */
 export function BlueprintCourseCollection(props: BlueprintCourseCollectionProps): JSX.Element {
-  const sessionState = useSessionBootstrap().state();
-  if (sessionState.kind !== "authenticated") {
-    throw new Error("Blueprint Course discovery requires an authenticated session scope");
-  }
   const formatTimestamp = useSelectedDisplayDateTimeFormatter();
   const searchState = createSearchState(
     blueprintCourseSearchDefinition(props.client, formatTimestamp, props.scope),

@@ -1,16 +1,14 @@
 // library_browse_controls.tsx - progressive navigation over the shared Library query.
 
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
   For,
   Show,
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
-  onMount,
+  onSettled,
   type Accessor,
-  type JSX,
 } from "solid-js";
 
 import type { LibraryFacetField } from "../../../generated/api/LibraryFacetField";
@@ -79,19 +77,22 @@ function BrowseLevel(props: {
   const selectedChoices = createMemo(() =>
     visibleChoices().filter((choice) => selectedKeys().includes(choice.key)),
   );
-  createEffect(() => {
-    const choices = selectedChoices();
-    if (choices.length === selectedKeys().length) props.onSelectedChoices(choices);
-  });
+  createEffect(
+    () => ({ choices: selectedChoices(), count: selectedKeys().length }),
+    ({ choices, count }) => {
+      if (choices.length === count) props.onSelectedChoices(choices);
+    },
+  );
   // Reset presentation only when this classification path or the layout changes.
-  createEffect(() => {
-    scopeKey();
-    const open = props.expandedByDefault();
-    if (!open && disclosure.contains(document.activeElement)) {
-      disclosure.querySelector("summary")?.focus();
-    }
-    disclosure.open = open;
-  });
+  createEffect(
+    () => ({ scope: scopeKey(), open: props.expandedByDefault() }),
+    ({ open }) => {
+      if (!open && disclosure.contains(document.activeElement)) {
+        disclosure.querySelector("summary")?.focus();
+      }
+      disclosure.open = open;
+    },
+  );
 
   function load(cursor: string | null, append: boolean): void {
     request?.abort();
@@ -118,17 +119,17 @@ function BrowseLevel(props: {
     );
   }
 
-  createEffect(() => {
-    props.query();
-    search();
-    retry();
-    setPage(null);
-    load(null, false);
-    onCleanup(() => {
-      request?.abort();
-      requestNumber++;
-    });
-  });
+  createEffect(
+    () => ({ query: props.query(), search: search(), retry: retry() }),
+    () => {
+      setPage(null);
+      load(null, false);
+      return (): void => {
+        request?.abort();
+        requestNumber++;
+      };
+    },
+  );
 
   function choose(key: string): void {
     const selected = selectedKeys();
@@ -192,7 +193,7 @@ function BrowseLevel(props: {
               {(choice) => (
                 <button
                   type="button"
-                  aria-pressed={selectedKeys().includes(choice.key)}
+                  aria-pressed={selectedKeys().includes(choice.key) ? "true" : "false"}
                   disabled={props.disabled()}
                   onClick={() => choose(choice.key)}
                 >
@@ -249,28 +250,29 @@ export function LibraryBrowseControls(props: LibraryBrowseControlsProps): JSX.El
       .join(" / "),
   );
   // Keep a user's disclosure choice until the classification or layout changes.
-  createEffect(() => {
-    classificationKey();
-    const open = wideScreen() || !hasClassification();
-    const summary = classification.querySelector("summary");
-    if (
-      !open &&
-      classification.open &&
-      document.activeElement !== summary &&
-      classification.contains(document.activeElement)
-    ) {
-      summary?.focus();
-    }
-    classification.open = open;
-  });
-  onMount(() => {
+  createEffect(
+    () => ({ key: classificationKey(), open: wideScreen() || !hasClassification() }),
+    ({ open }) => {
+      const summary = classification.querySelector("summary");
+      if (
+        !open &&
+        classification.open &&
+        document.activeElement !== summary &&
+        classification.contains(document.activeElement)
+      ) {
+        summary?.focus();
+      }
+      classification.open = open;
+    },
+  );
+  onSettled(() => {
     const query = window.matchMedia("(min-width: 64rem)");
     const update = (): void => {
       setWideScreen(query.matches);
     };
     update();
     query.addEventListener("change", update);
-    onCleanup(() => query.removeEventListener("change", update));
+    return (): void => query.removeEventListener("change", update);
   });
   const visibleLevels = createMemo(() => {
     const query = props.query();
@@ -286,7 +288,7 @@ export function LibraryBrowseControls(props: LibraryBrowseControlsProps): JSX.El
     <section class="question-library-browse-controls" aria-label="Browse Question Library">
       <Show when={props.hasCriteria()}>
         <div class="question-library-browse-actions">
-          <A href={props.searchWithinResultsPath()}>Search within results</A>
+          <a href={props.searchWithinResultsPath()}>Search within results</a>
           <button type="button" disabled={props.disabled()} onClick={props.startOver}>
             Start over
           </button>

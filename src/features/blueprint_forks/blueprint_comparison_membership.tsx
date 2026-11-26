@@ -1,6 +1,6 @@
 // Visible shared, added, removed, and changed Blueprint comparison membership.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintComparisonView } from "../../../generated/api/BlueprintComparisonView";
 import {
   assessmentComparison,

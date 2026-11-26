@@ -1,6 +1,7 @@
 // Immutable native Question review, without response controls.
 
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { QuestionContentBlock } from "../../generated/api/QuestionContentBlock";
 import type { QuestionPresentation } from "../../generated/api/QuestionPresentation";

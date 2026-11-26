@@ -1,17 +1,16 @@
 // application_shell.tsx - production-owned persistent Ribbon and content boundary.
 
-import { A, useNavigate } from "@solidjs/router";
+import { useNavigate } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
   createEffect,
   createMemo,
-  createResource,
   createSignal,
-  ErrorBoundary,
+  Errored,
   For,
-  onCleanup,
+  latest,
   Show,
   type Accessor,
-  type JSX,
 } from "solid-js";
 
 import { useApplicationApi } from "./api/application_api";
@@ -138,40 +137,36 @@ function BreadcrumbPrelude(props: { readonly model: RibbonModel | undefined }): 
     ),
   );
   let focusRevision = 0;
-  createEffect(() => {
-    const element = trail();
-    location();
-    if (element === undefined) return;
-    const observer = new ResizeObserver(() => {
-      setCompactCourse(courseBreadcrumbNeedsCompactLabel(element));
-      if (!element.contains(document.activeElement)) element.scrollLeft = 0;
-    });
-    observer.observe(element);
-    const list = element.querySelector("ol");
-    if (list !== null) observer.observe(list);
-    const measuredLabel = element.querySelector("[data-course-breadcrumb-measure]");
-    if (measuredLabel instanceof HTMLElement) observer.observe(measuredLabel);
-    onCleanup(() => {
-      observer.disconnect();
-    });
-  });
-  createEffect(() => {
-    const element = trail();
-    const currentLocation = location();
-    if (element === undefined || currentLocation === "[]") return;
-    const focusVersion = focusRevision;
-    let cancelled = false;
-    onCleanup(() => {
-      cancelled = true;
-    });
-    // Keep the recognizable Home/Course prefix in the resting state. Keyboard
-    // focus still scrolls an individual link into view when needed.
-    queueMicrotask(() => {
-      if (!cancelled && focusVersion === focusRevision && trail() === element) {
-        element.scrollLeft = 0;
+  createEffect(
+    () => [trail(), location()] as const,
+    ([element, currentLocation]) => {
+      if (element === undefined) return;
+      const observer = new ResizeObserver(() => {
+        setCompactCourse(courseBreadcrumbNeedsCompactLabel(element));
+        if (!element.contains(document.activeElement)) element.scrollLeft = 0;
+      });
+      observer.observe(element);
+      const list = element.querySelector("ol");
+      if (list !== null) observer.observe(list);
+      const measuredLabel = element.querySelector("[data-course-breadcrumb-measure]");
+      if (measuredLabel instanceof HTMLElement) observer.observe(measuredLabel);
+
+      const focusVersion = focusRevision;
+      let cancelled = false;
+      // Keep the recognizable Home/Course prefix visible while links have no focus.
+      if (currentLocation !== "[]") {
+        queueMicrotask(() => {
+          if (!cancelled && focusVersion === focusRevision && trail() === element) {
+            element.scrollLeft = 0;
+          }
+        });
       }
-    });
-  });
+      return (): void => {
+        cancelled = true;
+        observer.disconnect();
+      };
+    },
+  );
   return (
     <Show when={props.model !== undefined}>
       <div
@@ -209,8 +204,7 @@ function BreadcrumbPrelude(props: { readonly model: RibbonModel | undefined }): 
                       <a
                         href={breadcrumb.href}
                         state={JSON.stringify(breadcrumb.state)}
-                        link
-                        aria-current={breadcrumb.current ? "page" : undefined}
+                        aria-current={breadcrumb.current ? "page" : "false"}
                       >
                         <span data-course-breadcrumb-visible={hasCompactLabel ? "true" : undefined}>
                           {hasCompactLabel && compactCourse()
@@ -249,9 +243,9 @@ function ContentError(props: ContentErrorProps): JSX.Element {
             <button class="primary-action" type="button" onClick={props.reset}>
               Try this page again
             </button>
-            <A class="quiet-link" href="/">
+            <a class="quiet-link" href="/">
               Return to courses
-            </A>
+            </a>
           </>
         }
       >
@@ -272,7 +266,6 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
   const [signOutBusy, setSignOutBusy] = createSignal(false);
   const [signOutError, setSignOutError] = createSignal("");
   let mainContent: HTMLElement | undefined;
-  let previousPath = props.pathname();
 
   function focusMainContent(): void {
     mainContent?.focus();
@@ -296,12 +289,7 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
     void signOut();
   }
 
-  createEffect(() => {
-    const nextPath = props.pathname();
-    if (nextPath === previousPath) return;
-    previousPath = nextPath;
-    queueMicrotask(focusMainContent);
-  });
+  createEffect(props.pathname, () => queueMicrotask(focusMainContent), { defer: true });
 
   function ShellInterior(): JSX.Element {
     const applicationApi = useApplicationApi();
@@ -326,14 +314,20 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
       }
       return props.pathname();
     });
-    const [studentNavigationLookup] = createResource(studentNavigationPath, () =>
-      loadStudentRibbonNavigation(applicationApi.client),
-    );
-    const studentNavigation = createMemo(() =>
-      studentNavigationPath() === undefined ? undefined : studentNavigationLookup(),
+    const studentNavigationLookup = createMemo<StudentRibbonNavigation | undefined>(
+      () =>
+        studentNavigationPath() === undefined
+          ? undefined
+          : loadStudentRibbonNavigation(applicationApi.client).catch(() => undefined),
+      { loadingValue: undefined },
     );
     const ribbonModel = createMemo(() =>
-      props.ribbonModel(routeData(), publishedLabels(), studentNavigation(), publishedNavigation()),
+      props.ribbonModel(
+        routeData(),
+        publishedLabels(),
+        studentNavigationPath() === undefined ? undefined : latest(studentNavigationLookup),
+        publishedNavigation(),
+      ),
     );
     const currentBreadcrumbLabel = createMemo(() => {
       const breadcrumbs = ribbonModel()?.breadcrumbs;
@@ -352,9 +346,9 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
           >
             <Show when={props.pathname()} keyed>
               {(currentPathname) => (
-                <ErrorBoundary fallback={(_error, reset) => <ContentError reset={reset} />}>
+                <Errored fallback={(_error, reset) => <ContentError reset={reset} />}>
                   <div data-current-path={currentPathname}>{props.content(currentPathname)}</div>
-                </ErrorBoundary>
+                </Errored>
               )}
             </Show>
           </section>
@@ -368,7 +362,12 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
           <a
             class="skip-link"
             href="#main-content"
-            onClick={() => queueMicrotask(focusMainContent)}
+            aria-current="false"
+            onClick={(event) => {
+              // Keep the current Attempt's history state when moving focus within a page.
+              event.preventDefault();
+              focusMainContent();
+            }}
           >
             Skip to learning content
           </a>
@@ -376,27 +375,24 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
             {signOutError()}
           </span>
           <div
-            classList={{
-              "ple-shell-frame": true,
-              "ple-ribbon-shell-grid": ribbonModel() !== undefined,
-            }}
+            class={["ple-shell-frame", { "ple-ribbon-shell-grid": ribbonModel() !== undefined }]}
             data-ribbon-user-role={ribbonModel()?.context.productLabel.toLowerCase()}
           >
             <Show
               when={ribbonModel()}
               fallback={
                 <header class="site-header">
-                  <A class="brand" href="/" aria-label="Peptidyle home">
+                  <a class="brand" href="/" aria-label="Peptidyle home">
                     <span class="brand-mark" aria-hidden="true">
                       P
                     </span>
                     <span>Peptidyle</span>
-                  </A>
+                  </a>
                   <Show
                     when={session.state().kind === "authenticated"}
                     fallback={<SignedOutRibbonAvatar />}
                   >
-                    <A
+                    <a
                       class="ple-app-ribbon__profile"
                       href="/profile"
                       aria-label="Profile"
@@ -408,13 +404,17 @@ export function ApplicationShell(props: ApplicationShellProps): JSX.Element {
                           <AvatarVisual avatarId={providedAvatarId} decorative size={24} />
                         )}
                       />
-                    </A>
+                    </a>
                   </Show>
                 </header>
               }
             >
               {(model) => (
-                <div on:ple-ribbon-action={handleRibbonAction}>
+                <div
+                  ref={(element) =>
+                    element.addEventListener("ple-ribbon-action", handleRibbonAction)
+                  }
+                >
                   <AppearanceRibbon
                     model={model()}
                     onNavigate={(href, state) => navigate(href, { state })}

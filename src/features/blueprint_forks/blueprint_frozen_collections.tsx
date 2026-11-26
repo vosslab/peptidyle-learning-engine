@@ -1,6 +1,7 @@
 // Read-only projections of saved Blueprint Assessments and their authored entries.
 
-import { createMemo, For, Show, type JSX } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintComparisonSide } from "../../../generated/api/BlueprintComparisonSide";
 import type { BlueprintComparisonView } from "../../../generated/api/BlueprintComparisonView";
 import type { CanonicalBlueprintAssessmentEntry } from "../../../generated/api/CanonicalBlueprintAssessmentEntry";

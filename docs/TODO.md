@@ -9,15 +9,10 @@ are in [ROADMAP.md](ROADMAP.md).
 
 ## Deferred lint toolchain evaluation
 
-Deferred by Neil on 2026-11-06; keep the current ESLint setup until this work is resumed.
-
-- [ ] Evaluate Oxlint with type-aware linting as a replacement for ESLint/typescript-eslint.
-      Map the enabled rules and overrides, compare meaningful findings on PLE, and measure
-      dependency count and check time. Preserve valuable checks, including unhandled promises.
-      Replace the current tools only if the comparison supports it; verify whether the change
-      removes the TypeScript 6 compatibility API and minimatch override. Recheck current
-      typescript-eslint support before evaluating alternatives, since its TypeScript 7
-      integration may have advanced. Keep TypeScript 7 for project type checking in the meantime.
+The frontend modernization completed the deferred lint evaluation and adopted typed Oxlint
+alongside TypeScript 7 project checks. Lint evidence and progress on connected Solid 2
+verification are recorded in
+[active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
 
 ## Question-spec implementation follow-up
 

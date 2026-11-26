@@ -251,7 +251,11 @@ def _redact_supervisor_diagnostic(detail: str) -> str:
 	text = detail.encode("ascii", "replace").decode("ascii").replace("\x00", " ")
 	text = re.sub(r"https?://[^\s/@:]+:[^\s/@]+@[^\s/]+", "[private-url]", text)
 	text = re.sub(r"(?i)\b[A-Z_]*?(?:KEY|PASSWORD|SECRET|TOKEN|CREDENTIAL)[A-Z_]*=\S+", "[private]", text)
-	text = re.sub(r"(?i)\b(?:api[_-]?key|authorization|cookie|credential|password|secret|token)\b\s*[:=]\s*\S+", "[private]", text)
+	text = re.sub(
+		r"(?i)\b(?:api[_-]?key|authorization|cookie|credential|password|secret|token)\b\s*[:=]\s*\S+",
+		"[private]",
+		text,
+	)
 	text = re.sub(r"\b[A-Fa-f0-9]{24,}\b", "[private]", text)
 	text = re.sub(r"(?:^|(?<=\s))/[^\s'\"]+", "[path]", text)
 	text = " ".join(text.split())
@@ -596,7 +600,9 @@ def _report_phase(phase: str) -> None:
 def run_supervisor(
 	repository_root: pathlib.Path,
 	operations: DeveloperOperations | None = None,
-	acquire_browser_suite_lease: Callable[[pathlib.Path], local_stack_control.browser_suite_lease.BrowserSuiteLease] = local_stack_control.browser_suite_lease.BrowserSuiteLease.acquire,
+	acquire_browser_suite_lease: Callable[
+		[pathlib.Path], local_stack_control.browser_suite_lease.BrowserSuiteLease,
+	] = local_stack_control.browser_suite_lease.BrowserSuiteLease.acquire,
 	install_signal_handlers: bool = True,
 	inherited_descriptors: tuple[int, int, int] | None = None,
 ) -> None:

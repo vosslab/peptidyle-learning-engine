@@ -1,6 +1,7 @@
 // question_picker.tsx - shared-search Question selector for Instructor workflows.
 
-import { For, Show, batch, createMemo, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 
 import type { QuestionDetails } from "../../../generated/api/QuestionDetails";
 import type { PublishedQuestionRevisionTuple } from "../../../generated/api/PublishedQuestionRevisionTuple";
@@ -335,12 +336,10 @@ export function QuestionPicker(props: QuestionPickerProps): JSX.Element {
 
   function updateSelection(next: QuestionPickerSelection): void {
     if (confirmPending()) return;
-    batch(() => {
-      setPinnedRows(next.questions.map((question) => question.row));
-      search.deselectIds([...search.selectedIds()].filter((id) => !next.questionIds.includes(id)));
-      next.questions.forEach((question) => search.select(question.row, true));
-      setSelectionMessage(undefined);
-    });
+    setPinnedRows(next.questions.map((question) => question.row));
+    search.deselectIds([...search.selectedIds()].filter((id) => !next.questionIds.includes(id)));
+    next.questions.forEach((question) => search.select(question.row, true));
+    setSelectionMessage(undefined);
   }
 
   function updateLibraryQuery(change: Partial<QuestionLibraryBrowseQuery>): void {
@@ -495,13 +494,14 @@ export function QuestionPicker(props: QuestionPickerProps): JSX.Element {
     return current.kind === "ready" ? current : undefined;
   };
 
-  onMount(() => {
+  onSettled(() => {
+    dialog.showModal();
     void search.open(search.query());
     initialSelection.questions.forEach((question) => search.select(question.row, true));
-  });
-  onCleanup(() => {
-    disposed = true;
-    if (dialog.open) dialog.close();
+    return (): void => {
+      disposed = true;
+      if (dialog.open) dialog.close();
+    };
   });
 
   return (
@@ -512,7 +512,6 @@ export function QuestionPicker(props: QuestionPickerProps): JSX.Element {
         aria-describedby={hasInstructions ? "question-picker-instructions" : undefined}
         ref={(element) => {
           dialog = element;
-          queueMicrotask(() => dialog.showModal());
         }}
         onCancel={(event) => {
           event.preventDefault();
@@ -553,10 +552,7 @@ export function QuestionPicker(props: QuestionPickerProps): JSX.Element {
                 >
                   <label>
                     Question source
-                    <select
-                      value={sourceKey(search.query().source)}
-                      onChange={(event) => void selectSource(event)}
-                    >
+                    <select value={sourceKey(search.query().source)} onChange={selectSource}>
                       <For each={props.sources}>
                         {(source) => <option value={sourceKey(source)}>{source.label}</option>}
                       </For>
@@ -692,12 +688,30 @@ export function QuestionPicker(props: QuestionPickerProps): JSX.Element {
                   ...current,
                   toolbar: {
                     onSelectLoaded: (): void => {
-                      const selectedIds = new Set(selection().questionIds);
-                      pickerRows().forEach((row) => {
-                        if (selectedIds.has(row.displayId)) return;
-                        toggleRow(row, true);
+                      if (confirmPending()) return;
+                      let next = selection();
+                      const selectedIds = new Set(next.questionIds);
+                      let message: string | undefined;
+                      for (const row of pickerRows()) {
+                        if (selectedIds.has(row.displayId)) continue;
                         selectedIds.add(row.displayId);
-                      });
+                        try {
+                          next = toggleQuestionPickerSelection(
+                            props.mode,
+                            props.maximumSelection,
+                            next,
+                            row,
+                            true,
+                          );
+                        } catch (error: unknown) {
+                          message =
+                            error instanceof Error
+                              ? error.message
+                              : "That Question could not be selected.";
+                        }
+                      }
+                      updateSelection(next);
+                      setSelectionMessage(message);
                     },
                     onClearSelection: (): void => {
                       updateSelection(

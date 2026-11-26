@@ -1,12 +1,5 @@
-import {
-  Show,
-  createEffect,
-  createSignal,
-  onCleanup,
-  type Accessor,
-  type JSX,
-  type Setter,
-} from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show, createEffect, createSignal, onCleanup, type Accessor, type Setter } from "solid-js";
 
 import type { WasmFacade } from "../../wasm/index";
 import type { DraftQuestionRouteId } from "../../navigation/public_route";
@@ -103,7 +96,7 @@ export function WebworkDraftSourceEditor(props: WebworkDraftSourceEditorProps): 
   onCleanup(() => autosave.dispose());
 
   const isSaved = (): boolean => autosaveState().status === "saved" && source() === savedSource();
-  createEffect(() => props.onSavedStateChange?.(isSaved()));
+  createEffect(isSaved, (saved) => props.onSavedStateChange?.(saved));
 
   async function reloadSavedSource(): Promise<DraftSourceRead> {
     if (reloading()) throw new Error("Draft source reload is already in progress.");

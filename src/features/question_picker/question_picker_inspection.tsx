@@ -1,6 +1,7 @@
 // Answer-free inspection of one Question before it is added to a collection.
 
-import { Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { OpaqueWebworkPreviewFrame } from "../../components/opaque_webwork_preview_frame";
 import { QuestionResponsePreviewControl } from "../../components/question_response_preview";

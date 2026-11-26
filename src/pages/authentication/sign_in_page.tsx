@@ -1,7 +1,8 @@
 // Deployment-gated seeded-demo entry for the current available session surface.
 
 import { useNavigate } from "@solidjs/router";
-import { For, Show, createSignal, onMount, type JSX } from "solid-js";
+import { For, Show, createSignal, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { SeededDemoAccount, SeededDemoAccounts } from "../../api/live_demo";
 import { useApplicationApi } from "../../api/application_api";
@@ -220,7 +221,7 @@ export function SignInPage(): JSX.Element {
     }
   }
 
-  onMount(() => void loadSeededDemoAccounts());
+  onSettled(() => void loadSeededDemoAccounts());
 
   return (
     <PageFrame routeSurface="signIn">

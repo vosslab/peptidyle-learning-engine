@@ -1,5 +1,6 @@
-import { A, useParams } from "@solidjs/router";
-import { Show, createEffect, createResource, createSignal, onCleanup, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { createEffect, createMemo, createSignal, Errored, Loading, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useApplicationApi } from "../../api/application_api";
 import { PageFrame } from "../../components/page_frame/page_frame";
@@ -12,7 +13,9 @@ export function StudentCourseInvitationPage(): JSX.Element {
   function course(): ReturnType<typeof parseCourseInstanceId> {
     return parseCourseInstanceId(params["courseInstanceId"] ?? "");
   }
-  const [invitation] = createResource(course, async (courseInstanceId) => {
+  const invitation = createMemo(async () => {
+    const courseInstanceId = course();
+    if (courseInstanceId === null) return null;
     const invitations = await runtime.client.listPendingLiveStudentCourseInvitations();
     return invitations.find((candidate) => candidate.id === courseInstanceId) ?? null;
   });
@@ -22,27 +25,19 @@ export function StudentCourseInvitationPage(): JSX.Element {
     createSignal<ReturnType<typeof parseCourseInstanceId>>(null);
   let claimGeneration = 0;
 
-  createEffect(() => {
-    course();
+  createEffect(course, () => {
     claimGeneration += 1;
     setBusy(false);
     setMessage("");
     setAcceptedCourse(null);
-    onCleanup(() => {
+    return (): void => {
       claimGeneration += 1;
-    });
+    };
   });
 
-  async function claim(): Promise<void> {
+  async function claim(invitationCourseId: string): Promise<void> {
     const courseInstanceId = course();
-    if (
-      courseInstanceId === null ||
-      busy() ||
-      invitation.loading ||
-      invitation.error !== undefined ||
-      invitation()?.id !== courseInstanceId
-    )
-      return;
+    if (courseInstanceId === null || courseInstanceId !== invitationCourseId || busy()) return;
     const generation = ++claimGeneration;
     setBusy(true);
     setMessage("");
@@ -64,69 +59,61 @@ export function StudentCourseInvitationPage(): JSX.Element {
     }
   }
 
+  const unavailable = (): JSX.Element => (
+    <>
+      <h2>Course invitation unavailable</h2>
+      <p>This invitation is not available.</p>
+      <a class="quiet-link" href="/student/course-invitations">
+        Your course invitations
+      </a>
+    </>
+  );
+
   return (
     <PageFrame routeSurface="studentCourseInvitation">
       <Show
         when={acceptedCourse() === course() ? acceptedCourse() : null}
         fallback={
-          <>
-            <Show when={invitation.loading}>
-              <p role="status">Loading course invitation...</p>
-            </Show>
-            <Show
-              when={
-                !invitation.loading &&
-                (invitation.error !== undefined || invitation()?.id !== course())
-              }
-            >
-              <h2>Course invitation unavailable</h2>
-              <p>This invitation is not available.</p>
-              <A class="quiet-link" href="/student/course-invitations">
-                Your course invitations
-              </A>
-            </Show>
-            <Show
-              when={
-                !invitation.loading &&
-                invitation.error === undefined &&
-                invitation()?.id === course()
-                  ? invitation()
-                  : null
-              }
-            >
-              {(context) => (
-                <>
-                  <h2>{context().longName}</h2>
-                  <p>Instructor: {context().instructorDisplayName}</p>
-                  <p>
-                    Term:{" "}
-                    <time dateTime={context().term.startDate}>{context().term.startDate}</time>
-                    {" to "}
-                    <time dateTime={context().term.endDate}>{context().term.endDate}</time>
-                  </p>
-                  <p>Accept this invitation to join the course.</p>
-                  <Show when={message()}>{(value) => <p role="status">{value()}</p>}</Show>
-                  <button
-                    class="primary-action"
-                    type="button"
-                    disabled={busy()}
-                    onClick={() => void claim()}
-                  >
-                    Accept invitation
-                  </button>
-                </>
-              )}
-            </Show>
-          </>
+          <Errored fallback={unavailable()}>
+            <Loading on={course()} fallback={<p role="status">Loading course invitation...</p>}>
+              <Show
+                when={invitation()?.id === course() ? invitation() : null}
+                fallback={unavailable()}
+              >
+                {(context) => (
+                  <>
+                    <h2>{context().longName}</h2>
+                    <p>Instructor: {context().instructorDisplayName}</p>
+                    <p>
+                      Term:{" "}
+                      <time datetime={context().term.startDate}>{context().term.startDate}</time>
+                      {" to "}
+                      <time datetime={context().term.endDate}>{context().term.endDate}</time>
+                    </p>
+                    <p>Accept this invitation to join the course.</p>
+                    <Show when={message()}>{(value) => <p role="status">{value()}</p>}</Show>
+                    <button
+                      class="primary-action"
+                      type="button"
+                      disabled={busy()}
+                      onClick={() => void claim(context().id)}
+                    >
+                      Accept invitation
+                    </button>
+                  </>
+                )}
+              </Show>
+            </Loading>
+          </Errored>
         }
       >
         {(courseInstanceId) => (
           <>
             <p role="status">Invitation accepted.</p>
             <p>You can now open the course and assigned work.</p>
-            <A class="primary-link" href={`/student/courses/${courseInstanceId()}`}>
+            <a class="primary-link" href={`/student/courses/${courseInstanceId()}`}>
               Open course
-            </A>
+            </a>
           </>
         )}
       </Show>

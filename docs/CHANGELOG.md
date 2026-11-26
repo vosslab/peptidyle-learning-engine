@@ -13,7 +13,25 @@
 ### Fixes and Maintenance
 
 - Synchronized shared style guides, tests, and repository support files from the starter template.
-
+- Targeted ES2024 and adopted native `toSorted`, `Error` causes, and `Promise.withResolvers`
+  for eligible sorting, error handling, and unsaved-change and capture coordination.
+- Switched the Profile menu to a native popover and DataSheet filters to a native dialog.
+  DataSheet tables and record lists now respond to their container widths. Sign-in status text
+  and long DataSheet action labels wrap on narrow phone screens.
+- Replaced ESLint with typed Oxlint, adopted TypeScript 7 directly, and migrated the browser
+  client to Solid 2 and its native compiler. A strict npm install, `npm run check` (including
+  all 24 Node tests), and the production bundle passed on macOS arm64. Connected verification
+  progress is tracked in
+  [active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
+- Removed a duplicate Rust `allow` attribute and wrapped overlong Python lines. The Python
+  syntax trees matched before and after reformatting.
+- Added SELinux labels to seven read-only Live Demo bind mounts for the WeBWorK renderer,
+  gateway, and identity initializer in [containers/compose.yaml](../containers/compose.yaml).
+  PostgreSQL, MinIO, the renderer, identity initialization, and the gateway passed startup checks.
+  The separate PostgreSQL-only end-to-end check passed after its password bind received a private
+  SELinux label. Seeded browser checks remain blocked because the public renderer lacks the PLE
+  embed contract and returns HTTP 422.
+- Synchronized shared style guides, tests, and repository support files from the starter template.
 ## 2026-11-06
 
 ### Fixes and Maintenance

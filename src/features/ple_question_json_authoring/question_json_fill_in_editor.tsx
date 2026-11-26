@@ -1,6 +1,7 @@
 // question_json_fill_in_editor.tsx - compact private controls for accepted text responses.
 
-import { For, Index, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import {
   addFillInAnswer,
@@ -52,7 +53,7 @@ export function PleQuestionJsonFillInEditor(props: PleQuestionJsonFillInEditorPr
         Add the answer wording you will accept. Students see the prompt and response limit, not this
         list.
       </p>
-      <Index each={props.response().answers}>
+      <For keyed={false} each={props.response().answers}>
         {(answer, index) => {
           const errorId = `ple-question-json-fill-in-answer-${index}-error`;
           const error = (): string | undefined => errorFor(`answers.${index}`);
@@ -63,7 +64,7 @@ export function PleQuestionJsonFillInEditor(props: PleQuestionJsonFillInEditorPr
                 <textarea
                   value={answer()}
                   disabled={props.disabled}
-                  aria-invalid={error() !== undefined}
+                  aria-invalid={error() !== undefined ? "true" : "false"}
                   aria-describedby={error() === undefined ? undefined : errorId}
                   onInput={(event) =>
                     props.onResponseChange(
@@ -88,7 +89,7 @@ export function PleQuestionJsonFillInEditor(props: PleQuestionJsonFillInEditorPr
             </div>
           );
         }}
-      </Index>
+      </For>
       <div class="ple-question-json-authoring__actions">
         <button
           type="button"
@@ -128,7 +129,7 @@ export function PleQuestionJsonFillInEditor(props: PleQuestionJsonFillInEditorPr
           step="1"
           value={props.response().maxLength}
           disabled={props.disabled}
-          aria-invalid={errorFor("maxLength") !== undefined}
+          aria-invalid={errorFor("maxLength") !== undefined ? "true" : "false"}
           onInput={(event) =>
             props.onResponseChange(
               setFillInMaxLength(props.response(), Number(event.currentTarget.value)),

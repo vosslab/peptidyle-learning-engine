@@ -1,6 +1,8 @@
 // One controlled vocabulary selector shared by publication and bulk metadata editing.
 
-import { For, Show, createResource, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
+import { createKeyedCollectionRead } from "./search_block/keyed_collection_read";
 import { selectChange } from "./controlled_form_change";
 import "./content_classification_select.css";
 
@@ -19,13 +21,16 @@ export function ContentClassificationSelect(props: {
   /** Bumps the choice request after a vocabulary row is created or accepted. */
   readonly reloadToken?: number;
 }): JSX.Element {
-  const [items, { refetch }] = createResource(
+  const items = createKeyedCollectionRead(
     () => {
-      const parent = props.parentUuid === undefined ? "root" : props.parentUuid || false;
-      return parent === false ? false : `${parent}#${props.reloadToken ?? 0}`;
+      const parent = props.parentUuid === undefined ? "root" : props.parentUuid;
+      return parent === null ? undefined : `${parent}#${props.reloadToken ?? 0}`;
     },
-    (source) => props.load(source.slice(0, source.lastIndexOf("#"))),
+    (key) => props.load(key.slice(0, key.lastIndexOf("#"))),
   );
+  const failed = (): boolean => items.error() !== undefined;
+  const choices = (): ReadonlyArray<VocabularyItem> | undefined =>
+    items.loading() || failed() ? undefined : items.value();
   return (
     <label class="content-classification-select">
       <span>
@@ -35,17 +40,15 @@ export function ContentClassificationSelect(props: {
       <select
         value={props.value ?? ""}
         required={props.required}
-        disabled={
-          props.disabled || items.loading || Boolean(items.error) || props.parentUuid === null
-        }
+        disabled={props.disabled || items.loading() || failed() || props.parentUuid === null}
         onChange={(event) =>
           selectChange(event.currentTarget, props.value ?? "", (value) =>
             props.onChange(value || null),
           )
         }
       >
-        <option value="">{items.loading ? "Loading..." : `Select ${props.label}`}</option>
-        <For each={items.error ? [] : items()}>
+        <option value="">{items.loading() ? "Loading..." : `Select ${props.label}`}</option>
+        <For each={choices()}>
           {(item) => (
             // Apply the current UUID when async choices arrive, even if it has not changed.
             <option
@@ -59,13 +62,13 @@ export function ContentClassificationSelect(props: {
           )}
         </For>
       </select>
-      <Show when={Boolean(items.error)}>
+      <Show when={failed()}>
         <span role="status">{props.label} choices could not be loaded.</span>
-        <button type="button" disabled={props.disabled} onClick={() => void refetch()}>
+        <button type="button" disabled={props.disabled} onClick={() => void items.reload()}>
           Retry {props.label} choices
         </button>
       </Show>
-      <Show when={!items.loading && !items.error && items()?.length === 0}>
+      <Show when={choices()?.length === 0}>
         <span>No {props.label} choices are available.</span>
       </Show>
     </label>

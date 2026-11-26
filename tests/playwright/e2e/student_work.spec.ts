@@ -16,7 +16,14 @@
 // src/pages/assessment_attempt/assessment_attempt_summary_page.tsx:135
 // src/pages/assessment_attempt/assessment_attempt_summary_page.tsx:164
 
-import { expect, test, type FrameLocator, type Page, type Route } from "@playwright/test";
+import {
+  expect,
+  test,
+  type FrameLocator,
+  type Page,
+  type Request,
+  type Route,
+} from "@playwright/test";
 
 import { configuredLiveDemoInputs } from "../../../playwright.config";
 import { decodeLibraryObjectSearchPage } from "../../../src/api/decoders/question_library";
@@ -346,8 +353,27 @@ test.describe("Student work on the production PLE stack", () => {
       await page.getByRole("button", { name: /^Question 2:/u }).click();
       await page.getByText("Question 2 of 2", { exact: true }).waitFor();
       await expect(input).toHaveValue("replication");
-      await page.getByRole("button", { name: "Submit Attempt", exact: true }).click();
+      const isSubmission = (request: Request): boolean =>
+        request.method() === "POST" &&
+        /\/api\/assessment-attempts\/[^/]+\/submission$/u.test(new URL(request.url()).pathname);
+      let submissionRequests = 0;
+      const countSubmission = (request: Request): void => {
+        if (isSubmission(request)) submissionRequests += 1;
+      };
+      page.on("request", countSubmission);
+      const accepted = page.waitForResponse((response) => isSubmission(response.request()));
+      const submit = page.getByRole("button", { name: "Submit Attempt", exact: true });
+      await expect(submit).toBeEnabled();
+      // Both events run before Solid commits the visible submitting state.
+      await submit.evaluate((button) => {
+        if (!(button instanceof HTMLButtonElement)) throw new Error("Expected Submit button");
+        button.click();
+        button.click();
+      });
+      expect((await accepted).status()).toBe(200);
       await page.locator('[data-route-surface="assessmentAttemptSummary"]').waitFor();
+      page.off("request", countSubmission);
+      expect(submissionRequests).toBe(1);
       await expect(
         page.getByRole("heading", { name: "Question and your recorded response", exact: true }),
       ).toBeVisible();

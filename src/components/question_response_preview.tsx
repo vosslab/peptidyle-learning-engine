@@ -1,5 +1,6 @@
 // Inert, answer-free native response controls for Published Question inspection.
-import { For, Show, createUniqueId, type JSX } from "solid-js";
+import { For, Show, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { QuestionResponsePreview } from "../../generated/api/QuestionResponsePreview";
 import type { QuestionContentBlock } from "../../generated/api/QuestionContentBlock";
 import { QuestionPromptRenderer, type QuestionPromptRendererProps } from "./question_renderer";

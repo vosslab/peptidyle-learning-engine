@@ -1,7 +1,7 @@
 // question_statistics_panel.tsx - explainable, answer-free Question Statistics and use detail.
 
-import { A } from "@solidjs/router";
-import { createMemo, Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, Show } from "solid-js";
 
 import type { QuestionStatistics } from "../../../generated/api/QuestionStatistics";
 import type { QuestionUseDetails } from "../../../generated/api/QuestionUseDetails";
@@ -291,7 +291,7 @@ export function QuestionUsePanel(props: QuestionUsePanelProps): JSX.Element {
         when={props.usage.ownCourses.length > 0}
         fallback={
           <p class="question-usage-next-step">
-            <A href="/">Open your courses</A> to add this question to a future assessment.
+            <a href="/">Open your courses</a> to add this question to a future assessment.
           </p>
         }
       >

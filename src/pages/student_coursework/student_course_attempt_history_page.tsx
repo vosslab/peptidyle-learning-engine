@@ -1,7 +1,9 @@
 // One global, self-only Attempt History query across enrolled Courses.
 
 import { useNavigate } from "@solidjs/router";
-import { createMemo, createResource, type JSX } from "solid-js";
+import { createMemo } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type {
   StudentAttemptHistoryEntry,
@@ -138,9 +140,12 @@ function scoreLabel(attempt: StudentAttemptHistoryEntry): string {
 export function StudentAttemptHistoryPage(): JSX.Element {
   const api = useApplicationApi();
   const navigate = useNavigate();
-  const [accountSettings] = createResource(() => api.client.getAccountSettings());
+  const accountSettings = createKeyedCollectionRead(
+    () => true,
+    () => api.client.getAccountSettings(),
+  );
   const formatDateTime = createMemo(() => {
-    const timeZone = accountSettings()?.timeZone;
+    const timeZone = accountSettings.value()?.timeZone;
     return timeZone === undefined ? undefined : createDisplayDateTimeFormatter(timeZone);
   });
   const courseNames = new Map<string, string>();

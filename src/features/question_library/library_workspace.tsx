@@ -1,7 +1,8 @@
 // library_workspace.tsx - injected Question Library browse surface; route wiring follows the server contract.
 
+import type { JSX } from "@solidjs/web";
 import { useLocation, useNavigate } from "@solidjs/router";
-import { Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createEffect, createSignal, onSettled } from "solid-js";
 
 import { createLibraryBulkActions, LibraryBulkActions } from "./library_bulk_actions";
 import { QuestionPoolCreateDialog } from "../../components/question_pool_create_dialog";
@@ -102,7 +103,7 @@ export function LibraryWorkspace(props: LibraryWorkspaceProps): JSX.Element {
   const [recordFilterError, setRecordFilterError] = createSignal<string | null>(null);
   let disposed = false;
   const metadataGuardScope = Symbol("Library metadata editors");
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
   const library = createQuestionLibraryCollection({
@@ -136,14 +137,16 @@ export function LibraryWorkspace(props: LibraryWorkspaceProps): JSX.Element {
   const [createStartingQuestions, setCreateStartingQuestions] = createSignal<
     ReadonlyArray<QuestionPoolStartingQuestion>
   >([]);
-  createEffect(() => {
-    const routeSearch = location.search;
-    const handoffQuery = routeHandoff(routeSearch);
-    setInvalidLinkOptions(handoffQuery === null);
-    if (handoffQuery === null) return;
-    if (personalCollection || props.mode === "browse" || routeSearch.length > 0)
-      void searchState.open(handoffQuery);
-  });
+  createEffect(
+    () => location.search,
+    (routeSearch) => {
+      const handoffQuery = routeHandoff(routeSearch);
+      setInvalidLinkOptions(handoffQuery === null);
+      if (handoffQuery === null) return;
+      if (personalCollection || props.mode === "browse" || routeSearch.length > 0)
+        void searchState.open(handoffQuery);
+    },
+  );
 
   const bulkActions = createLibraryBulkActions({
     state: searchState,
@@ -203,7 +206,7 @@ export function LibraryWorkspace(props: LibraryWorkspaceProps): JSX.Element {
   }
 
   return (
-    <div class={`library-page${questionPoolTaskActive() ? " question-pool-task-active" : ""}`}>
+    <div class={{ "library-page": true, "question-pool-task-active": questionPoolTaskActive() }}>
       <SearchBlock
         state={searchState}
         layout={props.mode === "search" ? "above" : "beside"}

@@ -31,11 +31,11 @@ export interface AppearanceContextValue {
   readonly presentCourseTheme: (theme: Theme | undefined) => void;
 }
 
-export const AppearanceContext = createContext<AppearanceContextValue>();
+export const AppearanceContext = createContext<AppearanceContextValue | null>(null);
 
 /** Reads the one document appearance owner. */
 export function useAppearance(): AppearanceContextValue {
   const value = useContext(AppearanceContext);
-  if (value === undefined) throw new Error("AppearanceOwner is missing from the application shell");
+  if (value === null) throw new Error("AppearanceOwner is missing from the application shell");
   return value;
 }

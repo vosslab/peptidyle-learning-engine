@@ -1,6 +1,7 @@
 // question_json_editor_workspace.tsx - private draft fields, preview, and publish review.
 
-import { Show, type Accessor, type JSX, type Setter } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show, type Accessor, type Setter } from "solid-js";
 
 import type { QuestionSummary } from "../../../generated/api/QuestionSummary";
 import { PleQuestionJsonFeedbackFields } from "./question_json_feedback_fields";
@@ -106,7 +107,7 @@ export function PleQuestionJsonEditorWorkspace(
                 <textarea
                   value={props.currentSource().prompt}
                   disabled={props.isLocked()}
-                  aria-invalid={props.errors()["prompt"] !== undefined}
+                  aria-invalid={props.errors()["prompt"] !== undefined ? "true" : "false"}
                   onInput={(event) =>
                     props.onEdit(
                       setPleQuestionJsonPrompt(props.currentSource(), event.currentTarget.value),

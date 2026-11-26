@@ -1,6 +1,6 @@
 // provided_avatar_picker.tsx - catalog-driven provided-avatar controls.
 
-import { type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { RecordContent } from "../../components/data_sheet/record_content";
 import type { DataSheetSelection } from "../../components/data_sheet/data_sheet_state";
@@ -37,8 +37,10 @@ export function AvatarVisual(props: AvatarVisualProps): JSX.Element {
 
   return (
     <span
-      class="provided-avatar-visual"
-      classList={{ "provided-avatar-visual-missing": entry() === undefined }}
+      class={[
+        "provided-avatar-visual",
+        { "provided-avatar-visual-missing": entry() === undefined },
+      ]}
       style={{ height: `${size()}px`, width: `${size()}px` }}
     >
       {entry() === undefined ? (

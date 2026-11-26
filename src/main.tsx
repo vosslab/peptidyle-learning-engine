@@ -4,8 +4,8 @@
 // directly evaluates it once, outside a reactive root, which is how a Solid app
 // ends up rendering a static snapshot that never updates.
 
-import { render } from "solid-js/web";
-import { query, Router } from "@solidjs/router";
+import { createRouter, query } from "@solidjs/router";
+import { render } from "@solidjs/web";
 
 import "./browser_environment";
 
@@ -32,6 +32,15 @@ log.info("clientBooting");
 const sessionBoundary = createBrowserSessionBoundary(browserFetch, query.clear);
 const apiClient = createBrowserApiClient({ fetch: sessionBoundary.fetch });
 const applicationApi = createApplicationApi(apiClient);
+const Router = createRouter({
+  routes: [...appRoutes, notFoundRoute],
+  transformUrl: (pathname) => {
+    // Keep raw segments available for canonical ID validation after Router decodes params.
+    const escaped = pathname.replaceAll("%", "%25");
+    // Router rejects empty segments before matching; give the catch-all one reversible segment.
+    return escaped.includes("//") ? `/${escaped.slice(1).replaceAll("/", "%2F")}` : escaped;
+  },
+});
 
 render(
   () => (
@@ -46,7 +55,7 @@ render(
           timerFallback={apiClient.questionAttemptTimingDecisionOnServer}
           capabilityFallback={apiClient.validateAssessmentConfigOnServer}
         >
-          <Router root={App}>{[...appRoutes, notFoundRoute]}</Router>
+          <Router>{App}</Router>
         </WasmRuntimeProvider>
       </SessionProvider>
     </ApplicationApiProvider>

@@ -1,6 +1,6 @@
 // question_json_metadata_fields.tsx - bounded metadata controls for a Native Question draft.
 
-import { type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
 
 import type { QuestionLicense } from "../../../generated/api/QuestionLicense";
 import type { PleQuestionJsonRecordMetadata } from "./question_json_defaults";

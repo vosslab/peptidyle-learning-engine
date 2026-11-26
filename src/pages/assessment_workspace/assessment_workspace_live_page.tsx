@@ -1,15 +1,16 @@
 // assessment_workspace_live_page.tsx - one exact-authority loader for workspace child pages.
 
-import { A, useLocation, useParams } from "@solidjs/router";
+import { useLocation, useParams } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
   createContext,
-  onCleanup,
-  onMount,
+  onSettled,
+  Match,
   Show,
+  Switch,
   useContext,
   createSignal,
   type Accessor,
-  type JSX,
 } from "solid-js";
 
 import type {
@@ -106,63 +107,62 @@ function WorkspaceState(props: {
   readonly retry: () => void;
   readonly registerRetryButton: (element: HTMLButtonElement) => void;
 }): JSX.Element {
-  if (props.state === "loading") {
-    return (
-      <PageFrame routeSurface="assessmentWorkspaceGate">
-        <p class="loading-state" role="status">
-          Loading assessment workspace...
-        </p>
-      </PageFrame>
-    );
-  }
-  if (props.state === "error") {
-    return (
-      <div role="alert">
-        <PageFrame
-          // Failure card on the content region. PageFrame still owns the stack.
-          contentClass="route-error"
-          routeSurface="assessmentWorkspaceGate"
-        >
-          <p>The current assessment workspace could not load. Try loading it again.</p>
-          <button
-            class="primary-action"
-            type="button"
-            onClick={props.retry}
-            ref={props.registerRetryButton}
-          >
-            Retry loading assessment
-          </button>
-        </PageFrame>
-      </div>
-    );
-  }
   return (
-    <div role="alert">
-      <PageFrame
-        // Failure card on the content region. PageFrame still owns the stack.
-        contentClass="route-error"
-        routeSurface="assessmentWorkspaceGate"
-      >
-        <p>The selected assessment could not be found in this course.</p>
-        <A class="primary-link" href="/">
-          Return to courses
-        </A>
-      </PageFrame>
-    </div>
+    <Switch
+      fallback={
+        <div role="alert">
+          <PageFrame contentClass="route-error" routeSurface="assessmentWorkspaceGate">
+            <p>The selected assessment could not be found in this course.</p>
+            <a class="primary-link" href="/">
+              Return to courses
+            </a>
+          </PageFrame>
+        </div>
+      }
+    >
+      <Match when={props.state === "loading"}>
+        <PageFrame routeSurface="assessmentWorkspaceGate">
+          <p class="loading-state" role="status">
+            Loading assessment workspace...
+          </p>
+        </PageFrame>
+      </Match>
+      <Match when={props.state === "error"}>
+        <div role="alert">
+          <PageFrame contentClass="route-error" routeSurface="assessmentWorkspaceGate">
+            <p>The current assessment workspace could not load. Try loading it again.</p>
+            <button
+              class="primary-action"
+              type="button"
+              onClick={props.retry}
+              ref={props.registerRetryButton}
+            >
+              Retry loading assessment
+            </button>
+          </PageFrame>
+        </div>
+      </Match>
+    </Switch>
   );
 }
 
 function WorkspaceChild(props: { readonly section: AssessmentWorkspaceSection }): JSX.Element {
-  switch (props.section) {
-    case "overview":
-      return <AssessmentWorkspaceOverviewPage />;
-    case "questions":
-      return <AssessmentWorkspaceQuestionsPage />;
-    case "policies":
-      return <AssessmentWorkspacePoliciesPage />;
-    case "studentView":
-      return <AssessmentWorkspaceStudentViewPage />;
-  }
+  return (
+    <Switch>
+      <Match when={props.section === "overview"}>
+        <AssessmentWorkspaceOverviewPage />
+      </Match>
+      <Match when={props.section === "questions"}>
+        <AssessmentWorkspaceQuestionsPage />
+      </Match>
+      <Match when={props.section === "policies"}>
+        <AssessmentWorkspacePoliciesPage />
+      </Match>
+      <Match when={props.section === "studentView"}>
+        <AssessmentWorkspaceStudentViewPage />
+      </Match>
+    </Switch>
+  );
 }
 
 export interface AssessmentWorkspaceLivePageProps {
@@ -179,6 +179,7 @@ function AssessmentWorkspaceLiveContent(props: AssessmentWorkspaceLivePageProps)
   const clearRouteScopeLabels = useClearRouteScopeLabels();
   const [state, setState] = createSignal<LoadState>("loading");
   const [workspace, setWorkspace] = createSignal<AssessmentWorkspaceContextValue>();
+  let loadRequest = 0;
   let activePublication: ReturnType<typeof routeScopePublication> | undefined;
   let retryButton: HTMLButtonElement | undefined;
 
@@ -187,6 +188,7 @@ function AssessmentWorkspaceLiveContent(props: AssessmentWorkspaceLivePageProps)
   }
 
   async function load(): Promise<void> {
+    const request = ++loadRequest;
     const pathname = location.pathname;
     const publication = routeScopePublication();
     activePublication = publication;
@@ -203,7 +205,7 @@ function AssessmentWorkspaceLiveContent(props: AssessmentWorkspaceLivePageProps)
         courseInstanceId,
         assessmentId,
       );
-      if (location.pathname !== pathname) return;
+      if (request !== loadRequest || location.pathname !== pathname) return;
       const [currentAssessment, setCurrentAssessment] = createSignal(assessment);
       const replaceCurrentAssessment = (next: LiveAssessmentWorkspaceResponse): void => {
         setCurrentAssessment(next);
@@ -274,18 +276,22 @@ function AssessmentWorkspaceLiveContent(props: AssessmentWorkspaceLivePageProps)
       });
       publishRouteScopeLabels(publication, { assessmentTitle: assessment.workspace.title });
     } catch (error: unknown) {
+      if (request !== loadRequest || location.pathname !== pathname) return;
       clearRouteScopeLabels(publication);
       const failureState: LoadState = error instanceof Error ? "error" : "unavailable";
       setState(failureState);
       if (failureState === "error") {
-        requestAnimationFrame(() => retryButton?.focus());
+        onSettled(() => retryButton?.focus());
       }
     }
   }
 
-  onMount(() => void load());
-  onCleanup(() => {
-    if (activePublication !== undefined) clearRouteScopeLabels(activePublication);
+  onSettled(() => {
+    void load();
+    return (): void => {
+      loadRequest += 1;
+      if (activePublication !== undefined) clearRouteScopeLabels(activePublication);
+    };
   });
 
   return (
@@ -301,11 +307,11 @@ function AssessmentWorkspaceLiveContent(props: AssessmentWorkspaceLivePageProps)
       }
     >
       {(loaded) => (
-        <AssessmentWorkspaceContext.Provider value={loaded}>
+        <AssessmentWorkspaceContext value={loaded}>
           <div class="assessment-workspace" data-route-surface="assessmentWorkspace">
             <WorkspaceChild section={props.section} />
           </div>
-        </AssessmentWorkspaceContext.Provider>
+        </AssessmentWorkspaceContext>
       )}
     </Show>
   );

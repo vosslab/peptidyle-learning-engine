@@ -1,4 +1,5 @@
-import { For, Show, createSignal, type JSX } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintChangeProposalDetailView } from "../../../generated/api/BlueprintChangeProposalDetailView";
 import type { BlueprintChangeProposalDecisionView } from "../../../generated/api/BlueprintChangeProposalDecisionView";
 import type { BlueprintChangeProposalAcceptedView } from "../../../generated/api/BlueprintChangeProposalAcceptedView";
@@ -115,7 +116,11 @@ export function ProposalReview(props: {
     }
   }
   return (
-    <section class="blueprint-proposal" aria-label="Change Proposal review" aria-busy={busy()}>
+    <section
+      class="blueprint-proposal"
+      aria-label="Change Proposal review"
+      aria-busy={busy() ? "true" : "false"}
+    >
       <h2>Change Proposal</h2>
       <Show when={message()}>
         <p role="status">{message()}</p>
@@ -183,7 +188,7 @@ export function ProposalReview(props: {
                 <p>Exact classification identities below use current vocabulary labels.</p>
                 <CourseClassificationSummary value={value().classification} />
                 <p>Blueprint Theme: {value().theme}.</p>
-                <For each={[...value().modules].sort((a, b) => a.position - b.position)}>
+                <For each={value().modules.toSorted((a, b) => a.position - b.position)}>
                   {(module) => (
                     <section>
                       <h4>

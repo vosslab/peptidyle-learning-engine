@@ -366,14 +366,18 @@ def require_application_rebuild_baseline(
 
 
 #============================================
-def require_lifecycle_inputs(target: local_stack_control.models.ComposeTarget, repo_root: pathlib.Path, options: LifecycleOptions) -> None:
+def require_lifecycle_inputs(
+	target: local_stack_control.models.ComposeTarget, repo_root: pathlib.Path, options: LifecycleOptions,
+) -> None:
 	"""Reject mismatched targets and nonpositive caller-owned timeout before effects."""
 	if target.repo_root != repo_root or options.timeout_seconds <= 0:
 		raise local_stack_control.models.ControllerError("lifecycle target or timeout is invalid")
 
 
 #============================================
-def require_disposable_ownership(target: local_stack_control.models.ComposeTarget | local_stack_control.models.DisposableComposeTarget) -> None:
+def require_disposable_ownership(
+	target: local_stack_control.models.ComposeTarget | local_stack_control.models.DisposableComposeTarget,
+) -> None:
 	"""Retain the explicit capability proof when the selected target is disposable."""
 	if isinstance(target, local_stack_control.models.DisposableComposeTarget):
 		local_stack_control.compose.require_disposable_ownership(target)
@@ -399,7 +403,9 @@ def build_object_storage(
 
 
 #============================================
-def build_artifacts(runner: local_stack_control.process.CommandRunner, repo_root: pathlib.Path, options: LifecycleOptions) -> None:
+def build_artifacts(
+	runner: local_stack_control.process.CommandRunner, repo_root: pathlib.Path, options: LifecycleOptions,
+) -> None:
 	"""Build the production browser artifact or require its complete reusable bundle."""
 	if not options.build:
 		dist_dir = repo_root / "dist"
@@ -479,7 +485,12 @@ def wait_for_thumbnail_renderer_ready(
 
 
 #============================================
-def wait_for_one_shot(target: local_stack_control.models.ComposeTarget, runner: local_stack_control.process.CommandRunner, options: LifecycleOptions, service: str) -> None:
+def wait_for_one_shot(
+	target: local_stack_control.models.ComposeTarget,
+	runner: local_stack_control.process.CommandRunner,
+	options: LifecycleOptions,
+	service: str,
+) -> None:
 	"""Await one required completed service through label-derived status."""
 	def read_report() -> local_stack_control.models.StatusReport:
 		report = status_report(target, runner)
@@ -510,7 +521,12 @@ def wait_for_one_shot(target: local_stack_control.models.ComposeTarget, runner: 
 
 
 #============================================
-def wait_for_postgres(target: local_stack_control.models.ComposeTarget, runner: local_stack_control.process.CommandRunner, values: dict[str, str], options: LifecycleOptions) -> None:
+def wait_for_postgres(
+	target: local_stack_control.models.ComposeTarget,
+	runner: local_stack_control.process.CommandRunner,
+	values: dict[str, str],
+	options: LifecycleOptions,
+) -> None:
 	"""Await PostgreSQL readiness without placing credentials in argv."""
 	argv = local_stack_control.compose.compose_argv(
 		target, ["exec", "-T", "postgres", "pg_isready", "-U", values["POSTGRES_USER"], "-d", values["POSTGRES_DB"]]
@@ -563,7 +579,13 @@ def synchronize_database(
 	password = values["POSTGRES_PASSWORD"]
 	environment = child_environment(selected)
 	environment["PGPASSWORD"] = password
-	argv = local_stack_control.compose.compose_argv(selected, ["exec", "-T", "postgres", "psql", "-v", "ON_ERROR_STOP=1", "-U", values["POSTGRES_USER"], "-d", values["POSTGRES_DB"]])
+	argv = local_stack_control.compose.compose_argv(
+		selected,
+		[
+			"exec", "-T", "postgres", "psql", "-v", "ON_ERROR_STOP=1",
+			"-U", values["POSTGRES_USER"], "-d", values["POSTGRES_DB"],
+		],
+	)
 	sql = postgres_role_sql(values["POSTGRES_USER"], password)
 	private_values = local_stack_control.disposable_stack_cleanup.private_environment_values(
 		selected.env_file
@@ -613,7 +635,11 @@ database_url = local_stack_control.lifecycle_migrations.database_url
 
 
 #============================================
-def run_api_initializers(target: local_stack_control.models.ComposeTarget, runner: local_stack_control.process.CommandRunner, options: LifecycleOptions) -> None:
+def run_api_initializers(
+	target: local_stack_control.models.ComposeTarget,
+	runner: local_stack_control.process.CommandRunner,
+	options: LifecycleOptions,
+) -> None:
 	"""Refresh API-owned initializers before recreating API-owned stateless services."""
 	for service in ("identity-secret-init",):
 		compose_run(target, runner, ["up", "-d", "--force-recreate", "--no-deps", service])
@@ -674,7 +700,9 @@ def unavailable_report(
 ) -> local_stack_control.models.StatusReport:
 	"""Build a minimal retry sentinel for one direct readiness probe."""
 	snapshot = local_stack_control.models.ProjectSnapshot(target.project, (), (), ())
-	return local_stack_control.models.StatusReport(target.project, target.with_smtp, snapshot, (), False, "starting", message)
+	return local_stack_control.models.StatusReport(
+		target.project, target.with_smtp, snapshot, (), False, "starting", message,
+	)
 
 
 #============================================

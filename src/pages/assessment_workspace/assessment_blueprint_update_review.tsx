@@ -1,4 +1,5 @@
-import { For, Show, createMemo, createSignal, createUniqueId, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createMemo, createSignal, createUniqueId, onSettled } from "solid-js";
 import type {
   AssessmentBlueprintUpdateContent,
   AssessmentBlueprintUpdateEntry,
@@ -244,7 +245,7 @@ export function AssessmentBlueprintContentSummary(props: {
             onClick: (event): void => {
               inspectTrigger = event.currentTarget;
               setInspectedId(blueprintEntryId(row));
-              queueMicrotask(() => detailsSection?.focus());
+              onSettled(() => detailsSection?.focus());
             },
           },
         ],

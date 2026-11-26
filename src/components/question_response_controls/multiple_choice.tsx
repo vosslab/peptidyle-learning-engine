@@ -1,6 +1,7 @@
 // multiple_choice.tsx - controlled single- and multiple-selection response entry.
 
-import { createSignal, For, type JSX } from "solid-js";
+import { createSignal, For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ResponseItemId } from "../../../generated/api/ResponseItemId";
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
@@ -122,7 +123,7 @@ export function MultipleChoiceResponse(props: MultipleChoiceResponseProps): JSX.
     >
       <fieldset
         aria-describedby={`${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
       >
         <legend>Choose your response</legend>
@@ -140,7 +141,7 @@ export function MultipleChoiceResponse(props: MultipleChoiceResponseProps): JSX.
         <div class="choice-list">
           <For each={props.responseFormat.choices}>
             {(choice, index) => (
-              <label class="choice-card" classList={{ selected: selected().includes(choice.id) }}>
+              <label class={["choice-card", { selected: selected().includes(choice.id) }]}>
                 <input
                   id={`${props.attemptId}-choice-${index()}`}
                   type={choiceInputType(props.responseFormat)}

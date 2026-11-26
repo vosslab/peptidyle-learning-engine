@@ -172,8 +172,8 @@ export function decodeInstructorStudentView(
       questionPositions.push(...entry.questions.map((question) => question.position));
     }
   });
-  const orderedPositions = [...questionPositions].sort((left, right) => left - right);
-  orderedPositions.forEach((position, index) => {
+  questionPositions.sort((left, right) => left - right);
+  questionPositions.forEach((position, index) => {
     if (position !== index + 1) {
       throw new DecodeError(
         `${path}.entries`,

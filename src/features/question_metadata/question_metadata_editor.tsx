@@ -1,6 +1,7 @@
 // Owner/Sysadmin single Published Question metadata editor.
 
-import { createResource, createSignal, For, Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, createSignal, For, Show } from "solid-js";
 
 import type { QuestionDetails } from "../../../generated/api/QuestionDetails";
 import type { QuestionType } from "../../../generated/api/QuestionType";
@@ -52,7 +53,9 @@ export function QuestionMetadataEditor(props: {
   const questionId = (): string => props.detail.summary.questionId;
   const tuple = (): QuestionDetails["summary"]["publishedQuestionRevisionTuple"] =>
     props.detail.summary.publishedQuestionRevisionTuple;
-  const [lineage] = createResource(questionId, (id) => api.client.getQuestionLineage(id));
+  const lineage = createMemo(() => api.client.getQuestionLineage(questionId()), {
+    loadingValue: undefined,
+  });
   const [open, setOpen] = createSignal(false);
   const [loading, setLoading] = createSignal(false);
   const [saving, setSaving] = createSignal(false);
@@ -172,7 +175,7 @@ export function QuestionMetadataEditor(props: {
             Title
             <input
               value={title()}
-              maxLength={512}
+              maxlength={512}
               onInput={(event) => setTitle(event.currentTarget.value)}
             />
           </label>
@@ -181,7 +184,7 @@ export function QuestionMetadataEditor(props: {
             <textarea
               rows={4}
               value={description()}
-              maxLength={4000}
+              maxlength={4000}
               onInput={(event) => setDescription(event.currentTarget.value)}
             />
           </label>

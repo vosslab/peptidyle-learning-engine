@@ -1,7 +1,7 @@
 // Assessment Question Editor view for the current Assessment workspace.
 
-import { A } from "@solidjs/router";
-import { Show, createSignal, type Accessor, type JSX, type Setter } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal, type Accessor, type Setter } from "solid-js";
 
 import type { AssessmentEntry } from "../../../generated/api/AssessmentEntry";
 import type { AssessmentEntryId } from "../../../generated/api/AssessmentEntryId";
@@ -306,6 +306,8 @@ export function AssessmentWorkspaceQuestionsView(
                       value={poolEntry().pointsPerItem}
                       aria-invalid={
                         assessmentPointValueDraft(poolEntry().pointsPerItem) === undefined
+                          ? "true"
+                          : "false"
                       }
                       onInput={(event) =>
                         updatePoolEntry(poolEntry().id, {
@@ -405,7 +407,7 @@ export function AssessmentWorkspaceQuestionsView(
         </Show>
       </p>
       <p class="assessment-workspace-next-actions">
-        <A
+        <a
           class="quiet-link"
           href={assessmentWorkspacePath(
             workspace.courseInstanceId,
@@ -414,7 +416,7 @@ export function AssessmentWorkspaceQuestionsView(
           )}
         >
           Review Assessment Properties
-        </A>
+        </a>
       </p>
     </PageFrame>
   );

@@ -1,6 +1,7 @@
 // Current reusable Pool detail and Assessment-local selection count.
 
-import { Show, createMemo, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createMemo } from "solid-js";
 
 import type { AssessmentEntry } from "../../../generated/api/AssessmentEntry";
 import type { QuestionPoolView } from "../../../generated/api/QuestionPoolView";

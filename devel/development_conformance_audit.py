@@ -36,8 +36,15 @@ SCAFFOLDING_PATH_MARKER = re.compile(
 )
 DECLARATION_PATTERNS = {
 	"rust": re.compile(r"^\s*(?:pub\s+)?(?:struct|enum|trait|fn|mod)\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE),
-	"typescript": re.compile(r"^\s*(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|function|const)\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE),
-	"sql": re.compile(r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|TYPE|VIEW|FUNCTION)\s+(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE | re.IGNORECASE),
+	"typescript": re.compile(
+		r"^\s*(?:export\s+)?(?:abstract\s+)?(?:class|interface|type|function|const)\s+([A-Za-z_][A-Za-z0-9_]*)",
+		re.MULTILINE,
+	),
+	"sql": re.compile(
+		r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(?:TABLE|TYPE|VIEW|FUNCTION)\s+"
+		r"(?:[A-Za-z_][A-Za-z0-9_]*\.)?([A-Za-z_][A-Za-z0-9_]*)",
+		re.MULTILINE | re.IGNORECASE,
+	),
 }
 
 

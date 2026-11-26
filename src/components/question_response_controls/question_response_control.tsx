@@ -1,6 +1,6 @@
 // question_response_control.tsx - stable question-agnostic dispatcher for browser-safe response entry.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { QUESTION_RESPONSE_CONTROL_STYLES } from "../question_response_control_styles";
 import { ImathasQuestionBackendResponse } from "./imathas_question_backend";

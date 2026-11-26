@@ -1,6 +1,7 @@
 // question_json_multiple_answer_editor.tsx - compact protected controls for multiple-answer questions.
 
-import { For, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import {
   MAXIMUM_MULTIPLE_ANSWER_CHOICES,
@@ -132,7 +133,7 @@ export function PleQuestionJsonMultipleAnswerEditor(
                   <textarea
                     value={choice().text}
                     disabled={props.disabled}
-                    aria-invalid={textError() !== undefined}
+                    aria-invalid={textError() !== undefined ? "true" : "false"}
                     aria-describedby={
                       textError() === undefined ? undefined : `${choiceId}-multiple-text-error`
                     }

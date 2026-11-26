@@ -1,4 +1,5 @@
-import type { Accessor, JSX } from "solid-js";
+import type { Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type {
   RecordCollectionEmptyState,
@@ -115,7 +116,7 @@ export function SearchBlock<
     },
   };
   return (
-    <div class="search-block" classList={{ "search-block--beside": props.layout === "beside" }}>
+    <div class={["search-block", { "search-block--beside": props.layout === "beside" }]}>
       <div class="search-block__layout">
         <div class="search-block__controls">{props.controls}</div>
         <div class="search-block__collection">

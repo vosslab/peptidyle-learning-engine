@@ -1,6 +1,6 @@
 // Loads current Question and Pool titles without dropping titles already shown.
 
-import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { createEffect, createSignal, type Accessor } from "solid-js";
 
 import type { BlueprintCourseClient } from "../api/blueprint_course";
 import {
@@ -23,30 +23,31 @@ export function recognitionTitlesResource(
 } {
   const [titles, setTitles] = createSignal<RecognitionTitleMaps>(emptyRecognitionTitles());
   const [status, setStatus] = createSignal("");
-  createEffect(() => {
-    const current = client();
-    const request = ids();
-    if (
-      current === undefined ||
-      (request.questionIds.length === 0 && request.poolIds.length === 0)
-    ) {
-      return;
-    }
-    let cancelled = false;
-    void current.loadRecognitionTitles(request.questionIds, request.poolIds).then(
-      (loaded) => {
-        if (cancelled) return;
-        setTitles((existing) => mergeRecognitionTitles(existing, loaded));
-        setStatus("");
-      },
-      () => {
-        if (!cancelled) setStatus(TITLE_LOAD_FAILURE);
-      },
-    );
-    onCleanup(() => {
-      cancelled = true;
-    });
-  });
+  createEffect(
+    () => ({ current: client(), request: ids() }),
+    ({ current, request }) => {
+      if (
+        current === undefined ||
+        (request.questionIds.length === 0 && request.poolIds.length === 0)
+      ) {
+        return;
+      }
+      let cancelled = false;
+      void current.loadRecognitionTitles(request.questionIds, request.poolIds).then(
+        (loaded) => {
+          if (cancelled) return;
+          setTitles((existing) => mergeRecognitionTitles(existing, loaded));
+          setStatus("");
+        },
+        () => {
+          if (!cancelled) setStatus(TITLE_LOAD_FAILURE);
+        },
+      );
+      return (): void => {
+        cancelled = true;
+      };
+    },
+  );
   return {
     titles,
     status,

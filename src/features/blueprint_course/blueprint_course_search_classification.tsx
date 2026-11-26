@@ -1,5 +1,6 @@
 // Read-only optional hierarchy filters using the shared vocabulary and selectors.
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintCourseClassificationSearch } from "../../api/blueprint_course";
 import type {
   ContentClassificationClient,

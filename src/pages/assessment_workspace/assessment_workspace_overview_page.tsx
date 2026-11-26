@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
-import { Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { PageFrame } from "../../components/page_frame/page_frame";
 import { formatLocalWallClockDateTime } from "../../format_datetime";
@@ -52,12 +52,12 @@ export function AssessmentWorkspaceOverviewPage(): JSX.Element {
             and what Students can see.
           </p>
           <p class="assessment-workspace-action-row">
-            <A class="primary-link" href={path("questions")}>
+            <a class="primary-link" href={path("questions")}>
               Assessment Question Editor
-            </A>
-            <A class="quiet-link" href={path("policies")}>
+            </a>
+            <a class="quiet-link" href={path("policies")}>
               Assessment Properties Editor
-            </A>
+            </a>
           </p>
         </section>
         <section

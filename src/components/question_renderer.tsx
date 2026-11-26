@@ -1,6 +1,7 @@
 // question_renderer.tsx - browser-safe Question Variation Presentation rendering.
 
-import { createUniqueId, ErrorBoundary, For, onMount, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Errored, For } from "solid-js";
 import temml from "temml";
 
 import type { QuestionImageAssetTuple } from "../../generated/api/QuestionImageAssetTuple";
@@ -315,23 +316,18 @@ function RenderedMath(props: {
   readonly latex: string;
   readonly description: string;
 }): JSX.Element {
-  const hostId = createUniqueId();
   const mathMl = renderLatexToMathMl(props.latex);
-  onMount(() => {
-    const host = document.getElementById(hostId);
-    if (!(host instanceof HTMLSpanElement)) {
-      throw new QuestionContentError("MathML host was not available.");
-    }
-    appendSafeMathMlNode(document, host, mathMl.root);
+  function appendMath(host: HTMLSpanElement): void {
+    appendSafeMathMlNode(host.ownerDocument, host, mathMl.root);
     const math = host.firstElementChild;
     if (math?.localName !== "math") {
       throw new QuestionContentError("Converted MathML root was not available.");
     }
     math.setAttribute("aria-label", props.description);
-  });
+  }
   return (
     <span class="question-renderer__math" aria-label={props.description}>
-      <span id={hostId} />
+      <span ref={appendMath} />
       <span class="visually-hidden">{props.description}</span>
     </span>
   );
@@ -503,17 +499,18 @@ function QuestionContent(props: QuestionRendererProps): JSX.Element {
 /** Maps identity-free question content to semantic prompt content; grading data never enters this boundary. */
 export function QuestionRenderer(props: QuestionRendererProps): JSX.Element {
   return (
-    <ErrorBoundary
+    <Errored
       fallback={(error, reset) => {
+        const failure = error();
         const message =
-          error instanceof QuestionContentError
-            ? error.message
+          failure instanceof QuestionContentError
+            ? failure.message
             : "This question could not be shown. It may need an authoring or accessibility correction; your Assessment Attempt and timer are still available.";
         return <RendererFailure reset={reset} onRetry={props.onRetry} message={message} />;
       }}
     >
       <QuestionContent {...props} />
-    </ErrorBoundary>
+    </Errored>
   );
 }
 

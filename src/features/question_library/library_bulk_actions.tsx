@@ -1,4 +1,5 @@
-import { Show, createEffect, createSignal, onCleanup, type Accessor, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createEffect, createSignal, onSettled, type Accessor } from "solid-js";
 
 import { MAX_BULK_QUESTION_METADATA_ITEMS } from "../../../generated/api/MAX_BULK_QUESTION_METADATA_ITEMS";
 import type { PublishedQuestionSharedMetadata } from "../../../generated/api/PublishedQuestionSharedMetadata";
@@ -146,7 +147,7 @@ export function createLibraryBulkActions(
   );
   let disposed = false;
   let metadataReadId = 0;
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
 
@@ -154,18 +155,19 @@ export function createLibraryBulkActions(
     return (await confirmUnsavedChanges(props.guardScope)) && !disposed;
   }
 
-  createEffect(() => {
-    const rows = props.displayedRows();
-    const selected = props.state.selectedIds();
-    setSelectedRows((current) => {
-      const next = new Map<string, SelectedLibraryRow>();
-      for (const [id, row] of current) if (selected.has(id)) next.set(id, row);
-      for (const row of rows)
-        if (selected.has(row.displayId) && row.kind === "pool")
-          next.set(row.displayId, selectedPoolRow(row));
-      return next;
-    });
-  });
+  createEffect(
+    () => ({ rows: props.displayedRows(), selected: props.state.selectedIds() }),
+    ({ rows, selected }) => {
+      setSelectedRows((current) => {
+        const next = new Map<string, SelectedLibraryRow>();
+        for (const [id, row] of current) if (selected.has(id)) next.set(id, row);
+        for (const row of rows)
+          if (selected.has(row.displayId) && row.kind === "pool")
+            next.set(row.displayId, selectedPoolRow(row));
+        return next;
+      });
+    },
+  );
 
   const selectedQuestionIds = (): ReadonlyArray<string> =>
     [...selectedRows()].flatMap(([id, row]) => (row.kind === "question" ? [id] : []));

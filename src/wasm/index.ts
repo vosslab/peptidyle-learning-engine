@@ -59,7 +59,7 @@ function isQuestionPresentationResponseFormat(
 
 export interface QuestionAttemptTimingEvaluation {
   readonly policy: QuestionAttemptTimeLimit;
-  readonly timing: QuestionAttemptTiming;
+  readonly timer: QuestionAttemptTiming;
   readonly evaluatedAt: Timestamp;
   readonly pauseExtensionMillis: number;
 }

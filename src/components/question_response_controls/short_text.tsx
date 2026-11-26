@@ -1,6 +1,7 @@
 // short_text.tsx - controlled short-text response entry.
 
-import { createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 
@@ -54,7 +55,7 @@ export function ShortTextResponse(
             : props.responseFormat.maxLength
         }
         aria-describedby={`${props.attemptId}-short-text-help ${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
         onInput={(event) => update(event.currentTarget.value)}
       />

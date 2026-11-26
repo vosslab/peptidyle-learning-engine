@@ -1,6 +1,7 @@
 // matching.tsx - one shared choice bank with keyboard-first prompt slots.
 
-import { createSignal, For, type JSX } from "solid-js";
+import { createSignal, For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ResponseItemId } from "../../../generated/api/ResponseItemId";
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
@@ -133,7 +134,7 @@ export function MatchingResponse(
     >
       <fieldset
         aria-describedby={`${props.attemptId}-matching-help ${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
       >
         <legend>Match each prompt</legend>
@@ -162,14 +163,16 @@ export function MatchingResponse(
                   <button
                     type="button"
                     data-choice-id={choice.id}
-                    aria-pressed={pendingChoice() === choice.id}
+                    aria-pressed={pendingChoice() === choice.id ? "true" : "false"}
                     disabled={controller.locked() || unavailable(choice.id)}
-                    class="choice-card matching-choice-card"
-                    classList={{
-                      selected: pendingChoice() === choice.id,
-                      unavailable: unavailable(choice.id),
-                    }}
-                    draggable={!controller.locked() && !unavailable(choice.id)}
+                    class={[
+                      "choice-card matching-choice-card",
+                      {
+                        selected: pendingChoice() === choice.id,
+                        unavailable: unavailable(choice.id),
+                      },
+                    ]}
+                    draggable={!controller.locked() && !unavailable(choice.id) ? "true" : "false"}
                     onClick={() => select(choice.id)}
                     onDragStart={(event) => {
                       if (controller.locked() || unavailable(choice.id)) {

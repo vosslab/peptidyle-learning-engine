@@ -1,6 +1,7 @@
 // multi_blank.tsx - keyboard-first named text-entry response.
 
-import { createSignal, For, type JSX } from "solid-js";
+import { createSignal, For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 
@@ -51,7 +52,7 @@ export function MultiBlankResponse(
     >
       <fieldset
         aria-describedby={`${props.attemptId}-multi-blank-help ${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
       >
         <legend>Complete each blank</legend>

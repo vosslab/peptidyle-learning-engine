@@ -1,4 +1,5 @@
-import { createContext, createSignal, useContext, type JSX } from "solid-js";
+import { createContext, createSignal, useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 type RecordListReorderDirection = "earlier" | "later";
 
@@ -86,10 +87,10 @@ type ControlledRecordReorderContext = {
   readonly endDrag: () => void;
 };
 
-const ControlledRecordReorderContext = createContext<ControlledRecordReorderContext>();
+const ControlledRecordReorderContext = createContext<ControlledRecordReorderContext | null>(null);
 
 export function useControlledRecordReorder(): ControlledRecordReorderContext | undefined {
-  return useContext(ControlledRecordReorderContext);
+  return useContext(ControlledRecordReorderContext) ?? undefined;
 }
 
 export type ControlledRecordReorderProviderProps = {
@@ -128,7 +129,7 @@ export function RecordMoveControls(props: RecordMoveControlsProps): JSX.Element 
       class="record-controlled-reorder-actions"
       role="group"
       aria-label={`Actions for ${props.recordLabel}`}
-      ref={props.rootRef}
+      ref={(element) => props.rootRef?.(element)}
     >
       <button
         class="quiet-action"
@@ -165,12 +166,12 @@ export function RecordMoveControls(props: RecordMoveControlsProps): JSX.Element 
       <button
         class="quiet-action"
         type="button"
-        draggable={!(props.dragDisabled?.() ?? props.disabled())}
+        draggable={(props.dragDisabled?.() ?? props.disabled()) ? "false" : "true"}
         disabled={props.dragDisabled?.() ?? props.disabled()}
-        onDragStart={props.startDrag}
-        onDragOver={props.allowDrop}
-        onDrop={props.completeDrop}
-        onDragEnd={props.endDrag}
+        onDragStart={(event) => props.startDrag(event)}
+        onDragOver={(event) => props.allowDrop(event)}
+        onDrop={(event) => props.completeDrop(event)}
+        onDragEnd={() => props.endDrag()}
         aria-label={props.dragLabel ?? `Drag ${props.recordLabel} to a new position`}
         title={props.dragLabel ?? "Drag to reorder"}
       >
@@ -314,11 +315,11 @@ export function ControlledRecordReorderProvider(
   };
 
   return (
-    <ControlledRecordReorderContext.Provider value={context}>
+    <ControlledRecordReorderContext value={context}>
       {props.children}
       <p class="visually-hidden" role="status" aria-live="polite">
         {movementAnnouncement()}
       </p>
-    </ControlledRecordReorderContext.Provider>
+    </ControlledRecordReorderContext>
   );
 }

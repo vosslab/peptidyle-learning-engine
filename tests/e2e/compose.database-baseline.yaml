@@ -30,7 +30,7 @@ services:
       - "127.0.0.1:${PLE_POSTGRES_HOST_PORT:?set by e2e_database_baseline.sh}:5432"
     volumes:
       - ple_pgdata:/var/lib/postgresql/data
-      - ${PLE_DATABASE_BASELINE_POSTGRES_PASSWORD_FILE:?set by the private acceptance runtime}:/run/ple-runtime/postgres-password:ro
+      - ${PLE_DATABASE_BASELINE_POSTGRES_PASSWORD_FILE:?set by the private acceptance runtime}:/run/ple-runtime/postgres-password:ro,Z
 
   # The one-shot administrator is the same PostgreSQL client image used by
   # ordinary local lifecycle commands. It alone carries psql and the canonical

@@ -1,6 +1,7 @@
 // Optional identity filters, shared by Library discovery surfaces, with no vocabulary writes.
 
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { ContentClassificationClient } from "../api/content_classification";
 import {
   libraryClassificationChange,

@@ -1,7 +1,8 @@
 // application_api.tsx - one API client and one set of router-owned query identities.
 
 import { query } from "@solidjs/router";
-import { createContext, useContext, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createContext, useContext } from "solid-js";
 
 import type { AssessmentId } from "../../generated/api/AssessmentId";
 import type { QuestionDetails } from "../../generated/api/QuestionDetails";
@@ -115,17 +116,11 @@ export interface ApplicationApiProviderProps {
 /** Makes the injected API client and query identities available to routed pages. */
 export function ApplicationApiProvider(props: ApplicationApiProviderProps): JSX.Element {
   return (
-    <ApplicationApiContext.Provider value={props.applicationApi}>
-      {props.children}
-    </ApplicationApiContext.Provider>
+    <ApplicationApiContext value={props.applicationApi}>{props.children}</ApplicationApiContext>
   );
 }
 
 /** Reads the app-owned client and query definitions. */
 export function useApplicationApi(): ApplicationApi<OrdinaryBrowserApiClient> {
-  const applicationApi = useContext(ApplicationApiContext);
-  if (applicationApi === undefined) {
-    throw new Error("ApplicationApiProvider is missing from the application root");
-  }
-  return applicationApi;
+  return useContext(ApplicationApiContext);
 }

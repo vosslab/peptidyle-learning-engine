@@ -1,6 +1,7 @@
 // assessment_templates_page.tsx - Instructor-owned reusable Assessment settings.
 
-import { For, Show, createMemo, createResource, createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 
 import type { AssessmentTemplate } from "../../../generated/api/AssessmentTemplate";
 import type { AssessmentType } from "../../../generated/api/AssessmentType";
@@ -47,9 +48,10 @@ function isConflict(error: unknown): boolean {
 }
 
 export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProps): JSX.Element {
-  const [templates, { mutate: setTemplates, refetch: refetchTemplates }] = createResource(() =>
-    props.client.listAssessmentTemplates(),
-  );
+  const [templates, setTemplates] = createSignal<ReadonlyArray<AssessmentTemplate>>();
+  const [templatesLoading, setTemplatesLoading] = createSignal(true);
+  const [templatesError, setTemplatesError] = createSignal<unknown>();
+  let listRequest = 0;
   const [selected, setSelected] = createSignal<AssessmentTemplateResponse>();
   const [draft, setDraft] = createSignal<AssessmentTemplateDraft>();
   const [detailBusy, setDetailBusy] = createSignal(false);
@@ -73,8 +75,31 @@ export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProp
     );
   };
 
+  async function refetchTemplates(): Promise<void> {
+    const request = ++listRequest;
+    setTemplatesLoading(true);
+    setTemplatesError(undefined);
+    try {
+      const result = await props.client.listAssessmentTemplates();
+      if (request === listRequest) setTemplates(result);
+    } catch (error: unknown) {
+      if (request === listRequest) setTemplatesError(error);
+    } finally {
+      if (request === listRequest) setTemplatesLoading(false);
+    }
+  }
+
+  onSettled(() => {
+    void refetchTemplates();
+    return (): void => {
+      listRequest += 1;
+    };
+  });
+
   const isCreateExpanded = createMemo(
-    () => createDisclosure() ?? (templates.state === "ready" && templates()?.length === 0),
+    () =>
+      createDisclosure() ??
+      (!templatesLoading() && templatesError() === undefined && templates()?.length === 0),
   );
 
   const templateRecordContent = (template: AssessmentTemplate): RecordContent => ({
@@ -95,8 +120,8 @@ export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProp
   const templateSearch = createLocalCompleteSearch(
     {
       rows: templates,
-      loading: () => templates.loading,
-      error: (): unknown => templates.error,
+      loading: templatesLoading,
+      error: templatesError,
       refetchSource: refetchTemplates,
     },
     {
@@ -132,7 +157,7 @@ export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProp
 
   function clearReplacementRequest(): void {
     setReplacementRequested(false);
-    queueMicrotask(() => {
+    onSettled(() => {
       if (!detailBusy() && !creating()) replacementTrigger?.focus();
     });
   }
@@ -308,7 +333,7 @@ export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProp
           <button
             class="quiet-action assessment-template-create-disclosure"
             type="button"
-            aria-expanded={isCreateExpanded()}
+            aria-expanded={isCreateExpanded() ? "true" : "false"}
             aria-controls="create-assessment-template"
             disabled={creating() || detailBusy()}
             onClick={() => setCreateDisclosure(!isCreateExpanded())}
@@ -320,7 +345,7 @@ export function AssessmentTemplatesSurface(props: AssessmentTemplatesSurfaceProp
             id="create-assessment-template"
             class="assessment-template-create"
             hidden={!isCreateExpanded()}
-            aria-busy={creating()}
+            aria-busy={creating() ? "true" : "false"}
             onSubmit={(event) => {
               event.preventDefault();
               createTemplate();

@@ -1,6 +1,7 @@
 // Shared Topic, Subtopic, and Tag editor for many selected Question Pools.
 
-import { Show, createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal } from "solid-js";
 
 import type { QuestionPoolMetadataEditNumber } from "../../generated/api/QuestionPoolMetadataEditNumber";
 import type { ContentClassificationClient } from "../api/content_classification";
@@ -188,8 +189,8 @@ export function QuestionPoolSearchMetadataEditor(props: {
         if (replacement === null) throw new Error("Select a replacement Subtopic.");
         patch.subtopicUuid = replacement;
       }
-      const selection = [...props.targets]
-        .sort((left, right) =>
+      const selection = props.targets
+        .toSorted((left, right) =>
           left.questionPoolId < right.questionPoolId
             ? -1
             : left.questionPoolId > right.questionPoolId

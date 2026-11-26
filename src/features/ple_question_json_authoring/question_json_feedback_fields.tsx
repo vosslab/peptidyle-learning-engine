@@ -1,6 +1,7 @@
 // question_json_feedback_fields.tsx - author-only outcome feedback controls.
 
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import type { PleQuestionJsonOutcomeFeedback } from "./question_json_source";
 
@@ -28,7 +29,7 @@ export function PleQuestionJsonFeedbackFields(
         <textarea
           value={props.value.correct ?? ""}
           disabled={props.disabled}
-          aria-invalid={correctError() !== undefined}
+          aria-invalid={correctError() !== undefined ? "true" : "false"}
           aria-describedby={
             correctError() === undefined ? undefined : "ple-question-json-correct-feedback-error"
           }
@@ -53,7 +54,7 @@ export function PleQuestionJsonFeedbackFields(
         <textarea
           value={props.value.incorrect ?? ""}
           disabled={props.disabled}
-          aria-invalid={incorrectError() !== undefined}
+          aria-invalid={incorrectError() !== undefined ? "true" : "false"}
           aria-describedby={
             incorrectError() === undefined
               ? undefined

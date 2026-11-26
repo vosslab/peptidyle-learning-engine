@@ -5,6 +5,8 @@
 // Assessment workspace pages.
 // Saved Draft and publication-review states are owned by
 // src/features/ple_question_json_authoring/question_json_editor_page.tsx:908.
+// The My Change Proposals collection and empty state are defined in
+// src/features/blueprint_change_proposal/proposal_search.tsx:223.
 
 import type { Page } from "playwright";
 
@@ -260,7 +262,7 @@ export async function instructorAuthoring(runtime: ScenarioRuntime): Promise<voi
 }
 
 export async function instructorBlueprint(runtime: ScenarioRuntime): Promise<void> {
-  const session = await runtime.open("blueprint_list");
+  const session = await runtime.open("change_proposals_overview");
   try {
     await enterInstructor(session.page);
     await session.page
@@ -268,6 +270,35 @@ export async function instructorBlueprint(runtime: ScenarioRuntime): Promise<voi
       .getByRole("link", { name: "Courses", exact: true })
       .click();
     await session.page.getByRole("main", { name: "My Active Courses", exact: true }).waitFor();
+    const [proposalsResponse] = await Promise.all([
+      session.page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          url.origin === runtime.entryUrl.origin &&
+          url.pathname === "/api/blueprint-change-proposals" &&
+          url.searchParams.get("scope") === "mine" &&
+          response.request().method() === "GET"
+        );
+      }),
+      session.page
+        .getByRole("navigation", { name: "Ribbon tasks", exact: true })
+        .getByRole("link", { name: "My Change Proposals", exact: true })
+        .click(),
+    ]);
+    if (!proposalsResponse.ok()) {
+      throw new Error(`My Change Proposals returned HTTP ${proposalsResponse.status()}.`);
+    }
+    const proposalCollection = session.page
+      .getByRole("main", { name: "My Change Proposals", exact: true })
+      .getByRole("region", { name: "Blueprint Change Proposals", exact: true });
+    await proposalCollection
+      .locator('nav[aria-label="Blueprint Change Proposals pages"][aria-busy="false"]')
+      .waitFor();
+    await proposalCollection
+      .getByText("No Change Proposals match.", { exact: true })
+      .or(proposalCollection.getByRole("link", { name: "Open proposal", exact: true }).first())
+      .waitFor();
+    await captureCheckpoint(runtime, "change_proposals_overview", session);
     const blueprintResponses: string[] = [];
     const blueprintResponseBodies: Promise<void>[] = [];
     session.page.on("response", (response) => {

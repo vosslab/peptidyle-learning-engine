@@ -1,6 +1,6 @@
 // ribbon_icon.tsx - decorative same-origin glyph renderer for the Ribbon vocabulary.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { RIBBON_ICON_ASSET_PATH, type RibbonGlyphId } from "./ribbon_icons";
 

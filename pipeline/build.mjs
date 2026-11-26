@@ -1,15 +1,7 @@
 // build.mjs - production build for the Solid browser client.
 //
-// Why the esbuild JS-API instead of the CLI: Solid compiles JSX to real DOM
-// operations through a Babel preset, and that preset is delivered as an esbuild
-// plugin. The esbuild CLI cannot load plugins, so this repo takes the JS-API
-// path that docs/TYPESCRIPT_STYLE.md sanctions for exactly this case.
-//
-// Measured against this source rather than assumed: the CLI with
-// --jsx=automatic fails with three errors of the form
-//   No matching export in "node_modules/solid-js/dist/solid.js" for import "jsx"
-// so the wrong path fails loudly at build time rather than shipping a broken
-// bundle. Worth knowing if you are ever tempted to "simplify" back to the CLI.
+// The esbuild JS API lets the Solid compiler lower JSX to DOM operations
+// before esbuild strips TypeScript types and bundles the client.
 //
 // Pipeline order, and why:
 //   1. build the WASM bridge first, because dist/ is assembled from its output
@@ -28,8 +20,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { transform } from "@solidjs/compiler";
 import * as esbuild from "esbuild";
-import { solidPlugin } from "esbuild-plugin-solid";
 
 import {
   browserFontPathFromUrl,
@@ -56,6 +48,25 @@ const AVATAR_CATALOG_SOURCE_DIRECTORY = "assets/avatar_catalog";
 const AVATAR_CATALOG_DIST_DIRECTORY = "assets/avatar_catalog";
 const SAFE_AVATAR_CATALOG_FILE = /^svg\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.svg$/u;
 const BROWSER_FONT_DISTRIBUTION_FILES = ["ofl_1_1.txt", "provenance.txt"];
+
+/** @type {esbuild.Plugin} */
+const solidPlugin = {
+  name: "solid",
+  setup(build) {
+    build.onLoad({ filter: /\.tsx$/ }, async ({ path: filename }) => {
+      const source = await fs.promises.readFile(filename, "utf8");
+      const { code, map } = transform(source, { filename, generate: "dom", sourceMap: true });
+      if (map == null) throw new Error(`Solid compiler returned no source map for ${filename}`);
+
+      // esbuild composes this inline map into the published bundle's map.
+      const inlineMap = Buffer.from(map).toString("base64");
+      return {
+        contents: `${code}\n//# sourceMappingURL=data:application/json;base64,${inlineMap}`,
+        loader: "ts",
+      };
+    });
+  },
+};
 
 //============================================
 
@@ -334,12 +345,12 @@ async function main() {
       bundle: true,
       external: ["/assets/fonts/*"],
       format: "esm",
-      target: "es2020",
+      target: "es2024",
       platform: "browser",
       minify: true,
       sourcemap: true,
       logLevel: "info",
-      plugins: [solidPlugin()],
+      plugins: [solidPlugin],
       define: {
         __PLE_WASM_ASSET_VERSION__: JSON.stringify(wasmAssetVersion),
         __QPM_WASM_ASSET_VERSION__: JSON.stringify(qpmAssetVersion),

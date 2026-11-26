@@ -1,12 +1,9 @@
 // log.ts - the central browser logging surface.
 //
-// eslint.config.js sets `no-console: warn` and check_codebase.sh runs ESLint
-// with --max-warnings 0, so a bare console call in src/ fails the gate.
+// The typed Oxlint gate rejects console calls in application TypeScript.
 // This module is the only browser diagnostic. It prints a closed public
 // phrase. An unrecognized event is withheld, and extra arguments are ignored,
 // so an answer key, grade, response, or Student record cannot reach the console.
-
-/* eslint-disable no-console */
 
 const PUBLIC_DIAGNOSTICS = {
   clientBooting: "peptidyle client booting",

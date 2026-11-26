@@ -1,7 +1,8 @@
 // app.tsx - persistent application shell and route-level error boundary.
 
-import { A, useLocation, type RouteSectionProps } from "@solidjs/router";
-import { Show, type JSX } from "solid-js";
+import { useLocation, type RouteSectionProps } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { ApplicationShell } from "./application_shell";
 import { useSessionBootstrap, type SessionBootstrapState } from "./auth/session_context";
@@ -17,7 +18,10 @@ import {
 } from "./ribbon/ribbon_contract";
 import type { StudentRibbonNavigation } from "./ribbon/student_ribbon_navigation";
 
-type ScopedRouteSectionProps = RouteSectionProps & { readonly pathname: string };
+interface ScopedRouteSectionProps {
+  readonly children?: JSX.Element;
+  readonly pathname: string;
+}
 
 function isPublicAccountRoute(pathname: string): boolean {
   const routeId = routeContractForPathname(pathname)?.id;
@@ -92,7 +96,11 @@ function SessionContent(props: ScopedRouteSectionProps): JSX.Element {
   return (
     <Show
       when={state().kind === "authenticated"}
-      fallback={<SessionRecovery state={state()} retry={session.retry} />}
+      fallback={
+        <Show when={state()} keyed>
+          {(currentState) => <SessionRecovery state={currentState} retry={session.retry} />}
+        </Show>
+      }
     >
       {props.children}
     </Show>
@@ -142,7 +150,7 @@ function SessionRecovery(props: SessionRecoveryProps): JSX.Element {
       <p>{description}</p>
       <Show when={needsSignIn}>
         <p>
-          <A href="/sign-in">Open sign-in</A>
+          <a href="/sign-in">Open sign-in</a>
         </p>
       </Show>
       <div class="action-row">
@@ -154,7 +162,7 @@ function SessionRecovery(props: SessionRecoveryProps): JSX.Element {
   );
 }
 
-export function App(props: RouteSectionProps): JSX.Element {
+export function App(props: Pick<RouteSectionProps, "children">): JSX.Element {
   const location = useLocation();
   const session = useSessionBootstrap();
   const pathname = (): string => location.pathname;
@@ -198,7 +206,9 @@ export function App(props: RouteSectionProps): JSX.Element {
       pathname={pathname}
       historyState={() => location.state}
       ribbonModel={ribbonModel}
-      content={(currentPathname) => <RouteContent {...props} pathname={currentPathname} />}
+      content={(currentPathname) => (
+        <RouteContent pathname={currentPathname}>{props.children}</RouteContent>
+      )}
     />
   );
 }

@@ -40,7 +40,10 @@ class RunningDeveloperStack:
 class DeveloperOperations:
 	"""External stack operations kept injectable for deterministic lifecycle tests."""
 
-	start: Callable[[local_stack_control.browser_suite_lease.BrowserSuiteLease, pathlib.Path, pathlib.Path], RunningDeveloperStack]
+	start: Callable[
+		[local_stack_control.browser_suite_lease.BrowserSuiteLease, pathlib.Path, pathlib.Path],
+		RunningDeveloperStack,
+	]
 	stop: Callable[[RunningDeveloperStack, pathlib.Path], None]
 	verify_empty: Callable[[local_stack_control.browser_suite_lease.BrowserSuiteLease, pathlib.Path], None]
 	# Called from the supervisor's termination handler so a launch in progress stops

@@ -1,6 +1,7 @@
 // Display-only author interaction; response capture remains in the native PLE controls.
 
-import { createEffect, useContext, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { createEffect, useContext } from "solid-js";
 
 import type { AssessmentAttemptId } from "../../generated/api/AssessmentAttemptId";
 import { useApplicationApi } from "../api/application_api";
@@ -21,10 +22,15 @@ export function AuthorContentFrame(props: {
   let frame: HTMLIFrameElement | undefined;
   // The author document intentionally has an opaque sandbox origin. This is
   // a closed cosmetic record, so its one delivery may use `*`.
+  createEffect(
+    () => appearance?.appearance(),
+    (theme) => {
+      if (theme !== undefined) postEmbedAppearance(frame, theme, "*");
+    },
+  );
   const sendAppearance = (): void => {
-    if (appearance !== undefined) postEmbedAppearance(frame, appearance.appearance(), "*");
+    if (appearance !== null) postEmbedAppearance(frame, appearance.appearance(), "*");
   };
-  createEffect(sendAppearance);
   // ASVS 3.2.1, 3.4.5, 15.2.5: preserve an opaque origin with no identity,
   // answer, or control initialization. Only the closed cosmetic appearance
   // record crosses this boundary; the server document also enforces its CSP.

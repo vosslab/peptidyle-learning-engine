@@ -1,6 +1,8 @@
-import { A, useParams } from "@solidjs/router";
-import { Show, createEffect, createResource, createSignal, onCleanup, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { Show, createEffect, createMemo, createSignal, onCleanup, refresh } from "solid-js";
+import { Loading, type JSX } from "@solidjs/web";
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
+import type { BlueprintChangeProposalDetailView } from "../../../generated/api/BlueprintChangeProposalDetailView";
 import type { BlueprintChangeProposalSummaryView } from "../../../generated/api/BlueprintChangeProposalSummaryView";
 import type { ContentClassificationClient } from "../../api/content_classification";
 import type { BlueprintCourseClient } from "../../api/blueprint_course";
@@ -106,16 +108,18 @@ export function ProposalTargetTools(props: {
   const [created, setCreated] = createSignal<string>();
   let sourceLoad = 0;
   let targetGeneration = 0;
-  createEffect(() => {
-    void props.target.id;
-    ++targetGeneration;
-    ++sourceLoad;
-    setOpen(false);
-    setSelected(undefined);
-    setCreated(undefined);
-    setMessage("");
-    setBusy(false);
-  });
+  createEffect(
+    () => props.target.id,
+    () => {
+      ++targetGeneration;
+      ++sourceLoad;
+      setOpen(false);
+      setSelected(undefined);
+      setCreated(undefined);
+      setMessage("");
+      setBusy(false);
+    },
+  );
   onCleanup(() => {
     ++targetGeneration;
     ++sourceLoad;
@@ -235,7 +239,7 @@ export function ProposalTargetTools(props: {
   }
   return (
     <section class="blueprint-proposal">
-      <A href="/blueprint-change-proposals">My Change Proposals across targets</A>
+      <a href="/blueprint-change-proposals">My Change Proposals across targets</a>
       <ProposalRecords
         client={props.client}
         target={props.target.id}
@@ -303,7 +307,7 @@ export function ProposalTargetTools(props: {
       <Show when={message()}>
         <p role="status">{message()}</p>
       </Show>
-      <Show when={created()}>{(id) => <A href={recordPath(id())}>Open recorded proposal</A>}</Show>
+      <Show when={created()}>{(id) => <a href={recordPath(id())}>Open recorded proposal</a>}</Show>
     </section>
   );
 }
@@ -324,36 +328,52 @@ export function ChangeProposalDetailLivePage(): JSX.Element {
     params = useParams();
   const formatInAccountZone = useSelectedDisplayDateTimeFormatter();
   const formatDateTime = (timestamp: number | Date): string => formatInAccountZone()(timestamp);
-  const [detail, { refetch }] = createResource(
-    () => params["proposalId"] ?? "",
-    (id) => api.client.getBlueprintChangeProposal(id),
+  const proposalId = (): string => params["proposalId"] ?? "";
+  const detail = createMemo(() =>
+    api.client.getBlueprintChangeProposal(proposalId()).then(
+      (value) => ({ value }),
+      (error: unknown) => ({ error }),
+    ),
   );
+  function loadedProposal(): BlueprintChangeProposalDetailView | undefined {
+    const result = detail();
+    return "value" in result ? result.value : undefined;
+  }
+  async function refreshRecord(): Promise<void> {
+    const result = await refresh(detail);
+    if ("error" in result) throw result.error;
+  }
   return (
     <PageFrame routeSurface="changeProposalDetail">
-      <A href="/blueprint-change-proposals">My Change Proposals</A>
-      <Show when={detail.loading}>
-        <p role="status">Loading frozen proposal evidence...</p>
-      </Show>
-      <Show when={Boolean(detail.error)}>
-        <p role="alert">
-          This proposal is unavailable or could not load. Check your session and try again.
-        </p>
-        <button type="button" onClick={() => void refetch()}>
-          Retry record
-        </button>
-      </Show>
-      <Show when={!detail.error && detail()} keyed>
-        {(value) => (
-          <ProposalReview
-            client={api.client}
-            detail={value}
-            formatDateTime={formatDateTime}
-            refresh={async () => {
-              await refetch();
-            }}
-          />
-        )}
-      </Show>
+      <a href="/blueprint-change-proposals">My Change Proposals</a>
+      <Loading
+        on={proposalId()}
+        fallback={<p role="status">Loading frozen proposal evidence...</p>}
+      >
+        <Show
+          when={loadedProposal()}
+          keyed
+          fallback={
+            <>
+              <p role="alert">
+                This proposal is unavailable or could not load. Check your session and try again.
+              </p>
+              <button type="button" onClick={() => void refresh(detail)}>
+                Retry record
+              </button>
+            </>
+          }
+        >
+          {(value) => (
+            <ProposalReview
+              client={api.client}
+              detail={value}
+              formatDateTime={formatDateTime}
+              refresh={refreshRecord}
+            />
+          )}
+        </Show>
+      </Loading>
     </PageFrame>
   );
 }

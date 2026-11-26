@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
-import { createSignal, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { createSignal, Show } from "solid-js";
 
 import type { PublishedQuestionRevisionTuple } from "../../../generated/api/PublishedQuestionRevisionTuple";
 import type { DraftQuestionRouteId } from "../../navigation/public_route";
@@ -93,7 +93,7 @@ export function DraftCorrectionPublishControl(
         <textarea
           value={reason()}
           disabled={publishing() || published() !== undefined}
-          maxLength={MAX_REASON_SCALARS}
+          maxlength={MAX_REASON_SCALARS}
           onInput={(event) => setReason(event.currentTarget.value)}
         />
       </label>
@@ -115,7 +115,7 @@ export function DraftCorrectionPublishControl(
         {(revision) => (
           <p role="status">
             Correction published as Revision {revision().revisionNumber}.{" "}
-            <A
+            <a
               href={
                 buildRoutePath("questionDetail", {
                   questionId: revision().publishedQuestionId,
@@ -123,7 +123,7 @@ export function DraftCorrectionPublishControl(
               }
             >
               Open the revised Question
-            </A>
+            </a>
           </p>
         )}
       </Show>

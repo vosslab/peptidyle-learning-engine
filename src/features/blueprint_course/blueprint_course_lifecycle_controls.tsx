@@ -1,7 +1,7 @@
 // Visible Blueprint lifecycle controls derived from the server-owned state machine.
 
-import { A } from "@solidjs/router";
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintCourseView } from "../../../generated/api/BlueprintCourseView";
 import { userRoleHomePath } from "../../route_contract";
@@ -31,13 +31,13 @@ export function BlueprintCourseLifecycleControls(
     return (
       <nav class="blueprint-course-detail-actions" aria-label="Blueprint Course actions">
         <Show when={lifecycle().canAdopt}>
-          <A
+          <a
             class="primary-link"
             // ASVS 1.2.2: Encode the Blueprint Course ID in its query-parameter context.
             href={`${userRoleHomePath("instructor")}?blueprint=${encodeURIComponent(props.view.id)}#create-course-instance`}
           >
             Create Course Instance from this Blueprint
-          </A>
+          </a>
         </Show>
         <Show when={lifecycle().canEdit}>
           <button type="button" class="quiet-action" onClick={props.onToggleEditor}>

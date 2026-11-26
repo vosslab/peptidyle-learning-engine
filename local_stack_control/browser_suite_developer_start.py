@@ -187,7 +187,9 @@ def _print_start_heartbeat(elapsed: int, log_path: pathlib.Path, first: bool, kn
 
 
 #============================================
-def _prepare_launch(repository_root: pathlib.Path) -> tuple[local_stack_control.browser_suite_lease.BrowserSuiteLease, str]:
+def _prepare_launch(
+	repository_root: pathlib.Path,
+) -> tuple[local_stack_control.browser_suite_lease.BrowserSuiteLease, str]:
 	"""Hold the lease, clear stale receipts, and record the launch identity for one child."""
 	developer = local_stack_control.browser_suite_developer
 	# The probe shares the browser-suite lease. It makes stale receipts powerless

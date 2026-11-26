@@ -70,7 +70,10 @@ def require_string(value: object, label: str) -> str:
 #============================================
 def check_snapshot_header(snapshot: dict[str, object]) -> None:
 	"""Validate the dated and source-identified registry record."""
-	required_keys = {"schema_version", "snapshot_date", "max_snapshot_age_days", "sources", "cargo", "cargo_exceptions", "node", "pypi", "exceptions"}
+	required_keys = {
+		"schema_version", "snapshot_date", "max_snapshot_age_days", "sources",
+		"cargo", "cargo_exceptions", "node", "pypi", "exceptions",
+	}
 	if set(snapshot) != required_keys:
 		raise ValueError("snapshot: unexpected or missing top-level keys")
 	if snapshot["schema_version"] != 1:
@@ -198,7 +201,9 @@ def check_node(repo_root: pathlib.Path, snapshot: dict[str, object]) -> None:
 		requirement = dependencies[name]
 		if name in exceptions:
 			exception = require_mapping(exceptions[name], f"exception {name}")
-			if set(exception) != {"snapshot_date", "blocked_latest", "supported_security_release", "blocker", "manifest_requirement"}:
+			if set(exception) != {
+				"snapshot_date", "blocked_latest", "supported_security_release", "blocker", "manifest_requirement",
+			}:
 				raise ValueError(f"exception {name}: unexpected or missing fields")
 			if exception["manifest_requirement"] != requirement:
 				raise ValueError(f"exception {name}: manifest requirement changed")
@@ -215,7 +220,7 @@ def check_node(repo_root: pathlib.Path, snapshot: dict[str, object]) -> None:
 		lock_entry = require_mapping(lock_packages.get(f"node_modules/{name}"), f"package-lock {name}")
 		if lock_entry.get("version") != allowed_version:
 			raise ValueError(f"package-lock.json: {name} must resolve {allowed_version}")
-	if set(exceptions) != {"typescript"}:
+	if set(exceptions) - {"typescript"}:
 		raise ValueError("exceptions: only the reviewed TypeScript compatibility exception is permitted")
 
 

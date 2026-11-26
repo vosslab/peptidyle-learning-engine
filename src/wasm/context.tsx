@@ -1,6 +1,7 @@
 // context.tsx - application-owned WASM startup, fallback, and consumer context.
 
-import { createContext, createResource, Show, useContext, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createContext, createMemo, Loading, Show, useContext } from "solid-js";
 
 import {
   loadWasmFacade,
@@ -21,41 +22,42 @@ export interface WasmRuntimeProviderProps {
 
 /** Initializes one shared module before any Question Response Control renders. */
 export function WasmRuntimeProvider(props: WasmRuntimeProviderProps): JSX.Element {
-  const [facade] = createResource(() =>
+  const facade = createMemo(() =>
     loadWasmFacade(props.formatFallback, props.timerFallback, props.capabilityFallback),
   );
 
   return (
-    <Show
-      when={facade()}
+    <Loading
       fallback={
         <main class="startup" aria-busy="true">
           <h1>Preparing your workspace...</h1>
         </main>
       }
     >
-      {(readyFacade) => (
-        <WasmFacadeContext.Provider value={readyFacade()}>
-          <Show
-            when={readyFacade().mode === "wasm"}
-            fallback={
-              <div
-                class="degraded-banner"
-                role="status"
-                aria-label="Response tools runtime: server fallback"
-                data-runtime-mode="serverFallback"
-              >
-                Some instant checks will use the server and may take a little longer. You can keep
-                working normally.
-              </div>
-            }
-          >
-            <span hidden aria-hidden="true" data-runtime-mode="wasm" />
-          </Show>
-          {props.children}
-        </WasmFacadeContext.Provider>
-      )}
-    </Show>
+      <Show when={facade()} keyed>
+        {(readyFacade) => (
+          <WasmFacadeContext value={readyFacade}>
+            <Show
+              when={readyFacade.mode === "wasm"}
+              fallback={
+                <div
+                  class="degraded-banner"
+                  role="status"
+                  aria-label="Response tools runtime: server fallback"
+                  data-runtime-mode="serverFallback"
+                >
+                  Some instant checks will use the server and may take a little longer. You can keep
+                  working normally.
+                </div>
+              }
+            >
+              <span hidden aria-hidden="true" data-runtime-mode="wasm" />
+            </Show>
+            {props.children}
+          </WasmFacadeContext>
+        )}
+      </Show>
+    </Loading>
   );
 }
 
@@ -64,16 +66,10 @@ export function InstalledWasmFacadeProvider(props: {
   readonly facade: WasmFacade;
   readonly children: JSX.Element;
 }): JSX.Element {
-  return (
-    <WasmFacadeContext.Provider value={props.facade}>{props.children}</WasmFacadeContext.Provider>
-  );
+  return <WasmFacadeContext value={props.facade}>{props.children}</WasmFacadeContext>;
 }
 
 /** Reads the app-owned key-free domain-tools facade. */
 export function useWasmFacade(): WasmFacade {
-  const facade = useContext(WasmFacadeContext);
-  if (facade === undefined) {
-    throw new Error("WasmRuntimeProvider is missing from the application root");
-  }
-  return facade;
+  return useContext(WasmFacadeContext);
 }

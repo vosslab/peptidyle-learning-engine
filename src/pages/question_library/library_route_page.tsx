@@ -1,6 +1,6 @@
 // library_route_page.tsx - runtime composition for the production Question Library surface.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { createQuestionLibraryRepository } from "../../api/question_library_repository";
 import { useApplicationApi } from "../../api/application_api";

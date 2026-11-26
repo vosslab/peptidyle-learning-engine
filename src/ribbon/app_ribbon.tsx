@@ -4,13 +4,14 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   For,
   onCleanup,
-  onMount,
+  onSettled,
   Show,
   type Accessor,
-  type JSX,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import "./app_ribbon.css";
 import "./ribbon_surfaces.css";
@@ -119,7 +120,7 @@ function RibbonLink(props: {
     <a
       class={`ple-app-ribbon__link ple-app-ribbon__link--${props.control.presentation}`}
       href={props.control.href ?? ""}
-      aria-current={props.control.selected ? "page" : undefined}
+      aria-current={props.control.selected ? "page" : "false"}
       aria-busy={pending() ? "true" : undefined}
       aria-label={iconOnlySafe() ? props.control.label : undefined}
       title={iconOnlySafe() ? props.control.label : undefined}
@@ -215,8 +216,7 @@ function createRibbonOverflowCueState(): RibbonOverflowCueState {
     }
   }
 
-  createEffect(() => {
-    const element = row();
+  createEffect(row, (element) => {
     if (element === undefined) return;
     const observer = new ResizeObserver(() => updateOverflowCue(true));
     const contentObserver = new MutationObserver(() => updateOverflowCue(true));
@@ -234,12 +234,12 @@ function createRibbonOverflowCueState(): RibbonOverflowCueState {
     const onScroll = (): void => updateOverflowCue();
     element.addEventListener("scroll", onScroll, { passive: true });
     queueMicrotask(() => updateOverflowCue(true));
-    onCleanup(() => {
+    return (): void => {
       observer.disconnect();
       contentObserver.disconnect();
       rootObserver.disconnect();
       element.removeEventListener("scroll", onScroll);
-    });
+    };
   });
 
   function scroll(direction: -1 | 1): void {
@@ -331,8 +331,8 @@ function isRequiredTaskArea(area: RibbonTaskAreaModel): boolean {
  * pending feedback and selected-Tab presentation behavior.
  */
 export function AppRibbon(props: AppRibbonProps): JSX.Element {
-  const routingInFlight: Accessor<boolean> = props.routingInFlight ?? ((): boolean => false);
-  const reducedMotion: Accessor<boolean> = props.reducedMotion ?? ((): boolean => false);
+  const routingInFlight = (): boolean => props.routingInFlight?.() ?? false;
+  const reducedMotion = (): boolean => props.reducedMotion?.() ?? false;
   const pendingNavigation = createRibbonPendingNavigation({ routingInFlight });
   const selectedTabVisibility = new RibbonSelectedTabVisibilityController();
   const selectedTaskVisibility = new RibbonSelectedTabVisibilityController();
@@ -344,26 +344,25 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
   let taskObservationVersion = 0;
   let disposed = false;
   const [profileMenuOpen, setProfileMenuOpen] = createSignal(false);
-  const [narrowScreen, setNarrowScreen] = createSignal(false);
-  const [topRow, setTopRow] = createSignal<HTMLElement>();
-  const [tabRow, setTabRow] = createSignal<HTMLElement>();
-  onMount(() => {
+  const profileMenuId = `ple-profile-menu-${createUniqueId()}`;
+  let topRow: HTMLElement | undefined;
+  let tabRow: HTMLElement | undefined;
+  onSettled(() => {
+    if (taskScrollport.current !== undefined) taskOverflow.setRow(taskScrollport.current);
     const query = window.matchMedia("(max-width: 40rem)");
     const update = (): void => {
-      setNarrowScreen(query.matches);
+      const row = query.matches ? tabRow : topRow;
+      if (row === undefined) return;
+      tabScrollport.current = row;
+      topOverflow.setRow(row);
     };
     update();
     query.addEventListener("change", update);
-    onCleanup(() => query.removeEventListener("change", update));
-  });
-  createEffect(() => {
-    const row = narrowScreen() ? tabRow() : topRow();
-    if (row === undefined) return;
-    tabScrollport.current = row;
-    topOverflow.setRow(row);
+    return (): void => query.removeEventListener("change", update);
   });
   let profileTrigger: HTMLButtonElement | undefined;
   let profileMenu: HTMLDivElement | undefined;
+  let profileKeyboardEntry: "first" | "last" | undefined;
   const visibleTabs = (): ReadonlyArray<RibbonControlModel & { href: string }> =>
     props.model.tabs.filter(visibleControl);
   const selectedTab = createMemo(() => visibleTabs().find((control) => control.selected));
@@ -381,38 +380,49 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
     return [...(profileMenu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
   }
 
-  function openProfileMenu(focus: "first" | "last" | "none" = "first"): void {
-    setProfileMenuOpen(true);
-    if (focus === "none") return;
-    queueMicrotask(() => {
-      const items = menuItems();
-      (focus === "first" ? items[0] : items[items.length - 1])?.focus();
-    });
+  function focusProfileMenuItem(entry: "first" | "last"): void {
+    const items = menuItems();
+    (entry === "first" ? items[0] : items[items.length - 1])?.focus();
   }
 
   function closeProfileMenu(restoreFocus = false): void {
-    setProfileMenuOpen(false);
-    if (restoreFocus) queueMicrotask(() => profileTrigger?.focus());
+    if (restoreFocus) profileTrigger?.focus();
+    profileMenu?.hidePopover();
+  }
+
+  function handleProfileTriggerClick(event: MouseEvent): void {
+    if (profileMenu?.matches(":popover-open")) return;
+    if (event.detail === 0) profileKeyboardEntry ??= "first";
+    // Pointer activation does not focus buttons in every browser.
+    profileTrigger?.focus({ preventScroll: true });
+  }
+
+  function handleProfileMenuToggle(event: ToggleEvent): void {
+    const open = event.newState === "open";
+    setProfileMenuOpen(open);
+    if (open && profileKeyboardEntry !== undefined) focusProfileMenuItem(profileKeyboardEntry);
+    profileKeyboardEntry = undefined;
   }
 
   function handleProfileTriggerKeyDown(event: KeyboardEvent): void {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      openProfileMenu("first");
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      openProfileMenu("last");
-    } else if (event.key === "Escape" && profileMenuOpen()) {
-      event.preventDefault();
+    if (event.key === "Tab") {
       closeProfileMenu();
+      return;
     }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const entry = event.key === "ArrowDown" ? "first" : "last";
+    if (profileMenu?.matches(":popover-open")) {
+      focusProfileMenuItem(entry);
+      return;
+    }
+    profileKeyboardEntry = entry;
+    profileTrigger?.click();
   }
 
   function handleProfileMenuKeyDown(event: KeyboardEvent): void {
-    const items = menuItems();
-    const currentIndex = items.findIndex((item) => item === document.activeElement);
-    if (event.key === "Escape") {
-      event.preventDefault();
+    if (event.key === "Tab") {
+      // Start sequential navigation from the trigger after hiding the items.
       closeProfileMenu(true);
       return;
     }
@@ -423,7 +433,9 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
       event.key === "End"
     ) {
       event.preventDefault();
+      const items = menuItems();
       if (items.length === 0) return;
+      const currentIndex = items.findIndex((item) => item === document.activeElement);
       const nextIndex =
         event.key === "Home"
           ? 0
@@ -436,17 +448,12 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
     }
   }
 
-  createEffect(() => {
-    if (!profileMenuOpen()) return;
-    const closeOnOutsidePointer = (event: PointerEvent): void => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (profileTrigger?.contains(target) || profileMenu?.contains(target)) return;
-      closeProfileMenu();
-    };
-    document.addEventListener("pointerdown", closeOnOutsidePointer);
-    onCleanup(() => document.removeEventListener("pointerdown", closeOnOutsidePointer));
-  });
+  function handleProfileFocusOut(event: FocusEvent): void {
+    const target = event.relatedTarget;
+    if (!(target instanceof Node)) return;
+    if (profileTrigger?.contains(target) || profileMenu?.contains(target)) return;
+    closeProfileMenu();
+  }
 
   function cueSafeViewport(
     scrollport: HTMLElement | undefined,
@@ -471,56 +478,58 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
   // Solid writes the keyed Tab DOM before this queued observation runs. A new
   // model revision invalidates its predecessor, so a rapid Tab change cannot
   // reveal a stale destination after the current selection has moved on.
-  createEffect(() => {
-    const selectedKey = selectedTab()?.id;
-    topOverflow.geometryRevision();
-    const version = ++observationVersion;
-    onCleanup(() => {
-      if (version === observationVersion) observationVersion += 1;
-    });
-    queueMicrotask(() => {
-      if (disposed || version !== observationVersion || selectedTab()?.id !== selectedKey) {
-        return;
-      }
-      const tab = [
-        ...(tabScrollport.current?.querySelectorAll("[data-ribbon-control]") ?? []),
-      ].find((element) => element.getAttribute("data-ribbon-control") === selectedKey);
-      const scrollport = tabScrollport.current;
-      selectedTabVisibility.observe(
-        selectedKey,
-        tab instanceof HTMLAnchorElement ? tab : undefined,
-        cueSafeViewport(scrollport, true),
-        reducedMotion,
-      );
-    });
-  });
+  createEffect(
+    () => [selectedTab()?.id, topOverflow.geometryRevision()] as const,
+    ([selectedKey]) => {
+      const version = ++observationVersion;
+      queueMicrotask(() => {
+        if (disposed || version !== observationVersion || selectedTab()?.id !== selectedKey) {
+          return;
+        }
+        const tab = [
+          ...(tabScrollport.current?.querySelectorAll("[data-ribbon-control]") ?? []),
+        ].find((element) => element.getAttribute("data-ribbon-control") === selectedKey);
+        const scrollport = tabScrollport.current;
+        selectedTabVisibility.observe(
+          selectedKey,
+          tab instanceof HTMLAnchorElement ? tab : undefined,
+          cueSafeViewport(scrollport, true),
+          reducedMotion,
+        );
+      });
+      return (): void => {
+        if (version === observationVersion) observationVersion += 1;
+      };
+    },
+  );
 
   // Task selection receives the same cue-safe reveal guarantee as Tabs. The
   // overflow revision is intentionally observed so a 200% text setting or a
   // viewport resize can reveal a now-clipped selected task without changing
   // model state or any Ribbon box geometry.
-  createEffect(() => {
-    const selectedKey = selectedTask()?.id;
-    taskOverflow.geometryRevision();
-    const version = ++taskObservationVersion;
-    onCleanup(() => {
-      if (version === taskObservationVersion) taskObservationVersion += 1;
-    });
-    queueMicrotask(() => {
-      if (disposed || version !== taskObservationVersion || selectedTask()?.id !== selectedKey) {
-        return;
-      }
-      const task = [
-        ...(taskScrollport.current?.querySelectorAll("[data-ribbon-control]") ?? []),
-      ].find((element) => element.getAttribute("data-ribbon-control") === selectedKey);
-      selectedTaskVisibility.observe(
-        selectedKey,
-        task instanceof HTMLAnchorElement ? task : undefined,
-        cueSafeViewport(taskScrollport.current, true),
-        reducedMotion,
-      );
-    });
-  });
+  createEffect(
+    () => [selectedTask()?.id, taskOverflow.geometryRevision()] as const,
+    ([selectedKey]) => {
+      const version = ++taskObservationVersion;
+      queueMicrotask(() => {
+        if (disposed || version !== taskObservationVersion || selectedTask()?.id !== selectedKey) {
+          return;
+        }
+        const task = [
+          ...(taskScrollport.current?.querySelectorAll("[data-ribbon-control]") ?? []),
+        ].find((element) => element.getAttribute("data-ribbon-control") === selectedKey);
+        selectedTaskVisibility.observe(
+          selectedKey,
+          task instanceof HTMLAnchorElement ? task : undefined,
+          cueSafeViewport(taskScrollport.current, true),
+          reducedMotion,
+        );
+      });
+      return (): void => {
+        if (version === taskObservationVersion) taskObservationVersion += 1;
+      };
+    },
+  );
 
   onCleanup(() => {
     disposed = true;
@@ -542,7 +551,9 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
           class="ple-app-ribbon__row ple-app-ribbon__top-bar"
           aria-label="Ribbon navigation"
           data-ribbon-row="top"
-          ref={setTopRow}
+          ref={(element) => {
+            topRow = element;
+          }}
         >
           <div class="ple-app-ribbon__context-identity">
             <a class="ple-app-ribbon__brand" href="/" aria-label="Peptidyle home">
@@ -559,7 +570,13 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
             </span>
           </div>
           <div class="ple-app-ribbon__tabs-frame">
-            <nav class="ple-app-ribbon__tabs" aria-label="Ribbon tabs" ref={setTabRow}>
+            <nav
+              class="ple-app-ribbon__tabs"
+              aria-label="Ribbon tabs"
+              ref={(element) => {
+                tabRow = element;
+              }}
+            >
               <For each={visibleTabs()}>
                 {(control) => (
                   <RibbonLink
@@ -590,7 +607,9 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
           title="Profile"
           aria-haspopup="menu"
           aria-expanded={profileMenuOpen() ? "true" : "false"}
-          aria-controls="ple-profile-menu"
+          aria-controls={profileMenuId}
+          commandfor={profileMenuId}
+          command="toggle-popover"
           data-ribbon-context-control="profile"
           data-ribbon-profile-avatar={
             props.renderProfileAvatar === undefined ? "generic" : "selected"
@@ -598,49 +617,53 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
           ref={(element): void => {
             profileTrigger = element;
           }}
-          onClick={() => (profileMenuOpen() ? closeProfileMenu() : openProfileMenu("none"))}
+          onClick={handleProfileTriggerClick}
+          onFocusOut={handleProfileFocusOut}
           onKeyDown={handleProfileTriggerKeyDown}
         >
           {props.renderProfileAvatar?.() ?? <RibbonIcon glyph={ribbonGlyphForContext("profile")} />}
         </button>
-        <Show when={profileMenuOpen()}>
-          <div
-            id="ple-profile-menu"
-            class="ple-app-ribbon__profile-menu"
-            role="menu"
-            aria-label="Profile menu"
-            ref={(element): void => {
-              profileMenu = element;
+        <div
+          id={profileMenuId}
+          popover="auto"
+          class="ple-app-ribbon__profile-menu"
+          role="menu"
+          aria-label="Profile menu"
+          ref={(element): void => {
+            profileMenu = element;
+          }}
+          onToggle={handleProfileMenuToggle}
+          onFocusOut={handleProfileFocusOut}
+          onKeyDown={handleProfileMenuKeyDown}
+        >
+          <Show when={profileLink()}>
+            {(control) => (
+              <a
+                class="ple-app-ribbon__profile-menu-item"
+                role="menuitem"
+                tabindex={-1}
+                href={control().href}
+                onClick={() => closeProfileMenu(true)}
+              >
+                {control().label}
+              </a>
+            )}
+          </Show>
+          <button
+            class="ple-app-ribbon__profile-menu-item"
+            type="button"
+            role="menuitem"
+            tabindex={-1}
+            data-ribbon-action={props.model.context.signOutAction.id}
+            onClick={(event) => {
+              closeProfileMenu(true);
+              emitRibbonAction(event, props.model.context.signOutAction);
             }}
-            onKeyDown={handleProfileMenuKeyDown}
           >
-            <Show when={profileLink()}>
-              {(control) => (
-                <a
-                  class="ple-app-ribbon__profile-menu-item"
-                  role="menuitem"
-                  href={control().href}
-                  onClick={() => closeProfileMenu()}
-                >
-                  {control().label}
-                </a>
-              )}
-            </Show>
-            <button
-              class="ple-app-ribbon__profile-menu-item"
-              type="button"
-              role="menuitem"
-              data-ribbon-action={props.model.context.signOutAction.id}
-              onClick={(event) => {
-                emitRibbonAction(event, props.model.context.signOutAction);
-                closeProfileMenu();
-              }}
-            >
-              <RibbonIcon glyph={ribbonGlyphForContext("signOut")} />
-              {props.model.context.signOutAction.label}
-            </button>
-          </div>
-        </Show>
+            <RibbonIcon glyph={ribbonGlyphForContext("signOut")} />
+            {props.model.context.signOutAction.label}
+          </button>
+        </div>
       </span>
       {/* taskAreasFor derives task areas from route topology, not admission state;
           server authorization remains the trusted layer (ASVS 8.3.1). */}
@@ -651,7 +674,6 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
           data-ribbon-row="tasks"
           ref={(element): void => {
             taskScrollport.current = element;
-            taskOverflow.setRow(element);
           }}
         >
           <For each={props.model.taskAreas}>

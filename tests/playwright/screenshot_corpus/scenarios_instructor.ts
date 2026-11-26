@@ -313,6 +313,16 @@ export const INSTRUCTOR_SCENARIOS: ReadonlyArray<ScenarioDefinition> = [
     role: "instructor",
     captures: [
       {
+        checkpoint: "change_proposals_overview",
+        filenameStem: catalogScreenshotFilename("courses", "myChangeProposals", "overview"),
+        area: "blueprint courses",
+        workflow: "Blueprint Change Proposals",
+        state: "overview",
+        viewport: "laptop",
+        privacyProfile: "instructor_answer_free",
+        caption: "My Change Proposals",
+      },
+      {
         checkpoint: "blueprint_list",
         filenameStem: catalogScreenshotFilename("courses", "myBlueprintCourses", "blueprint_list"),
         area: "blueprint courses",

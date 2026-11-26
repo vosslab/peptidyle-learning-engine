@@ -1,6 +1,6 @@
 // ribbon_pending_navigation.ts - Ribbon-owned identity for an in-flight navigation.
 
-import { createRenderEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 
 const MAX_RIBBON_DESTINATION_HREF_LENGTH = 2048;
 const RIBBON_DESTINATION_BASE_URL = "https://ribbon-navigation.invalid/";
@@ -65,6 +65,7 @@ export function createRibbonPendingNavigation(
   const scheduleMicrotask = options.scheduleMicrotask ?? schedulePlatformMicrotask;
   const [pendingDestination, setPendingDestination] = createSignal<string>();
   let disposed = false;
+  let latestActivation = 0;
 
   function clearPendingDestination(): void {
     setPendingDestination(undefined);
@@ -73,22 +74,22 @@ export function createRibbonPendingNavigation(
   // A settled router clears every Ribbon record, including a redirect to a
   // different destination. The effect deliberately subscribes only to router
   // progress, so activation has one full same-turn chance to start routing.
-  createRenderEffect(() => {
-    if (!options.routingInFlight()) clearPendingDestination();
+  createEffect(options.routingInFlight, (routingInFlight) => {
+    if (!routingInFlight) clearPendingDestination();
   });
 
   onCleanup(() => {
     disposed = true;
-    clearPendingDestination();
   });
 
   function activate(href: string): void {
     validateDestinationHref(href);
     if (disposed) return;
+    const activation = ++latestActivation;
     setPendingDestination(href);
     scheduleMicrotask(() => {
-      if (disposed) return;
-      if (pendingDestination() === href && !options.routingInFlight()) clearPendingDestination();
+      if (disposed || activation !== latestActivation) return;
+      if (!options.routingInFlight()) clearPendingDestination();
     });
   }
 

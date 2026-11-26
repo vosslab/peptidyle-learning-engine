@@ -1,6 +1,7 @@
 // The Instructor's private Starred Question search and actions.
 
-import { createSignal, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal } from "solid-js";
 
 import { useApplicationApi } from "../../api/application_api";
 import { PageFrame } from "../../components/page_frame/page_frame";

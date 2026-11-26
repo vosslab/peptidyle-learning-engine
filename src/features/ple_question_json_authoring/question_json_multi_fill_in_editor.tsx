@@ -1,6 +1,7 @@
 // question_json_multi_fill_in_editor.tsx - compact private controls for MULTI-FIB blanks.
 
-import { For, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type {
   PleQuestionJsonBlank,
@@ -124,7 +125,7 @@ export function PleQuestionJsonMultiFillInEditor(
                   <input
                     value={blank().label}
                     disabled={props.disabled}
-                    aria-invalid={labelError() !== undefined}
+                    aria-invalid={labelError() !== undefined ? "true" : "false"}
                     aria-describedby={
                       labelError() === undefined ? undefined : `${blankId}-label-error`
                     }

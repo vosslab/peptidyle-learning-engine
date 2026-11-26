@@ -1,6 +1,7 @@
 // question_json_advanced_response_fields.tsx - protected editors for advanced PLE Question JSON response kinds.
 
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { PleQuestionJsonFillInEditor } from "./question_json_fill_in_editor";
 import { PleQuestionJsonMultiFillInEditor } from "./question_json_multi_fill_in_editor";

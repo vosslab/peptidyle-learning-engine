@@ -1,4 +1,5 @@
-import { For, Show, batch, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type { ContentClassificationClient } from "../../api/content_classification";
 import { AuthoringClassificationLevel } from "../../components/authoring_classification_level";
@@ -105,14 +106,12 @@ export function QuestionPublicationReviewFields(
           value={props.disciplineUuid}
           disabled={props.isLocked()}
           load={() => props.classificationClient.listDisciplinesIncludingRetired()}
-          onChange={(uuid) =>
-            batch(() => {
-              props.onDisciplineChange(uuid);
-              props.onSubjectChange(null);
-              props.onTopicChange(null);
-              props.onSubtopicChange(null);
-            })
-          }
+          onChange={(uuid) => {
+            props.onDisciplineChange(uuid);
+            props.onSubjectChange(null);
+            props.onTopicChange(null);
+            props.onSubtopicChange(null);
+          }}
         />
         <AuthoringClassificationLevel
           label="Subject"
@@ -121,13 +120,11 @@ export function QuestionPublicationReviewFields(
           parentUuid={props.disciplineUuid}
           disabled={props.isLocked()}
           load={(uuid) => props.classificationClient.listSubjects(uuid)}
-          onChange={(uuid) =>
-            batch(() => {
-              props.onSubjectChange(uuid);
-              props.onTopicChange(null);
-              props.onSubtopicChange(null);
-            })
-          }
+          onChange={(uuid) => {
+            props.onSubjectChange(uuid);
+            props.onTopicChange(null);
+            props.onSubtopicChange(null);
+          }}
           createName={(name, parent) => props.classificationClient.createSubject(name, parent)}
           acceptExisting={(uuid, parent) =>
             props.classificationClient.acceptSubjectDiscipline(uuid, parent)
@@ -139,12 +136,10 @@ export function QuestionPublicationReviewFields(
           parentUuid={props.subjectUuid}
           disabled={props.isLocked()}
           load={(uuid) => props.classificationClient.listTopics(uuid)}
-          onChange={(uuid) =>
-            batch(() => {
-              props.onTopicChange(uuid);
-              props.onSubtopicChange(null);
-            })
-          }
+          onChange={(uuid) => {
+            props.onTopicChange(uuid);
+            props.onSubtopicChange(null);
+          }}
           createName={async (name, parent) => {
             const item = await props.classificationClient.createTopic(name, parent);
             return { uuid: item.uuid, name: item.name, needsAcceptance: false };

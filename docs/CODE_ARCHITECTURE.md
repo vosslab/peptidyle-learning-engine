@@ -34,6 +34,11 @@ The Rust workspace is rooted at [Cargo.toml](../Cargo.toml); browser tooling is
 declared in [package.json](../package.json). Generated TypeScript derives from
 Rust declarations, while authored runtime decoders reject unexpected wire data.
 
+PLE follows the shared strict checking options in [TYPESCRIPT_STYLE.md](TYPESCRIPT_STYLE.md),
+which shows ES2020 as the starter target. PLE targets ES2024 for the browser. The TypeScript
+target and standard library are set in [tsconfig.json](../tsconfig.json), and the esbuild
+output target is set in [pipeline/build.mjs](../pipeline/build.mjs).
+
 ## Product-domain boundaries
 
 ```text

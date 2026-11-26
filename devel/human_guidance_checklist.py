@@ -24,14 +24,29 @@ HEADING_PATTERN = re.compile(r"^(#{1,6}) (.+)$")
 SOURCE_BULLET_PATTERN = re.compile(r"^(\s*)- (.+)$")
 CHECKLIST_BULLET_PATTERN = re.compile(r"^(\s*)- \[([ x])\] (.+)$")
 NOT_APPLICABLE_PATTERN = re.compile(r"^(\s*)- N/A (.+)$")
-STATUS_LINE_PATTERN = re.compile(r"^\s*- (Evidence \((?:source|test|runtime)\)|Mismatch|Verification pending|Reason|Owner|Question|Decision|Generated evidence stale):")
+STATUS_LINE_PATTERN = re.compile(
+	r"^\s*- (Evidence \((?:source|test|runtime)\)|Mismatch|Verification pending|"
+	r"Reason|Owner|Question|Decision|Generated evidence stale):"
+)
 EVIDENCE_PATTERN = re.compile(r"^\s*- Evidence \((source|test|runtime)\): (.+)$")
 
 # Named source roots make missing, added, substituted, and reordered audit content a hard failure.
 PART_MANIFEST: dict[str, tuple[str, ...]] = {
 	"01_development.md": ("Development principles",),
 	"02_accounts.md": ("Accounts and roles",),
-	"03_shell.md": ("General interface design", "Rounded rectangles preference", "Information density and layout", "Interaction design", "Role badges", "Themes", "Typography", "Ribbon and page layout", "User top bar interface", "Profile avatar interface", "Breadcrumbs interface"),
+	"03_shell.md": (
+		"General interface design",
+		"Rounded rectangles preference",
+		"Information density and layout",
+		"Interaction design",
+		"Role badges",
+		"Themes",
+		"Typography",
+		"Ribbon and page layout",
+		"User top bar interface",
+		"Profile avatar interface",
+		"Breadcrumbs interface",
+	),
 	"04_instructor_ui.md": ("Instructor interface",),
 	"05_student_sysadmin_ui.md": ("Student interface", "Sysadmin interface"),
 	"06_data.md": ("Data and history",),
@@ -57,7 +72,8 @@ RUNTIME_REQUIRED_IDENTITIES = {
 	# Authorization denials and access restrictions.
 	"Course membership determines which private Course records an Instructor may use.",
 	"**Instructors** can browse the content of Public and Archived **Blueprint Courses**.",
-	"Removing a **Student** from a Course revokes future Course access but does not immediately delete the Student's Course records or Student Work.",
+	"Removing a **Student** from a Course revokes future Course access "
+	"but does not immediately delete the Student's Course records or Student Work.",
 	"An **Instructor** can deactivate a Student's access to their Course.",
 	"Deactivating Course access does not delete the Student Account or Student Work.",
 	"An **Instructor** can restore the Student's Course access later.",
@@ -84,7 +100,8 @@ RUNTIME_REQUIRED_IDENTITIES = {
 	"Every Student browser action should be usable with the keyboard alone.",
 	"PLE responsively scales Course banners while preserving their aspect ratio.",
 	# Backend rendering and grading, outcomes, and scoring.
-	"Student Work includes Assessment Attempts, saved Question responses, grading outcomes, and the evidence needed to interpret that work after an Attempt is submitted.",
+	"Student Work includes Assessment Attempts, saved Question responses, grading outcomes, "
+	"and the evidence needed to interpret that work after an Attempt is submitted.",
 	"Changes to Question point values recalculate scores from the stored grading outcome without changing the outcome.",
 	"PLE stores the immutable credit fraction as the grading outcome.",
 	"When PLE requests a grading outcome, the Question Backend returns it without a deferred grading state.",
@@ -96,7 +113,8 @@ RUNTIME_REQUIRED_IDENTITIES = {
 	"Instructors can override the default time limit up to 12 hours.",
 	"The interface should show the calculated default time limit and provide a specific Instructor override.",
 	"Time limits must support individual **Students** with accommodations, such as 1.5X or 2X time.",
-	"Student accommodations are applied after the Assessment time limit and may extend that Student's effective time limit up to 24 hours.",
+	"Student accommodations are applied after the Assessment time limit "
+	"and may extend that Student's effective time limit up to 24 hours.",
 	"Assessment Attempts use wall-clock time.",
 	"The server owns the Attempt start and expiration times.",
 	"Attempt time continues while the **Student** is disconnected or the browser is closed.",
@@ -108,19 +126,26 @@ RUNTIME_REQUIRED_IDENTITIES = {
 	"Unanswered Questions remain visibly unanswered, receive zero credit, and count as incorrect.",
 	"Unanswered Questions are not sent to the Question Backend.",
 	"Question responses are saved as the **Student** works and remain part of the Attempt across browser sessions.",
-	"Course retention should follow Course Instance dates and its six-month Active lifetime rather than a fixed academic calendar.",
+	"Course retention should follow Course Instance dates and its six-month Active lifetime "
+	"rather than a fixed academic calendar.",
 	"The latest Assessment deadline ends normal teaching and starts the Course Instance's FERPA retention clock.",
-	"Creating or extending a later Assessment deadline may move those dates, but not beyond the six-month Active lifetime.",
+	"Creating or extending a later Assessment deadline may move those dates, "
+	"but not beyond the six-month Active lifetime.",
 	"Starting the FERPA retention clock does not itself notify, archive, hide, or delete Student data.",
-	"The configured FERPA retention policy determines the later notice, archive, recovery, and permanent deletion transitions.",
+	"The configured FERPA retention policy determines the later notice, "
+	"archive, recovery, and permanent deletion transitions.",
 	"PLE warns the **Instructors** before the Course Instance becomes Inactive six months after creation.",
-	"The six-month Active limit prevents Course reuse or deadline extensions from indefinitely delaying FERPA retention and deletion.",
-	"Course inactivity and FERPA deletion are separate transitions; becoming Inactive does not itself delete Student records.",
+	"The six-month Active limit prevents Course reuse or deadline extensions "
+	"from indefinitely delaying FERPA retention and deletion.",
+	"Course inactivity and FERPA deletion are separate transitions; "
+	"becoming Inactive does not itself delete Student records.",
 	"Retention should work equally for semesters, quarters, summer Courses, and other academic calendars.",
 	"PLE should notify the **Instructor** before FERPA-sensitive Student data is archived.",
-	"Archived Student data should leave normal Instructor and Student interfaces but remain recoverable during the retention period.",
+	"Archived Student data should leave normal Instructor and Student interfaces "
+	"but remain recoverable during the retention period.",
 	"FERPA-sensitive Student data should be permanently deleted when its retention period expires.",
-	"Course metadata, Assessment definitions, Questions, settings, and other teaching material remain after Student data is deleted.",
+	"Course metadata, Assessment definitions, Questions, settings, "
+	"and other teaching material remain after Student data is deleted.",
 	"FERPA retention intervals are operational configuration rather than separate product decisions.",
 	"A background process should periodically find Course Instances whose retention deadlines have passed.",
 	"Retention decisions should come from stored Course dates and the Course Instance creation time.",
@@ -130,7 +155,8 @@ RUNTIME_REQUIRED_IDENTITIES = {
 	"PLE stores the credit fraction as the Question grading outcome.",
 	"Course Instance Assessment scores are calculated from stored credit fractions and current Question point values.",
 	"An unanswered Question contributes zero points to the Assessment score and counts as incorrect.",
-	"When an Assessment has multiple submitted Attempts, the highest Assessment Attempt score is the Student's Assessment score.",
+	"When an Assessment has multiple submitted Attempts, "
+	"the highest Assessment Attempt score is the Student's Assessment score.",
 	"PLE uses Question point values directly to calculate Assessment scores.",
 	"Changing Question point values recalculates affected Assessment scores.",
 	"Score recalculation does not require another Question Backend interaction.",
@@ -216,7 +242,8 @@ def checklist_header() -> str:
 		"current implementation status only. `Deferred product behavior`, `How to use this guidance`,\n"
 		"and `Product vocabulary and glossary` remain authoritative, but are not checklist items.\n\n"
 		"- [x] Verified: implemented behavior matches the bullet. Evidence follows.\n"
-		"- [ ] Unverified: Mismatch identifies missing or incorrect behavior; Verification pending identifies implemented behavior awaiting named proof.\n"
+		"- [ ] Unverified: Mismatch identifies missing or incorrect behavior; "
+		"Verification pending identifies implemented behavior awaiting named proof.\n"
 		"- N/A: audited and not an implementation requirement. Reason follows.\n\n")
 
 
@@ -233,12 +260,22 @@ def logical_records(lines: list[str]) -> tuple[list[str], list[str]]:
 				current = None
 			headings.append(line)
 			continue
-		if STATUS_LINE_PATTERN.match(line) is not None or line.startswith("Implementation status:") or line.startswith("Reason:"):
+		if (
+			STATUS_LINE_PATTERN.match(line) is not None
+			or line.startswith("Implementation status:")
+			or line.startswith("Reason:")
+		):
 			continue
 		check = CHECKLIST_BULLET_PATTERN.match(line)
 		not_applicable = NOT_APPLICABLE_PATTERN.match(line)
 		source = SOURCE_BULLET_PATTERN.match(line) if check is None and not_applicable is None else None
-		text = source.group(2) if source is not None else (check.group(3) if check is not None else (not_applicable.group(2) if not_applicable is not None else None))
+		text = (
+			source.group(2) if source is not None else (
+				check.group(3) if check is not None else (
+					not_applicable.group(2) if not_applicable is not None else None
+				)
+			)
+		)
 		if text is not None:
 			if current is not None:
 				bullets.append(current)
@@ -629,7 +666,10 @@ def splice_part(part_name: str) -> None:
 		raise SystemExit(1)
 	end = (next((index for index in range(start + 1, len(checklist_lines))
 		if end_marker is not None and checklist_lines[index] == end_marker), len(checklist_lines)))
-	CHECKLIST_PATH.write_text("\n".join(checklist_lines[:start] + part_lines + checklist_lines[end:]) + "\n", encoding="utf-8")
+	CHECKLIST_PATH.write_text(
+		"\n".join(checklist_lines[:start] + part_lines + checklist_lines[end:]) + "\n",
+		encoding="utf-8",
+	)
 	print(f"Spliced audit part: {part_path}")
 
 

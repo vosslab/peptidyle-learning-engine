@@ -1,7 +1,9 @@
 // course_instance_page.tsx - Instructor Course Instance teaching workspace.
 
-import { A, useNavigate, useParams } from "@solidjs/router";
-import { createMemo, createResource, createSignal, Show, untrack, type JSX } from "solid-js";
+import { useNavigate, useParams } from "@solidjs/router";
+import { createMemo, createSignal, Loading, refresh, Show, untrack } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import { useApplicationApi } from "../../api/application_api";
 import type { CourseInstanceSummary } from "../../api/course_instance";
@@ -177,7 +179,7 @@ function CreateBlueprintFromCourseInstance(props: {
               </p>
             </div>
           </header>
-          <form aria-busy={busy()} onSubmit={(event) => void create(event)}>
+          <form aria-busy={busy() ? "true" : "false"} onSubmit={(event) => void create(event)}>
             <fieldset disabled={busy()}>
               <div class="course-instance-blueprint-dialog__fields">
                 <CompactShortNameField
@@ -266,8 +268,8 @@ export function createAssessmentRowModel(props: {
   let assessmentQuestionsLink: HTMLAnchorElement | undefined;
   let readOnlyNotice: HTMLParagraphElement | undefined;
 
-  function mayEdit(): boolean {
-    return assessment().status === "unreleased" || assessment().status === "released";
+  function mayEdit(current = assessment()): boolean {
+    return current.status === "unreleased" || current.status === "released";
   }
 
   function beginEditing(): void {
@@ -368,7 +370,7 @@ export function createAssessmentRowModel(props: {
       setAssessment(latest);
       expectedAssessmentEditNumber = latest.assessmentEditNumber;
       setNeedsRefresh(false);
-      if (!mayEdit()) {
+      if (!mayEdit(latest)) {
         setState("read-only");
         setMessage(
           `This Assessment is ${assessmentStatusLabel(latest.status)} and cannot save title and due date edits. Your typed values remain available until you close this editor.`,
@@ -449,7 +451,7 @@ export function createAssessmentRowModel(props: {
           <form
             class="assessment-inline-editor"
             aria-label={`Edit ${assessment().title}`}
-            aria-busy={state() === "saving"}
+            aria-busy={state() === "saving" ? "true" : "false"}
             onSubmit={(event) => void save(event)}
           >
             <fieldset disabled={state() === "saving"}>
@@ -560,25 +562,31 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
   function courseInstanceId(): string {
     return props.courseInstanceId;
   }
-  const [course, { mutate: mutateCourse }] = createResource(courseInstanceId, async (id) =>
+  const course = createKeyedCollectionRead(courseInstanceId, async (id) =>
     applicationApi.client.getCourseInstance(id),
   );
-  const [assessments, { refetch: refetchAssessments, mutate: mutateAssessments }] = createResource(
-    courseInstanceId,
-    async (id) =>
-      (await applicationApi.client.listCourseAssessments(id)).map((assessment, index) => ({
-        ...assessment,
-        courseInstanceId: id,
-        authoredPosition: index + 1,
-      })),
+  const assessments = createKeyedCollectionRead(courseInstanceId, async (id) =>
+    (await applicationApi.client.listCourseAssessments(id)).map((assessment, index) => ({
+      ...assessment,
+      courseInstanceId: id,
+      authoredPosition: index + 1,
+    })),
   );
-  const [profile, { refetch: refetchProfile }] = createResource(() =>
-    applicationApi.client.getProfile(),
-  );
+  const profile = createMemo(() => applicationApi.client.getProfile().catch(() => undefined));
+  const [retryingProfile, setRetryingProfile] = createSignal(false);
+  async function retryProfile(): Promise<void> {
+    if (retryingProfile()) return;
+    setRetryingProfile(true);
+    try {
+      await refresh(profile);
+    } finally {
+      setRetryingProfile(false);
+    }
+  }
 
   const assessmentRows = createMemo(() => {
     const id = courseInstanceId();
-    const summaries = (assessments() ?? []).filter(
+    const summaries = (assessments.value() ?? []).filter(
       (assessment) => assessment.courseInstanceId === id,
     );
     return untrack(() => {
@@ -594,7 +602,7 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
             assessment,
             courseInstanceId: id,
             onSaved: (saved) =>
-              mutateAssessments((current) =>
+              assessments.update(id, (current) =>
                 current?.map((row) =>
                   row.id === saved.id
                     ? {
@@ -616,10 +624,10 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
   });
   const assessmentSearch = createLocalCompleteSearch(
     {
-      rows: assessments,
-      loading: () => assessments.loading,
-      error: (): unknown => assessments.error,
-      refetchSource: refetchAssessments,
+      rows: assessments.value,
+      loading: assessments.loading,
+      error: assessments.error,
+      refetchSource: assessments.reload,
     },
     {
       fields: assessmentCollectionFields,
@@ -633,7 +641,7 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
       },
     },
   );
-  const inFlightSave = createMemo(() => {
+  const inFlightSave = (): Promise<boolean> | undefined => {
     assessmentRows();
     const pending = [...assessmentRowModels.values()]
       .map((model) => model.inFlightSave())
@@ -641,7 +649,7 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
     return pending.length === 0
       ? undefined
       : Promise.all(pending).then((results) => results.every(Boolean));
-  });
+  };
 
   return (
     <>
@@ -656,23 +664,23 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
           description: "Your Assessment title or due date changes have not been saved.",
         }}
       />
-      <Show when={course.loading}>
+      <Show when={course.loading()}>
         <PageFrame routeSurface="courseInstanceLoading">
           <p class="loading-state">Loading Course Instance...</p>
         </PageFrame>
       </Show>
       <Show
-        when={course.error === undefined ? course() : undefined}
+        when={course.error() === undefined ? course.value() : undefined}
         fallback={
-          <Show when={course.error !== undefined}>
+          <Show when={course.error() !== undefined}>
             <PageFrame routeSurface="courseInstanceUnavailable">
               <section class="route-error" role="alert">
                 <p>
                   This Course Instance is not available through your current Teaching Team access.
                 </p>
-                <A class="primary-link" href="/">
+                <a class="primary-link" href="/">
                   Return to Course Instances
-                </A>
+                </a>
               </section>
             </PageFrame>
           </Show>
@@ -682,12 +690,12 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
           <PageFrame
             routeSurface="courseInstance"
             actions={
-              <A
+              <a
                 class="primary-link"
                 href={`/instructor/courses/${view().courseInstance.id}/assessments/new`}
               >
                 Create Assessment
-              </A>
+              </a>
             }
           >
             <section aria-label="Assessments">
@@ -753,25 +761,29 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
                     editNumber={view().courseInstance.courseEditNumber}
                     canEdit
                     save={async (classification, editNumber) => {
+                      const id = courseInstanceId();
                       const saved = await applicationApi.client.updateCourseInstanceClassification(
-                        view().courseInstance.id,
+                        id,
                         classification,
                         editNumber,
                       );
-                      mutateCourse({
-                        ...view(),
-                        courseInstance: {
-                          ...view().courseInstance,
-                          classification: saved.classification,
-                          courseEditNumber: saved.courseEditNumber,
-                        },
-                      });
+                      course.update(id, (current) =>
+                        current === undefined
+                          ? undefined
+                          : {
+                              ...current,
+                              courseInstance: {
+                                ...current.courseInstance,
+                                classification: saved.classification,
+                                courseEditNumber: saved.courseEditNumber,
+                              },
+                            },
+                      );
                     }}
                     reload={async () => {
-                      const current = await applicationApi.client.getCourseInstance(
-                        view().courseInstance.id,
-                      );
-                      mutateCourse(current);
+                      const id = courseInstanceId();
+                      const current = await applicationApi.client.getCourseInstance(id);
+                      course.update(id, () => current);
                       return {
                         classification: current.courseInstance.classification,
                         editNumber: current.courseInstance.courseEditNumber,
@@ -788,11 +800,11 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
                       <h3 id="blueprint-source-heading">Blueprint source</h3>
                       <p data-blueprint-origin>
                         Adopted from Blueprint{" "}
-                        <A
+                        <a
                           href={`/blueprint-courses/${origin().adoptedBlueprintCourseRevisionTuple.blueprintCourseId}`}
                         >
                           {origin().adoptedBlueprintCourseRevisionTuple.blueprintCourseId}
-                        </A>
+                        </a>
                         , Revision {origin().adoptedBlueprintCourseRevisionTuple.revisionNumber};
                         source now Revision{" "}
                         {origin().currentBlueprintCourseRevisionTuple.revisionNumber}.
@@ -818,51 +830,56 @@ function CourseInstanceContent(props: { readonly courseInstanceId: string }): JS
               >
                 <h3 id="course-administration-heading">Course tools</h3>
                 <nav class="course-instance-page__actions" aria-label="Course actions">
-                  <A
+                  <a
                     class="quiet-link"
                     href={`/instructor/courses/${view().courseInstance.id}/students`}
                   >
                     Open Students
-                  </A>
-                  <A
+                  </a>
+                  <a
                     class="quiet-link"
                     href={`/instructor/courses/${view().courseInstance.id}/gradebook`}
                   >
                     Gradebook
-                  </A>
-                  <A
+                  </a>
+                  <a
                     class="quiet-link"
                     href={`/instructor/courses/${view().courseInstance.id}/appearance`}
                   >
                     Appearance
-                  </A>
+                  </a>
                 </nav>
                 <CreateBlueprintFromCourseInstance course={view().courseInstance} />
-                <Show
-                  when={profile.error === undefined}
-                  fallback={
-                    <section aria-label="Course date display unavailable">
-                      <p role="alert">Course dates are unavailable. Refresh to try again.</p>
-                      <button
-                        type="button"
-                        class="quiet-button"
-                        onClick={() => void refetchProfile()}
-                      >
-                        Retry Course dates
-                      </button>
-                    </section>
-                  }
-                >
-                  <Show when={profile()} fallback={<p role="status">Loading Course dates...</p>}>
-                    {(settings) => (
-                      <CourseStudentWorkRecovery
-                        courseInstanceId={view().courseInstance.id}
-                        client={applicationApi.client}
-                        displayTimeZone={settings().timeZone}
-                      />
-                    )}
+                <Loading fallback={<p role="status">Loading Course dates...</p>}>
+                  <Show
+                    when={!retryingProfile()}
+                    fallback={<p role="status">Loading Course dates...</p>}
+                  >
+                    <Show
+                      when={profile()}
+                      fallback={
+                        <section aria-label="Course date display unavailable">
+                          <p role="alert">Course dates are unavailable. Refresh to try again.</p>
+                          <button
+                            type="button"
+                            class="quiet-button"
+                            onClick={() => void retryProfile()}
+                          >
+                            Retry Course dates
+                          </button>
+                        </section>
+                      }
+                    >
+                      {(settings) => (
+                        <CourseStudentWorkRecovery
+                          courseInstanceId={view().courseInstance.id}
+                          client={applicationApi.client}
+                          displayTimeZone={settings().timeZone}
+                        />
+                      )}
+                    </Show>
                   </Show>
-                </Show>
+                </Loading>
               </section>
             </section>
           </PageFrame>

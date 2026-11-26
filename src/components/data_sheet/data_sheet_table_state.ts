@@ -1,11 +1,4 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  type Accessor,
-  type Setter,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, type Accessor, type Setter } from "solid-js";
 
 import {
   recordColumnWidth,
@@ -35,7 +28,7 @@ export type DataSheetTableState<Row, SortKey extends string, FilterKey extends s
   readonly moveColumnBy: (id: string, direction: -1 | 1) => void;
   readonly chooseColumn: (id: string, choice: ColumnChoice | "auto") => void;
   readonly resetColumns: () => void;
-  readonly observeTableWidth: (element: HTMLDivElement) => void;
+  readonly observeTableWidth: (element: HTMLDivElement) => () => void;
 };
 
 /** One instance's two temporary table configurations, retained across mode changes. */
@@ -108,18 +101,17 @@ export function createDataSheetTableState<Row, SortKey extends string, FilterKey
   const setColumnOrder: Setter<ReadonlyArray<string>> = (value) => active().setColumnOrder(value);
   const [availableWidth, setAvailableWidth] = createSignal(0);
   const [rootFontSize, setRootFontSize] = createSignal(16);
-  let widthObserver: ResizeObserver | undefined;
-
-  createEffect(() => {
-    const available = new Set([...options.fields().map((field) => field.id), "record_details"]);
-    for (const configuration of [compact, list]) {
-      configuration.setColumnOrder((current) => {
-        const retained = current.filter((id) => available.has(id));
-        return retained.length === current.length ? current : retained;
-      });
-    }
-  });
-  onCleanup(() => widthObserver?.disconnect());
+  createEffect(
+    () => new Set([...options.fields().map((field) => field.id), "record_details"]),
+    (available) => {
+      for (const configuration of [compact, list]) {
+        configuration.setColumnOrder((current) => {
+          const retained = current.filter((id) => available.has(id));
+          return retained.length === current.length ? current : retained;
+        });
+      }
+    },
+  );
 
   const orderedFieldIds = createMemo((): ReadonlyArray<string> => {
     const declared = fields().map((field) => field.id);
@@ -165,18 +157,18 @@ export function createDataSheetTableState<Row, SortKey extends string, FilterKey
     setColumnWidths(new Map());
     setColumnOrder([]);
   }
-  function observeTableWidth(element: HTMLDivElement): void {
-    widthObserver?.disconnect();
+  function observeTableWidth(element: HTMLDivElement): () => void {
     const readFontSize = (): number =>
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     setRootFontSize(readFontSize());
-    widthObserver = new ResizeObserver(([entry]) => {
+    const widthObserver = new ResizeObserver(([entry]) => {
       if (entry === undefined) return;
       setRootFontSize(readFontSize());
       // Hidden tables retain their last usable layout and the controls it renders.
       if (entry.contentRect.width > 0) setAvailableWidth(entry.contentRect.width);
     });
     widthObserver.observe(element);
+    return () => widthObserver.disconnect();
   }
   return {
     fields,

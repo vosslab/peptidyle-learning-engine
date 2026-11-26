@@ -1,6 +1,7 @@
 // library_helpers.tsx - small, presentation-neutral helpers for the Question Library page.
 
-import { Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import type {
   QuestionLibraryBrowseQuery,

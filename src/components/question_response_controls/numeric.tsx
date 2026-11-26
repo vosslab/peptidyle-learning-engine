@@ -1,6 +1,7 @@
 // numeric.tsx - controlled numeric response entry.
 
-import { createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 
@@ -53,7 +54,7 @@ export function NumericResponse(
         inputmode="decimal"
         value={value()}
         aria-describedby={`${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
         onInput={(event) => update(event.currentTarget.value)}
       />

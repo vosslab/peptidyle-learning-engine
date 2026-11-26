@@ -1,11 +1,12 @@
+import type { JSX } from "@solidjs/web";
 import {
   Show,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
+  onSettled,
   type Accessor,
-  type JSX,
 } from "solid-js";
 
 import type { AssessmentEntry } from "../../../generated/api/AssessmentEntry";
@@ -60,9 +61,12 @@ export function AssessmentFixedQuestionPointsEditor(
   let editTrigger: HTMLButtonElement | undefined;
   let editorFieldset: HTMLFieldSetElement | undefined;
 
-  createEffect(() => {
-    if (selectedEntryId() !== null && selectedEntry() === undefined) setSelectedEntryId(null);
-  });
+  createEffect(
+    () => selectedEntryId() !== null && selectedEntry() === undefined,
+    (removed) => {
+      if (removed) setSelectedEntryId(null);
+    },
+  );
 
   const dirty = (): boolean =>
     editing() && fixedEntries().some((entry) => draft()[entry.id] !== original()[entry.id]);
@@ -169,7 +173,7 @@ export function AssessmentFixedQuestionPointsEditor(
           onClick: (event): void => {
             editTrigger = event.currentTarget;
             setSelectedEntryId(entry.id);
-            queueMicrotask(() => detailsSection?.focus());
+            onSettled(() => detailsSection?.focus());
           },
         },
       ],
@@ -255,7 +259,7 @@ export function AssessmentFixedQuestionPointsEditor(
           id={inputId}
           inputmode="decimal"
           value={value()}
-          aria-invalid={assessmentPointValueDraft(value()) === undefined}
+          aria-invalid={assessmentPointValueDraft(value()) === undefined ? "true" : "false"}
           onInput={(event) => {
             setDraft((current) => ({
               ...current,

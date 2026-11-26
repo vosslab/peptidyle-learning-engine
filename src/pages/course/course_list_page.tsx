@@ -1,7 +1,9 @@
 // course_list_page.tsx - live Course Instance creation, empty or from exact Blueprint Revisions.
 
 import { useSearchParams } from "@solidjs/router";
-import { createMemo, createResource, createSignal, Show, type JSX } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { BlueprintCourseSummaryView } from "../../../generated/api/BlueprintCourseSummaryView";
 import type {
@@ -119,9 +121,9 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
     const state = session.state();
     return state.kind === "authenticated" && state.session.account.userRole === "instructor";
   });
-  const [courses, { refetch: refetchCourses, mutate: mutateCourses }] = createResource(
-    isInstructor,
-    async (instructor) => (instructor ? applicationApi.client.listCourseInstances() : []),
+  const courses = createKeyedCollectionRead(
+    (): true | undefined => (isInstructor() ? true : undefined),
+    () => applicationApi.client.listCourseInstances(),
   );
   const [creationSource, setCreationSource] = createSignal<"empty" | "adopted">(
     typeof searchParams.blueprint === "string" &&
@@ -129,13 +131,13 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
       ? "adopted"
       : "empty",
   );
-  const [linkedBlueprint, { refetch: refetchLinkedBlueprint }] = createResource(
+  const linkedBlueprint = createKeyedCollectionRead(
     () => {
-      if (!isInstructor() || creationSource() !== "adopted") return false;
+      if (!isInstructor() || creationSource() !== "adopted") return undefined;
       // ASVS 2.2.1: only canonical Blueprint Course IDs enter the exact-source request.
       return typeof searchParams.blueprint === "string"
-        ? (parseBlueprintCourseId(searchParams.blueprint) ?? false)
-        : false;
+        ? (parseBlueprintCourseId(searchParams.blueprint) ?? undefined)
+        : undefined;
     },
     async (blueprintCourseId) =>
       (await applicationApi.client.getBlueprintCourse(blueprintCourseId)).blueprintCourse,
@@ -145,7 +147,7 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
   const blueprintSource = (): string => {
     const choice = blueprintChoice();
     if (choice !== undefined) return choice;
-    const selected = linkedBlueprint.error === undefined ? linkedBlueprint() : undefined;
+    const selected = linkedBlueprint.error() === undefined ? linkedBlueprint.value() : undefined;
     return selected === undefined || !isAdoptableBlueprintCourse(selected)
       ? ""
       : blueprintSourceValue(selected);
@@ -196,10 +198,10 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
 
   const courseSearch = createLocalCompleteSearch(
     {
-      rows: courses,
-      loading: () => courses.loading,
-      error: (): unknown => courses.error,
-      refetchSource: refetchCourses,
+      rows: courses.value,
+      loading: courses.loading,
+      error: courses.error,
+      refetchSource: courses.reload,
     },
     {
       fields: courseCollectionFields,
@@ -215,12 +217,13 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
     () =>
       creationDisclosure() ??
       (isActiveMode() &&
-        !courses.loading &&
-        courses.error === undefined &&
-        (courses()?.filter((course) => course.lifecycleState === props.mode).length ?? 0) === 0),
+        !courses.loading() &&
+        courses.error() === undefined &&
+        (courses.value()?.filter((course) => course.lifecycleState === props.mode).length ?? 0) ===
+          0),
   );
   const adoptableBlueprints = createMemo(() => {
-    const linked = linkedBlueprint.error === undefined ? linkedBlueprint() : undefined;
+    const linked = linkedBlueprint.error() === undefined ? linkedBlueprint.value() : undefined;
     const chosen = chosenBlueprint();
     const seen = new Set<string>();
     const candidates: AdoptableBlueprintCourse[] = linked ? [linked] : [];
@@ -296,7 +299,7 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
       }
       await courseSearch.state.clear();
       setCreatedCourseFocusId(created.courseInstance.id);
-      mutateCourses((current) => [created.courseInstance, ...(current ?? [])]);
+      courses.update(true, (current) => [created.courseInstance, ...(current ?? [])]);
       setCreationDisclosure(false);
       setCreationSource("empty");
       setBlueprintChoice("");
@@ -306,7 +309,7 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
       setLongName("");
       setStartDate("");
       setEndDate("");
-      void refetchCourses();
+      void courses.reload();
     } catch (_error: unknown) {
       setCreationError("We could not create that Course Instance. Check the source and try again.");
     } finally {
@@ -322,7 +325,7 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
           <button
             class="quiet-action course-create-disclosure"
             type="button"
-            aria-expanded={isCreationExpanded()}
+            aria-expanded={isCreationExpanded() ? "true" : "false"}
             aria-controls="create-course-instance"
             disabled={isCreating()}
             onClick={() => setCreationDisclosure(!isCreationExpanded())}
@@ -352,23 +355,23 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
             </select>
           </label>
           <Show when={creationSource() === "adopted"}>
-            <Show when={linkedBlueprint.loading}>
+            <Show when={linkedBlueprint.loading()}>
               <p class="loading-state">Loading the linked Blueprint Course...</p>
             </Show>
-            <Show when={linkedBlueprint.error !== undefined}>
+            <Show when={linkedBlueprint.error() !== undefined}>
               <p class="route-error" role="alert">
                 The linked Blueprint Course could not be loaded. Choose an Active Blueprint Course
                 or try again.
-                <button type="button" onClick={() => void refetchLinkedBlueprint()}>
+                <button type="button" onClick={() => void linkedBlueprint.reload()}>
                   Try again
                 </button>
               </p>
             </Show>
             <Show
               when={
-                linkedBlueprint.error === undefined &&
-                linkedBlueprint() !== undefined &&
-                !isAdoptableBlueprintCourse(linkedBlueprint()!)
+                linkedBlueprint.error() === undefined &&
+                linkedBlueprint.value() !== undefined &&
+                !isAdoptableBlueprintCourse(linkedBlueprint.value()!)
               }
             >
               <p class="route-error" role="alert">
@@ -399,7 +402,7 @@ function TeachingCourseListPage(props: { readonly mode: CourseListMode }): JSX.E
           <form
             id="create-course-instance-form"
             class="course-create-form"
-            aria-busy={isCreating()}
+            aria-busy={isCreating() ? "true" : "false"}
             novalidate
             onSubmit={(event) => void createCourseInstance(event)}
           >

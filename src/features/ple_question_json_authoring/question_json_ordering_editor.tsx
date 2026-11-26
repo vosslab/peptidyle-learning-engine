@@ -1,6 +1,7 @@
 // question_json_ordering_editor.tsx - compact private controls for an ORDER response.
 
-import { For, Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type { PleQuestionJsonOrderingItem } from "./question_json_source";
 
@@ -100,7 +101,7 @@ export function PleQuestionJsonOrderingEditor(
                   <textarea
                     value={orderingItem().text}
                     disabled={props.disabled}
-                    aria-invalid={textError() !== undefined}
+                    aria-invalid={textError() !== undefined ? "true" : "false"}
                     aria-describedby={
                       textError() === undefined ? undefined : `${itemId}-text-error`
                     }

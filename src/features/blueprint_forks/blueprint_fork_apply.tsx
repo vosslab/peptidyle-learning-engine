@@ -1,12 +1,5 @@
-import {
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  type JSX,
-} from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintComparisonView } from "../../../generated/api/BlueprintComparisonView";
 import type { BlueprintForkApplySelection } from "../../../generated/api/BlueprintForkApplySelection";
 import type { BlueprintCourseClient } from "../../api/blueprint_course";
@@ -66,7 +59,7 @@ export function BlueprintSelectionEditor(props: ApplyProps): JSX.Element {
   const [contents, setContents] = createSignal<BlueprintForkApplySelection["sourceAssessments"]>(
     [],
   );
-  const [layout, setLayout] = createSignal(currentForkLayout(props.review)),
+  const [layout, setLayout] = createSignal(() => currentForkLayout(props.review)),
     [edited, setEdited] = createSignal(false);
   const [busy, setBusy] = createSignal(false),
     [locked, setLocked] = createSignal(false),
@@ -309,9 +302,12 @@ export function BlueprintSelectionEditor(props: ApplyProps): JSX.Element {
     if (destinationTrigger?.isConnected) destinationTrigger.focus();
     else destinationOverview?.focus();
   }
-  createEffect(() => {
-    if (selectedDestination() && !selectedDestinationRow()) closeDestination();
-  });
+  createEffect(
+    () => Boolean(selectedDestination() && !selectedDestinationRow()),
+    (shouldClose) => {
+      if (shouldClose) closeDestination();
+    },
+  );
   function assessmentRecordContent(row: DestinationAssessmentRecord): RecordContent {
     const siblings = layout().find(
       (candidate) => destinationKey(candidate.module) === row.moduleId,
@@ -422,7 +418,7 @@ export function BlueprintSelectionEditor(props: ApplyProps): JSX.Element {
       aria-label={
         props.proposalSelection ? "Choose proposal changes" : "Apply reviewed changes to your fork"
       }
-      aria-busy={busy()}
+      aria-busy={busy() ? "true" : "false"}
     >
       <h3>
         {props.proposalSelection

@@ -1,4 +1,5 @@
-import { createMemo, createSignal, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, createSignal, onSettled, untrack } from "solid-js";
 
 import type { AssessmentEntry } from "../../../generated/api/AssessmentEntry";
 import type { AssessmentEntryId } from "../../../generated/api/AssessmentEntryId";
@@ -38,7 +39,8 @@ function entryId(): AssessmentEntryId {
 export function AssessmentWorkspaceQuestionsPage(): JSX.Element {
   const workspace = useAssessmentWorkspace();
   const applicationApi = useApplicationApi();
-  const initial = workspace.assessment().workspace;
+  // Seed the local draft once; explicit reloads adopt the latest server state.
+  const initial = untrack(() => workspace.assessment().workspace);
   const [entries, setEntries] = createSignal<ReadonlyArray<AssessmentEntry>>(initial.entries);
   const [title, setTitle] = createSignal(initial.title);
   const [pickedFacts, setPickedFacts] = createSignal<
@@ -127,7 +129,7 @@ export function AssessmentWorkspaceQuestionsPage(): JSX.Element {
     );
   });
 
-  onMount(() => {
+  onSettled(() => {
     void loadPoolDetails(entries());
   });
 

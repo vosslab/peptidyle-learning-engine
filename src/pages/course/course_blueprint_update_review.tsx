@@ -1,4 +1,6 @@
-import { createResource, createSignal, Show, type JSX } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import type { CourseInstanceId } from "../../../generated/api/CourseInstanceId";
 import type {
   CourseAssessmentBlueprintUpdateSummary,
@@ -87,8 +89,8 @@ export function CourseBlueprintUpdateReviewList(props: {
 }): JSX.Element {
   const applicationApi = useApplicationApi();
   const [opened, setOpened] = createSignal(false);
-  const [review, { refetch }] = createResource(
-    () => (opened() ? props.courseInstanceId : false),
+  const review = createKeyedCollectionRead(
+    () => (opened() ? props.courseInstanceId : undefined),
     async (courseInstanceId): Promise<CourseBlueprintUpdateReview> => {
       try {
         return await applicationApi.client.getCourseBlueprintUpdateReview(courseInstanceId);
@@ -101,12 +103,12 @@ export function CourseBlueprintUpdateReviewList(props: {
   const updateSearch = createLocalCompleteSearch(
     {
       rows: () => {
-        const summary = review();
+        const summary = review.value();
         return summary === undefined ? undefined : summary.assessments;
       },
-      loading: () => review.loading,
-      error: (): unknown => review.error,
-      refetchSource: refetch,
+      loading: review.loading,
+      error: review.error,
+      refetchSource: review.reload,
     },
     {
       fields: updateFields,
@@ -116,15 +118,13 @@ export function CourseBlueprintUpdateReviewList(props: {
       content: assessmentUpdateContent(props.courseInstanceId),
     },
   );
-  const sourceRevisionContext = (): CourseBlueprintUpdateReview | undefined =>
-    review.state === "ready" || review.state === "refreshing" ? review.latest : undefined;
 
   return (
     <>
       <button
         class="quiet-action"
         type="button"
-        aria-expanded={opened()}
+        aria-expanded={opened() ? "true" : "false"}
         aria-controls={opened() ? "course-blueprint-update-review" : undefined}
         onClick={() => setOpened((value) => !value)}
         data-review-blueprint-updates
@@ -136,7 +136,7 @@ export function CourseBlueprintUpdateReviewList(props: {
           id="course-blueprint-update-review"
           class="course-blueprint-update-review"
           aria-labelledby="course-blueprint-update-review-heading"
-          aria-busy={review.loading}
+          aria-busy={review.loading() ? "true" : "false"}
           data-course-blueprint-update-review
         >
           <div class="course-blueprint-update-review__heading">
@@ -144,14 +144,14 @@ export function CourseBlueprintUpdateReviewList(props: {
             <button
               class="quiet-action"
               type="button"
-              disabled={review.loading}
-              onClick={() => void refetch()}
+              disabled={review.loading()}
+              onClick={() => void review.reload()}
               data-refresh-blueprint-updates
             >
               Refresh Blueprint updates
             </button>
           </div>
-          <Show when={sourceRevisionContext()}>
+          <Show when={review.error() === undefined ? review.value() : undefined}>
             {(summary) => (
               <p class="page-lede" data-blueprint-source-revision>
                 Source Blueprint {summary().currentBlueprintCourseRevisionTuple.blueprintCourseId}{" "}

@@ -1,5 +1,5 @@
 // Public Blueprint Course discovery route composition.
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintCourseClient } from "../../api/blueprint_course";
 import type { ContentClassificationClient } from "../../api/content_classification";
 import { PageFrame } from "../../components/page_frame/page_frame";

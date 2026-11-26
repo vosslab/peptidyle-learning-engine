@@ -1,11 +1,16 @@
 // Closed Star control and display-name list for one Published Question.
 
-import { createResource, createSignal, Show, type JSX, type Resource } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, Show } from "solid-js";
 
 import type { PublishedQuestionId } from "../../generated/api/PublishedQuestionId";
 import { useApplicationApi } from "../api/application_api";
-import type { QuestionStarProjection, QuestionStarredInstructor } from "../api/question_star";
-import { createLocalCompleteSearch } from "./search_block/local_complete_search_state";
+import type { QuestionStarredInstructor } from "../api/question_star";
+import {
+  createLocalCompleteSearch,
+  type LocalCompleteSource,
+} from "./search_block/local_complete_search_state";
+import { createKeyedCollectionRead } from "./search_block/keyed_collection_read";
 import { SearchBlock } from "./search_block/search_block";
 import { SearchControls } from "./search_block/search_controls";
 import { InstructorProfileLink } from "./instructor_profile_link";
@@ -35,36 +40,24 @@ export interface QuestionStarControlProps {
 }
 
 export interface QuestionStarredInstructorListProps {
-  readonly resource: Resource<QuestionStarProjection>;
-  readonly refetchSource: () => unknown;
+  readonly source: LocalCompleteSource<QuestionStarredInstructor>;
 }
 
 /** Instructor-only Star list with links to active Instructors' public Profiles. */
 export function QuestionStarredInstructorList(
   props: QuestionStarredInstructorListProps,
 ): JSX.Element {
-  const search = createLocalCompleteSearch(
-    {
-      rows: () => {
-        const projection = props.resource();
-        return projection === undefined ? undefined : projection.starredInstructors;
-      },
-      loading: () => props.resource.loading,
-      error: (): unknown => props.resource.error,
-      refetchSource: () => props.refetchSource(),
-    },
-    {
-      fields: instructorFields,
-      rowId: (row) => row.accountId,
-      keyword: (row) => row.displayName,
-      // ASVS 1.2.1: shared content renders the projected name as text.
-      content: (row) => ({
-        title: row.displayName,
-        details: [{ kind: "instructorProfile", accountId: row.accountId, displayName: "Profile" }],
-        actions: [],
-      }),
-    },
-  );
+  const search = createLocalCompleteSearch(props.source, {
+    fields: instructorFields,
+    rowId: (row) => row.accountId,
+    keyword: (row) => row.displayName,
+    // ASVS 1.2.1: shared content renders the projected name as text.
+    content: (row) => ({
+      title: row.displayName,
+      details: [{ kind: "instructorProfile", accountId: row.accountId, displayName: "Profile" }],
+      actions: [],
+    }),
+  });
   return (
     <section aria-label="Instructors who starred this question">
       <h2>Starred by</h2>
@@ -88,7 +81,7 @@ export function QuestionStarredInstructorList(
  */
 export function QuestionStarControl(props: QuestionStarControlProps): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [star, { mutate, refetch }] = createResource(
+  const star = createKeyedCollectionRead(
     () => props.questionId,
     (questionId) => applicationApi.client.getQuestionStar(questionId),
   );
@@ -96,14 +89,14 @@ export function QuestionStarControl(props: QuestionStarControlProps): JSX.Elemen
   const [error, setError] = createSignal(false);
 
   async function toggleStar(): Promise<void> {
-    const current = star();
+    const current = star.value();
     if (current === undefined || saving()) return;
+    const id = props.questionId;
     setSaving(true);
     setError(false);
     try {
-      mutate(
-        await applicationApi.client.setQuestionStar(props.questionId, !current.viewerHasStarred),
-      );
+      const updated = await applicationApi.client.setQuestionStar(id, !current.viewerHasStarred);
+      star.update(id, () => updated);
     } catch {
       // ASVS 16.5.1: show a generic failure without exposing request details.
       setError(true);
@@ -114,14 +107,16 @@ export function QuestionStarControl(props: QuestionStarControlProps): JSX.Elemen
 
   return (
     <section class="question-star-control" aria-label="Question Star">
-      <Show when={star.error === undefined && star()}>
+      <Show when={star.error() === undefined && star.value()}>
         {(projection) => (
           <>
             <button
               type="button"
-              class="question-preference-control"
-              classList={{ selected: projection().viewerHasStarred }}
-              aria-pressed={projection().viewerHasStarred}
+              class={{
+                "question-preference-control": true,
+                selected: projection().viewerHasStarred,
+              }}
+              aria-pressed={projection().viewerHasStarred ? "true" : "false"}
               disabled={saving()}
               onClick={() => void toggleStar()}
             >
@@ -138,7 +133,14 @@ export function QuestionStarControl(props: QuestionStarControlProps): JSX.Elemen
           </>
         )}
       </Show>
-      <QuestionStarredInstructorList resource={star} refetchSource={refetch} />
+      <QuestionStarredInstructorList
+        source={{
+          rows: () => star.value()?.starredInstructors,
+          loading: star.loading,
+          error: star.error,
+          refetchSource: star.reload,
+        }}
+      />
     </section>
   );
 }

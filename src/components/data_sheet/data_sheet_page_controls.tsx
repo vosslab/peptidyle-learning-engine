@@ -1,4 +1,5 @@
-import { For, Show, type JSX } from "solid-js";
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { RECORD_PAGE_SIZES, type RecordPageSize } from "./data_sheet_page_sizes";
 
 import "./record_family.css";
@@ -88,7 +89,7 @@ export function RecordPageControls(props: RecordPageControlsProps): JSX.Element 
     <nav
       class="record-page-controls"
       aria-label={props.ariaLabel}
-      aria-busy={props.loading === true}
+      aria-busy={props.loading ? "true" : "false"}
     >
       <span class="record-page-controls__status" aria-live="polite">
         <Show when={totalPages() > 1} fallback={`${props.totalCount} records`}>
@@ -99,11 +100,15 @@ export function RecordPageControls(props: RecordPageControlsProps): JSX.Element 
         <button
           type="button"
           disabled={actionsDisabled() || !props.hasPrevious}
-          onClick={props.onPrevious}
+          onClick={() => props.onPrevious()}
         >
           Previous
         </button>
-        <button type="button" disabled={actionsDisabled() || !props.hasNext} onClick={props.onNext}>
+        <button
+          type="button"
+          disabled={actionsDisabled() || !props.hasNext}
+          onClick={() => props.onNext()}
+        >
           Next
         </button>
         <details class="record-page-controls__details">

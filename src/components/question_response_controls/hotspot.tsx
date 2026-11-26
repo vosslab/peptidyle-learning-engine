@@ -1,6 +1,7 @@
 // hotspot.tsx - accessible labeled-region control for image hotspots.
 
-import { createSignal, For, Show, type JSX } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ResponseItemId } from "../../../generated/api/ResponseItemId";
 import type { StudentHotspotSelection } from "../../../generated/api/StudentHotspotSelection";
@@ -147,7 +148,7 @@ export function HotspotResponse(
     >
       <fieldset
         aria-describedby={`${props.attemptId}-hotspot-help ${props.attemptId}-format-status`}
-        aria-invalid={controller.invalid()}
+        aria-invalid={controller.invalid() ? "true" : "false"}
         disabled={controller.locked()}
       >
         <legend>Choose the labeled image region{required === 1 ? "" : "s"}</legend>
@@ -172,7 +173,7 @@ export function HotspotResponse(
                   <img
                     src={url}
                     alt={description()}
-                    draggable={false}
+                    draggable="false"
                     onLoad={() => {
                       if (imageUrl() !== url) return;
                       setImageLoaded(true);
@@ -189,13 +190,15 @@ export function HotspotResponse(
                       {(region) => (
                         <button
                           type="button"
-                          class="hotspot-image-region"
-                          classList={{ selected: selected().includes(region.id) }}
+                          class={[
+                            "hotspot-image-region",
+                            { selected: selected().includes(region.id) },
+                          ]}
                           style={hotspotRegionStyle(region)}
                           aria-label={textFromBlocks(region.label)}
-                          aria-pressed={selected().includes(region.id)}
+                          aria-pressed={selected().includes(region.id) ? "true" : "false"}
                           disabled={controller.locked()}
-                          tabIndex={-1}
+                          tabindex={-1}
                           onClick={() => choose(region.id)}
                         />
                       )}
@@ -224,7 +227,7 @@ export function HotspotResponse(
         <div class="choice-list">
           <For each={regions()}>
             {(region, index) => (
-              <label class="choice-card" classList={{ selected: selected().includes(region.id) }}>
+              <label class={["choice-card", { selected: selected().includes(region.id) }]}>
                 <input
                   id={`${props.attemptId}-hotspot-${index()}`}
                   type={required === 1 ? "radio" : "checkbox"}

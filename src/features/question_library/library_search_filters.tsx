@@ -1,4 +1,5 @@
-import { Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import { inputChange, selectChange } from "../../components/controlled_form_change";
 import type { QuestionLibraryBrowseQuery } from "../../api/question_library_projection";

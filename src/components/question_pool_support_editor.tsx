@@ -1,6 +1,7 @@
 // Optional Hint, Question Feedback, and Worked Solution editor for one Question Pool.
 
-import { Show, createSignal, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal, onSettled } from "solid-js";
 
 import type { QuestionPoolId } from "../../generated/api/QuestionPoolId";
 import { ApiRequestError } from "../api/http_client/error";
@@ -37,7 +38,7 @@ export function QuestionPoolSupportEditor(props: {
     }
   }
 
-  onMount(() => {
+  onSettled(() => {
     void load();
   });
 

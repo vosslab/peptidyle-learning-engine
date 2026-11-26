@@ -85,7 +85,7 @@ export async function questionPoolStartingEligibility(
   }
   // ASVS 2.2.1/2.2.3: compare every member against the Pool's shared constraints.
   // The create command repeats these checks at its trusted service/database boundary.
-  const metadata = await getCurrentQuestionSharedMetadata([...ids].sort());
+  const metadata = await getCurrentQuestionSharedMetadata(ids.toSorted());
   if (metadata.length !== ids.length) {
     throw new Error("The starting Questions' current classification could not be loaded.");
   }

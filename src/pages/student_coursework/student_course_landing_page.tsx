@@ -1,7 +1,9 @@
 // Student-owned answer-free course and available assessment landing.
 
-import { A, useParams } from "@solidjs/router";
-import { createMemo, createResource, Show, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { createMemo, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type {
   LiveStudentAssessmentLandingSummary,
@@ -206,7 +208,7 @@ function StudentCrossCourseworkCollection(props: {
   readonly view: StudentCourseworkView;
 }): JSX.Element {
   const api = useApplicationApi();
-  const [collection, { refetch }] = createResource(
+  const collection = createKeyedCollectionRead(
     () => props.courses,
     (courses) =>
       loadStudentCrossCourseCollection<StudentCrossCourseAssessment>(courses, async (course) => {
@@ -223,12 +225,12 @@ function StudentCrossCourseworkCollection(props: {
   const search = createLocalCompleteSearch(
     {
       rows: () => {
-        const source = collection();
+        const source = collection.value();
         return source === undefined ? undefined : byStudentCrossCourseTitleThenId(source.rows);
       },
-      loading: () => collection.loading,
-      error: (): unknown => collection.error,
-      refetchSource: refetch,
+      loading: collection.loading,
+      error: collection.error,
+      refetchSource: collection.reload,
     },
     {
       fields: studentCrossCourseAssessmentFields,
@@ -251,15 +253,15 @@ function StudentCrossCourseworkCollection(props: {
       },
     },
   );
-  const partial = (): boolean => (collection()?.failedCourses.length ?? 0) > 0;
+  const partial = (): boolean => (collection.value()?.failedCourses.length ?? 0) > 0;
 
   return (
     <section class="student-coursework" aria-label={courseworkHeading(props.view)}>
       <Show when={partial()}>
         <p class="route-error" role="alert">
           Some Coursework could not be loaded. Results are partial. Try again for{" "}
-          {collection()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
-          <button type="button" onClick={() => void refetch()}>
+          {collection.value()?.failedCourses.map(studentCrossCourseLabel).join(", ")}.
+          <button type="button" onClick={() => void collection.reload()}>
             Retry Coursework
           </button>
         </p>
@@ -296,8 +298,9 @@ function StudentCourseworkAcrossCoursesPage(props: {
   readonly view: StudentCourseworkView;
 }): JSX.Element {
   const api = useApplicationApi();
-  const [courses, { refetch: refetchCourses }] = createResource(() =>
-    api.client.listLiveStudentCourses(),
+  const courses = createKeyedCollectionRead(
+    () => true,
+    () => api.client.listLiveStudentCourses(),
   );
 
   return (
@@ -316,26 +319,28 @@ function StudentCourseworkAcrossCoursesPage(props: {
       <Show when={props.view === "completed"}>
         <p>Each listed Coursework item has at least one submitted Attempt.</p>
       </Show>
-      <Show when={courses.loading}>
+      <Show when={courses.loading()}>
         <p class="loading-state">Loading Coursework...</p>
       </Show>
-      <Show when={courses.error !== undefined}>
+      <Show when={courses.error() !== undefined}>
         <section class="route-error" role="alert">
           <h2>Coursework unavailable</h2>
           <p>Coursework could not be loaded right now.</p>
-          <button type="button" onClick={() => void refetchCourses()}>
+          <button type="button" onClick={() => void courses.reload()}>
             Retry Coursework
           </button>
         </section>
       </Show>
-      <Show when={!courses.loading && courses.error === undefined && courses()?.length === 0}>
+      <Show
+        when={!courses.loading() && courses.error() === undefined && courses.value()?.length === 0}
+      >
         <p class="empty-state">No current Courses have Coursework available.</p>
       </Show>
       <Show
         keyed
         when={
-          !courses.loading && courses.error === undefined && (courses()?.length ?? 0) > 0
-            ? courses()
+          !courses.loading() && courses.error() === undefined && (courses.value()?.length ?? 0) > 0
+            ? courses.value()
             : undefined
         }
       >
@@ -354,11 +359,11 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
   async function loadCourses(): Promise<ReadonlyArray<LiveStudentCourseLandingSummary>> {
     return applicationApi.client.listLiveStudentCourses();
   }
-  const [courses] = createResource(loadCourses);
+  const courses = createKeyedCollectionRead(() => true, loadCourses);
   const course = createMemo(() => {
     const id = courseInstanceId();
     if (id === null) return undefined;
-    return courses()?.find((candidate) => candidate.id === id);
+    return courses.value()?.find((candidate) => candidate.id === id);
   });
   // ASVS V2.2.2/2.3.1: the server projects Student membership; this view makes no access decision.
   async function loadAssessments(
@@ -366,19 +371,19 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
   ): Promise<ReadonlyArray<LiveStudentAssessmentLandingSummary>> {
     return applicationApi.client.listLiveStudentAssessments(current.id);
   }
-  const [assessments, { refetch: refetchAssessments }] = createResource(course, loadAssessments);
-  const [progress, { refetch: refetchProgress }] = createResource(
+  const assessments = createKeyedCollectionRead(course, loadAssessments);
+  const progress = createKeyedCollectionRead(
     () => (props.view === "completed" ? course() : undefined),
     (current) => applicationApi.client.getStudentCourseProgress(current.id),
   );
   async function refreshCoursework(): Promise<void> {
     await Promise.all([
-      refetchAssessments(),
-      props.view === "completed" ? refetchProgress() : Promise.resolve(),
+      assessments.reload(),
+      props.view === "completed" ? progress.reload() : undefined,
     ]);
   }
   const completedAssessmentIds = createMemo<ReadonlySet<string>>(() => {
-    const submitted = (progress() ?? [])
+    const submitted = (progress.value() ?? [])
       .filter((assessment: StudentCourseProgressAssessment) =>
         hasSubmittedStudentAttempt(assessment.submittedAssessmentAttemptCount),
       )
@@ -386,7 +391,7 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
     return new Set(submitted);
   });
   const visibleAssessments = createMemo(() => {
-    const rows = assessments() ?? [];
+    const rows = assessments.value() ?? [];
     if (props.view === "dueSoon") {
       return rows.filter((assessment) =>
         isInStudentDueSoonWindow(assessment.decision.dueAt, assessment.decision.evaluatedAt),
@@ -400,9 +405,9 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
   function unavailable(): boolean {
     return (
       courseInstanceId() === null ||
-      courses.error !== undefined ||
-      assessments.error !== undefined ||
-      (props.view === "completed" && progress.error !== undefined)
+      courses.error() !== undefined ||
+      assessments.error() !== undefined ||
+      (props.view === "completed" && progress.error() !== undefined)
     );
   }
 
@@ -416,37 +421,37 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
             : "studentCompleted"
       }
     >
-      <Show when={courses.loading}>
+      <Show when={courses.loading()}>
         <p class="loading-state">Loading assigned work...</p>
       </Show>
       <Show when={unavailable()}>
         <section class="route-error" role="alert">
           <h2>Assigned work unavailable</h2>
           <p>This assigned work is not available.</p>
-          <A class="primary-link" href="/student">
+          <a class="primary-link" href="/student">
             Return to Coursework
-          </A>
+          </a>
         </section>
       </Show>
-      <Show when={!courses.loading && !unavailable() && course() === undefined}>
+      <Show when={!courses.loading() && !unavailable() && course() === undefined}>
         <section class="route-error" role="alert">
           <h2>Assigned work unavailable</h2>
           <p>This assigned work is not available.</p>
-          <A class="primary-link" href="/student">
+          <a class="primary-link" href="/student">
             Return to Coursework
-          </A>
+          </a>
         </section>
       </Show>
       <Show keyed when={!unavailable() ? course() : undefined}>
         {(current) => (
           <>
             <CourseEntryBanner />
-            <A class="quiet-link" href="/student/courses">
+            <a class="quiet-link" href="/student/courses">
               Your Courses
-            </A>
-            <A class="quiet-link" href={`/student/courses/${current.id}/progress`}>
+            </a>
+            <a class="quiet-link" href={`/student/courses/${current.id}/progress`}>
               Course Progress
-            </A>
+            </a>
             <section class="student-coursework" aria-label={courseworkHeading(props.view)}>
               <Show when={props.view === "dueSoon"}>
                 <p>Next 7 days</p>
@@ -457,7 +462,9 @@ function StudentCourseworkPage(props: { readonly view: StudentCourseworkView }):
               <AssessmentList
                 assessments={visibleAssessments()}
                 course={current}
-                loading={assessments.loading || (props.view === "completed" && progress.loading)}
+                loading={
+                  assessments.loading() || (props.view === "completed" && progress.loading())
+                }
                 view={props.view}
                 completedAssessmentIds={completedAssessmentIds()}
                 onRefresh={refreshCoursework}

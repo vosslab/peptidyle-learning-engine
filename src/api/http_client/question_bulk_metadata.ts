@@ -64,8 +64,8 @@ export function createQuestionBulkMetadataClient(
       const canonicalIds = questionIds.map((questionId, index) =>
         decodeQuestionId(questionId, `request.questionIds[${index}]`),
       );
-      const orderedIds = [...canonicalIds].sort();
-      if (orderedIds.some((id, index) => id !== questionIds[index])) {
+      canonicalIds.sort();
+      if (canonicalIds.some((id, index) => id !== questionIds[index])) {
         throw new ApiProtocolError("Bulk metadata read Question IDs must use canonical order");
       }
       const response = await requestSameOrigin(

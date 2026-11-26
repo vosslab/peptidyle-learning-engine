@@ -1,7 +1,8 @@
 // route_access_boundary.tsx - fail-closed role boundary for executable product routes.
 
-import { A, useLocation } from "@solidjs/router";
-import { createMemo, onMount, Show, type Component, type JSX } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
+import { createMemo, onSettled, Show, type Component } from "solid-js";
 
 import { useSessionBootstrap } from "./auth/session_context";
 import { PageFrame } from "./components/page_frame/page_frame";
@@ -16,8 +17,8 @@ interface RouteAccessDeniedProps {
 }
 
 function RouteAccessDenied(props: RouteAccessDeniedProps): JSX.Element {
-  onMount(() => {
-    queueMicrotask(() => document.getElementById("main-content")?.focus());
+  onSettled(() => {
+    document.getElementById("main-content")?.focus();
   });
   return (
     <div role="alert" aria-atomic="true">
@@ -30,9 +31,9 @@ function RouteAccessDenied(props: RouteAccessDeniedProps): JSX.Element {
         <p>
           This page is not available to this account. Your available account tools remain available.
         </p>
-        <A class="primary-link" href="/">
+        <a class="primary-link" href="/">
           Return to courses
-        </A>
+        </a>
       </PageFrame>
     </div>
   );

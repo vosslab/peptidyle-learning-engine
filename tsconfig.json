@@ -1,11 +1,11 @@
 {
   "compilerOptions": {
-    "target": "es2020",
+    "target": "es2024",
     "module": "esnext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "strict": true,
     "noImplicitAny": true,
     "noUncheckedIndexedAccess": true,
@@ -22,7 +22,7 @@
     "isolatedModules": true,
     "esModuleInterop": true,
     "sourceMap": true,
-    "lib": ["es2020", "dom", "dom.iterable"]
+    "lib": ["es2024", "dom", "dom.iterable"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "generated/**/*.ts"],
   "exclude": ["node_modules", "dist", "dist_wasm", "target", "OTHER_REPOS"]

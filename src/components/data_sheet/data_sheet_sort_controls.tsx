@@ -1,4 +1,5 @@
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { selectChange } from "../controlled_form_change";
 import type { RecordField, RecordSort, RecordSortBinding } from "./data_sheet_fields";

@@ -2,7 +2,7 @@ import {
   UnsavedChangesGuard as SharedUnsavedChangesGuard,
   type UnsavedChangesGuardProps as SharedUnsavedChangesGuardProps,
 } from "../../components/unsaved_changes_guard";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 type UnsavedChangesGuardProps = Omit<SharedUnsavedChangesGuardProps, "copy">;
 

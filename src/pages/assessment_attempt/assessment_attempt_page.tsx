@@ -1,16 +1,8 @@
 // assessment_attempt_page.tsx - live one-question Student Assessment Attempt delivery.
 
-import { A, useNavigate, useParams } from "@solidjs/router";
-import {
-  createEffect,
-  createSignal,
-  ErrorBoundary,
-  on,
-  onCleanup,
-  onMount,
-  Show,
-  type JSX,
-} from "solid-js";
+import { useNavigate, useParams } from "@solidjs/router";
+import { createEffect, createSignal, Errored, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentResponse } from "../../../generated/api/StudentResponse";
 import type {
@@ -81,7 +73,6 @@ function AttemptExperience(props: {
   const [loadError, setLoadError] = createSignal<string | null>(null);
   const [response, setResponse] = createSignal<StudentResponse | null>(null);
   const [savedResponse, setSavedResponse] = createSignal<StudentResponse | null>(null);
-  const [responseValid, setResponseValid] = createSignal(false);
   const [saveState, setSaveState] = createSignal<SaveState>("idle");
   const [saveError, setSaveError] = createSignal<string | null>(null);
   const [submissionState, setSubmissionState] = createSignal<
@@ -106,6 +97,7 @@ function AttemptExperience(props: {
   let backendOwnedCapture: BackendOwnedCapture | undefined;
   let savedResponseRevision = 0;
   let navigating = false;
+  let submitting = false;
   let disposed = false;
   const questionDisplayClocks = new Map<number, QuestionDisplayDurationClock>();
 
@@ -156,14 +148,14 @@ function AttemptExperience(props: {
   const currentPosition = (): number | null => position();
   const isSubmitted = (): boolean => submissionState() === "submitted";
   const isExpired = (): boolean => remainingMilliseconds() === 0;
-  function currentResponseIsSaved(): boolean {
+  function currentResponseIsSaved(candidate = response()): boolean {
     const currentPresentation = presentation();
     return (
       saveState() === "saved" &&
       currentPresentation !== undefined &&
       currentPresentation.position === currentPosition() &&
       savedResponse() !== null &&
-      JSON.stringify(response()) === JSON.stringify(savedResponse())
+      JSON.stringify(candidate) === JSON.stringify(savedResponse())
     );
   }
 
@@ -176,7 +168,8 @@ function AttemptExperience(props: {
     return !isSubmitted() && !isExpired() && response() !== null && !currentResponseIsSaved();
   }
 
-  async function loadProgress(): Promise<void> {
+  async function loadProgress(): Promise<boolean> {
+    if (disposed) return false;
     progressRequest += 1;
     const request = progressRequest;
     setLoadError(null);
@@ -184,7 +177,7 @@ function AttemptExperience(props: {
       const next = await runtime.client.getStudentAssessmentAttemptProgress(
         props.context.assessmentAttemptId,
       );
-      if (request !== progressRequest) return;
+      if (request !== progressRequest) return false;
       const finalized =
         next.positions.length > 0 &&
         next.positions.every(
@@ -196,7 +189,7 @@ function AttemptExperience(props: {
         // Invalidate an in-flight timer result before finalized delivery hides the timer.
         timerRequest += 1;
         setPosition(null);
-        return;
+        return true;
       }
       const current = position();
       const preferred = next.recommendedPosition ?? next.positions[0]?.position ?? null;
@@ -204,9 +197,10 @@ function AttemptExperience(props: {
         setPosition(preferred);
       }
     } catch (error: unknown) {
-      if (request !== progressRequest) return;
+      if (request !== progressRequest) return false;
       setLoadError(errorMessage(error, "Could not load your Attempt."));
     }
+    return false;
   }
 
   async function loadPresentation(nextPosition: number): Promise<void> {
@@ -220,7 +214,6 @@ function AttemptExperience(props: {
     setResponse(null);
     setSavedResponse(null);
     savedResponseRevision = 0;
-    setResponseValid(false);
     setSaveState("idle");
     setSaveError(null);
     setLoadError(null);
@@ -236,7 +229,6 @@ function AttemptExperience(props: {
       if (next.savedResponse !== null) {
         responseEditGeneration = responseState.restore(nextPosition, next.savedResponse);
         setResponse(next.savedResponse);
-        setResponseValid(true);
         setSaveState("saved");
       }
       globalThis.requestAnimationFrame(resumeQuestionDisplayClock);
@@ -259,9 +251,9 @@ function AttemptExperience(props: {
     if (selected === null || presentation()?.position !== selected) return false;
     const active = responseState.current(selected);
     if (active === undefined) return response() === null;
-    if (currentResponseIsSaved()) return true;
     const current = active.response;
-    if (!active.valid || !responseValid()) {
+    if (currentResponseIsSaved(current)) return true;
+    if (!active.valid) {
       setSaveState("error");
       setSaveError("Complete the response format before saving it.");
       return false;
@@ -272,6 +264,8 @@ function AttemptExperience(props: {
       setSaveError(null);
       try {
         await checkpointQuestionDisplayDuration(false);
+        if (disposed || isSubmitted() || isExpired() || selected !== currentPosition())
+          return false;
         const acknowledgement = await runtime.client.saveStudentAssessmentAttemptResponse(
           props.context.assessmentAttemptId,
           selected,
@@ -316,8 +310,9 @@ function AttemptExperience(props: {
 
   async function activatePosition(nextPosition: number): Promise<void> {
     if (
+      disposed ||
       navigating ||
-      submissionState() === "submitting" ||
+      submitting ||
       nextPosition === currentPosition() ||
       isSubmitted() ||
       isExpired()
@@ -381,9 +376,9 @@ function AttemptExperience(props: {
   async function saveCurrentResponseBeforeAttemptSubmission(): Promise<boolean> {
     const selected = currentPosition();
     if (selected === null || presentation()?.position !== selected) return false;
-    if (currentResponseIsSaved()) return true;
     const active = responseState.current(selected);
-    const responseIsComplete = active !== undefined && active.valid && responseValid();
+    if (active !== undefined && currentResponseIsSaved(active.response)) return true;
+    const responseIsComplete = active?.valid === true;
     if (!responseIsComplete) {
       clearSaveTimer();
       const priorSave = activeSave;
@@ -400,16 +395,22 @@ function AttemptExperience(props: {
   }
 
   async function submitAttempt(): Promise<void> {
-    if (navigating || submissionState() === "submitting" || isSubmitted()) return;
-    await checkpointQuestionDisplayDuration(true);
+    if (disposed || navigating || submitting || isSubmitted()) return;
+    submitting = true;
     setSubmissionState("submitting");
     setSubmissionError(null);
     try {
+      await checkpointQuestionDisplayDuration(true);
+      if (disposed) return;
       const result = await saveCapturedBackendOwnedResponse(
         captureCurrentResponse,
         saveCurrentResponseBeforeAttemptSubmission,
-        () => runtime.client.submitStudentAssessmentAttempt(props.context.assessmentAttemptId),
+        async () => {
+          if (disposed) return false;
+          return runtime.client.submitStudentAssessmentAttempt(props.context.assessmentAttemptId);
+        },
       );
+      if (disposed) return;
       if (!result) {
         setSubmissionState("error");
         setSubmissionError(saveError() ?? "Response was not saved.");
@@ -423,11 +424,13 @@ function AttemptExperience(props: {
         state: assessmentAttemptRouteState(assessmentAttemptRouteId(result.assessmentAttemptId)),
       });
     } catch {
+      if (disposed) return;
       // A lost acknowledgement can follow a committed submission. Consult the
       // server before describing the outcome; retry remains idempotent.
       setSubmissionError("Checking whether your Attempt was submitted...");
-      await loadProgress();
-      if (isSubmitted()) {
+      const finalized = await loadProgress();
+      if (disposed) return;
+      if (finalized) {
         navigate(assessmentAttemptPath("review", props.context.course.id), {
           replace: true,
           state: assessmentAttemptRouteState(
@@ -440,6 +443,8 @@ function AttemptExperience(props: {
       setSubmissionError(
         "Submission could not be confirmed. Your saved responses are recorded. Retry Submit Attempt to check and finish.",
       );
+    } finally {
+      submitting = false;
     }
   }
 
@@ -453,7 +458,6 @@ function AttemptExperience(props: {
     clearSaveTimer();
     responseEditGeneration = responseState.edit(position, next);
     setResponse(next);
-    setResponseValid(false);
     setSaveState("idle");
     setSaveError(null);
     return responseEditGeneration;
@@ -468,8 +472,7 @@ function AttemptExperience(props: {
     if (!responseState.validate(position, next, editGeneration, validation.issues.length === 0))
       return;
     if (position !== currentPosition()) return;
-    setResponseValid(validation.issues.length === 0);
-    if (validation.issues.length === 0 && !currentResponseIsSaved()) {
+    if (validation.issues.length === 0 && !currentResponseIsSaved(next)) {
       const selected = currentPosition();
       if (selected !== null) {
         const generation = responseEditGeneration;
@@ -514,15 +517,17 @@ function AttemptExperience(props: {
   }
 
   async function refreshAfterExpiry(): Promise<void> {
-    if (isSubmitted() || expiryRefresh !== undefined) return expiryRefresh;
+    if (disposed || isSubmitted() || expiryRefresh !== undefined) return expiryRefresh;
     const refresh = (async (): Promise<void> => {
       try {
         const context = await runtime.client.getStudentAssessmentAttemptContext(
           props.context.assessmentAttemptId,
         );
+        if (disposed || isSubmitted()) return;
         setRemainingMilliseconds(context.timerRemainingMilliseconds);
         await loadProgress();
       } catch (error: unknown) {
+        if (disposed) return;
         setLoadError(
           `Time is up. Your saved responses are being submitted automatically: ${errorMessage(error, "The result will appear when submission finishes.")}`,
         );
@@ -535,13 +540,11 @@ function AttemptExperience(props: {
 
   // Loading reads progress while checkpointing the display clock. Those reads
   // must not make a save acknowledgement reload the mounted Question.
-  createEffect(
-    on(position, (selected) => {
-      if (selected !== null) void loadPresentation(selected);
-    }),
-  );
+  createEffect(position, (selected) => {
+    if (selected !== null) void loadPresentation(selected);
+  });
 
-  onMount(() => {
+  onSettled(() => {
     timerStartedAt = performance.now();
     void loadProgress();
     tickTimer();
@@ -556,7 +559,7 @@ function AttemptExperience(props: {
     const pageHidden = (): void => void checkpointQuestionDisplayDuration(true);
     document.addEventListener("visibilitychange", visibilityChanged);
     window.addEventListener("pagehide", pageHidden);
-    onCleanup(() => {
+    return (): void => {
       disposed = true;
       presentationRequest += 1;
       progressRequest += 1;
@@ -567,7 +570,7 @@ function AttemptExperience(props: {
       window.removeEventListener("pagehide", pageHidden);
       void checkpointQuestionDisplayDuration(true);
       clearSaveTimer();
-    });
+    };
   });
 
   const positions = (): ReadonlyArray<{
@@ -680,7 +683,7 @@ function AttemptExperience(props: {
           <Show when={!isSubmitted() && !isExpired()}>
             <article class="question-card">
               <div class="prompt-copy">
-                <ErrorBoundary fallback={<p class="inline-error">Question rendering failed.</p>}>
+                <Errored fallback={<p class="inline-error">Question rendering failed.</p>}>
                   <QuestionPresentationRenderer
                     presentation={currentPresentation.presentation}
                     questionImageUrl={(asset) =>
@@ -693,7 +696,7 @@ function AttemptExperience(props: {
                       )
                     }
                   />
-                </ErrorBoundary>
+                </Errored>
                 <Show
                   when={
                     currentPresentation.presentation.response.kind !== "backendOwned" &&
@@ -725,7 +728,7 @@ function AttemptExperience(props: {
                   position={currentPresentation.position}
                   registerBackendOwnedCapture={(capture) => {
                     backendOwnedCapture = capture;
-                    return () => {
+                    return (): void => {
                       if (backendOwnedCapture === capture) backendOwnedCapture = undefined;
                     };
                   }}
@@ -816,7 +819,7 @@ export function AssessmentAttemptPage(): JSX.Element {
                     <p>No Attempt is selected. Open the Course to choose an Assessment.</p>
                     <Show when={courseInstanceId()}>
                       {(course) => (
-                        <A href={`/student/courses/${course()}`}>Return to this Course</A>
+                        <a href={`/student/courses/${course()}`}>Return to this Course</a>
                       )}
                     </Show>
                   </>

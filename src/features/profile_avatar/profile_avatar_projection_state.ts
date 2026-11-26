@@ -1,5 +1,7 @@
 // profile_avatar_projection_state.ts - small browser-lifecycle primitives for self-avatar projections.
 
+import { createEffect, createSignal, type Accessor } from "solid-js";
+
 import type { ProfileAvatar } from "../../api/profile_avatar";
 
 /** Announces a server-confirmed self-avatar mutation to persistent projections. */
@@ -48,6 +50,47 @@ export function createProfileAvatarObjectUrlOwner(
       return activeUrl;
     },
     dispose: clear,
+  };
+}
+
+/** Loads and revokes a protected image independently of the Profile or Ribbon content. */
+export function createProfileAvatarImage(
+  profileImageId: Accessor<string | undefined>,
+  fetchImage: (profileImageId: string) => Promise<Blob>,
+): {
+  readonly url: Accessor<string | undefined>;
+  readonly failed: Accessor<boolean>;
+} {
+  const [image, setImage] = createSignal<
+    { readonly id: string; readonly url: string } | { readonly id: string; readonly url: undefined }
+  >();
+  const objectUrlOwner = createProfileAvatarObjectUrlOwner();
+  createEffect(profileImageId, (id) => {
+    setImage(undefined);
+    if (id === undefined) return;
+    let active = true;
+    void fetchImage(id).then(
+      (blob) => {
+        if (!active || profileImageId() !== id) return;
+        const url = objectUrlOwner.replace(blob);
+        if (url !== undefined) setImage({ id, url });
+      },
+      () => {
+        if (active && profileImageId() === id) setImage({ id, url: undefined });
+      },
+    );
+    return (): void => {
+      active = false;
+      objectUrlOwner.dispose();
+    };
+  });
+  const currentImage = (): ReturnType<typeof image> => {
+    const current = image();
+    return current?.id === profileImageId() ? current : undefined;
+  };
+  return {
+    url: () => currentImage()?.url,
+    failed: () => currentImage() !== undefined && currentImage()?.url === undefined,
   };
 }
 

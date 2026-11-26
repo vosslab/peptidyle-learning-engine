@@ -1,7 +1,7 @@
 // Student-owned current course index.
 
-import { A } from "@solidjs/router";
-import { createResource, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { LiveStudentCourseLandingSummary } from "../../api/live_student_course_landing";
 import { useApplicationApi } from "../../api/application_api";
@@ -30,15 +30,16 @@ function courseContent(course: LiveStudentCourseLandingSummary): RecordContent {
 /** Lists the signed-in Student's current Courses and invitations. */
 export function StudentCoursesPage(): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [courses, { refetch }] = createResource(async () =>
-    byStudentCourseNameThenId(await applicationApi.client.listLiveStudentCourses()),
+  const courses = createKeyedCollectionRead(
+    () => true,
+    async () => byStudentCourseNameThenId(await applicationApi.client.listLiveStudentCourses()),
   );
   const courseSearch = createLocalCompleteSearch(
     {
-      rows: courses,
-      loading: () => courses.loading,
-      error: (): unknown => courses.error,
-      refetchSource: refetch,
+      rows: courses.value,
+      loading: courses.loading,
+      error: courses.error,
+      refetchSource: courses.reload,
     },
     {
       fields: studentCourseFields,
@@ -52,9 +53,9 @@ export function StudentCoursesPage(): JSX.Element {
     <PageFrame
       routeSurface="studentCourses"
       actions={
-        <A class="quiet-link" href="/student/course-invitations">
+        <a class="quiet-link" href="/student/course-invitations">
           Course invitations
-        </A>
+        </a>
       }
     >
       <SearchBlock

@@ -401,7 +401,11 @@ def change_fixed_renderer(
 		if recover
 		else local_stack_control.compose.compose_argv(disposable.target, ["stop", service])
 	)
-	if runner.stream(argv, local_stack_control.disposable_stack_adapter.compose_environment(disposable), disposable.target.repo_root) != 0:
+	if runner.stream(
+		argv,
+		local_stack_control.disposable_stack_adapter.compose_environment(disposable),
+		disposable.target.repo_root,
+	) != 0:
 		raise local_stack_control.models.ControllerError("renderer lifecycle command failed")
 	after = local_stack_control.disposable_stack_adapter.require_current_resource_capability(runner, disposable)
 	changed = tuple(item for item in after.containers if item.service == service)

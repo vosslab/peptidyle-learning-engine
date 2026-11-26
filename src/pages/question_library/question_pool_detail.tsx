@@ -1,16 +1,8 @@
 // question_pool_detail.tsx - direct Library detail for one reusable published Question Pool.
 
-import { A, useNavigate } from "@solidjs/router";
-import {
-  For,
-  Show,
-  createEffect,
-  createResource,
-  createSignal,
-  onCleanup,
-  onMount,
-  type JSX,
-} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { useNavigate } from "@solidjs/router";
+import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 
 import type { QuestionPoolId } from "../../../generated/api/QuestionPoolId";
 import type { QuestionPoolMemberView } from "../../../generated/api/QuestionPoolMemberView";
@@ -39,6 +31,7 @@ import {
   poolMemberRowId,
   questionPoolMemberFields,
 } from "../../components/question_pool_member_fields";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 import { SearchBlock } from "../../components/search_block/search_block";
 import { SearchControls } from "../../components/search_block/search_controls";
 import { createLocalCompleteSearch } from "../../components/search_block/local_complete_search_state";
@@ -133,14 +126,12 @@ export function QuestionPoolDetail(props: { readonly poolId: QuestionPoolId }): 
   const publishRouteScopeLabels = usePublishRouteScopeLabels();
   const clearRouteScopeLabels = useClearRouteScopeLabels();
   let publication: ReturnType<typeof routeScopePublication> | undefined;
-  const [detail, { refetch }] = createResource(
+  const detail = createKeyedCollectionRead(
     () => props.poolId,
     (poolId) => applicationApi.client.getQuestionPool(poolId),
   );
-  const currentPool = (): QuestionPoolView | undefined => {
-    const pool = detail.latest;
-    return pool?.questionPoolId === props.poolId ? pool : undefined;
-  };
+  const currentPool = detail.value;
+  const refetch = detail.reload;
   const mayMutateLibrary = (): boolean => {
     const state = session.state();
     return state.kind === "authenticated" && state.session.account.userRole === "instructor";
@@ -164,25 +155,22 @@ export function QuestionPoolDetail(props: { readonly poolId: QuestionPoolId }): 
       )
     );
   };
-  function publishLoadedPoolTitle(): void {
+  const loadedTitle = (): string | undefined => currentPool()?.metadata.title;
+  function publishLoadedPoolTitle(title: string | undefined): void {
     if (publication === undefined) return;
-    const title = currentPool()?.metadata.title;
     if (title === undefined || title.length === 0) {
       clearRouteScopeLabels(publication);
       return;
     }
     publishRouteScopeLabels(publication, { libraryObjectTitle: title });
   }
-  onMount(() => {
-    publication = routeScopePublication();
-    publishLoadedPoolTitle();
+  onSettled(() => {
+    const owner = routeScopePublication();
+    publication = owner;
+    publishLoadedPoolTitle(loadedTitle());
+    return (): void => clearRouteScopeLabels(owner);
   });
-  createEffect(() => {
-    publishLoadedPoolTitle();
-  });
-  onCleanup(() => {
-    if (publication !== undefined) clearRouteScopeLabels(publication);
-  });
+  createEffect(loadedTitle, publishLoadedPoolTitle);
 
   /**
    * The read-only collection is deliberately mounted only for viewers. Pool
@@ -192,11 +180,11 @@ export function QuestionPoolDetail(props: { readonly poolId: QuestionPoolId }): 
     const memberSearch = createLocalCompleteSearch(
       {
         rows: () => {
-          const pool = detail();
+          const pool = currentPool();
           return pool === undefined ? undefined : pool.members.map(memberSearchRow);
         },
-        loading: () => detail.loading,
-        error: (): unknown => detail.error,
+        loading: detail.loading,
+        error: detail.error,
         refetchSource: refetch,
       },
       {
@@ -228,15 +216,15 @@ export function QuestionPoolDetail(props: { readonly poolId: QuestionPoolId }): 
 
   return (
     <PageFrame routeSurface="questionDetail">
-      <A class="quiet-link" href="/library/browse">
+      <a class="quiet-link" href="/library/browse">
         Return to Browse Question Library
-      </A>
-      <Show when={detail.loading}>
+      </a>
+      <Show when={detail.loading()}>
         <p class="loading-state" role="status">
           {currentPool() ? "Refreshing Question Pool..." : "Loading Question Pool..."}
         </p>
       </Show>
-      <Show when={detail.error !== undefined}>
+      <Show when={detail.error() !== undefined}>
         <section class="route-error" role="alert">
           <h2>{currentPool() ? "Question Pool refresh failed" : "Question Pool unavailable"}</h2>
           <p>
@@ -347,7 +335,7 @@ function QuestionPoolForkControl(props: { readonly poolId: QuestionPoolId }): JS
   const [forking, setForking] = createSignal(false);
   const [error, setError] = createSignal("");
   let disposed = false;
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
 
@@ -367,7 +355,7 @@ function QuestionPoolForkControl(props: { readonly poolId: QuestionPoolId }): JS
   }
 
   return (
-    <section aria-label="Fork this Question Pool" aria-busy={forking()}>
+    <section aria-label="Fork this Question Pool" aria-busy={forking() ? "true" : "false"}>
       <button type="button" disabled={forking()} onClick={() => void forkQuestionPool()}>
         {forking() ? "Forking Pool..." : error() ? "Retry Fork" : "Fork"}
       </button>

@@ -1,4 +1,5 @@
-import { For, Show, createEffect, type Accessor, type JSX } from "solid-js";
+import { For, Show, createEffect, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type {
   DataSheetMode,
@@ -37,7 +38,7 @@ function DataSheetModeControls(props: {
           <button
             class="quiet-action"
             type="button"
-            aria-pressed={props.mode() === option.id}
+            aria-pressed={props.mode() === option.id ? "true" : "false"}
             onClick={() => props.onChange(option.id)}
           >
             {option.label}
@@ -107,11 +108,14 @@ export function DataSheetControls<Row, SortKey extends string, FilterKey extends
   readonly loadedCount: number;
   readonly pagination?: RecordPageControlsProps;
 }): JSX.Element {
-  let options!: HTMLDetailsElement;
+  let options: HTMLDetailsElement | undefined;
   // Header filters use the same picker even when surrounding options are collapsed.
-  createEffect(() => {
-    if (props.presentation.openFilterKey() !== null) options.open = true;
-  });
+  createEffect(
+    () => props.presentation.openFilterKey(),
+    (key) => {
+      if (key !== null && options !== undefined) options.open = true;
+    },
+  );
   const tabular = (): boolean =>
     props.presentation.mode() === "compact" || props.presentation.mode() === "list";
   const filterCount = (): number =>

@@ -1,13 +1,7 @@
 // session_context.tsx - safe browser session bootstrap for the persistent shell.
 
-import {
-  createContext,
-  createSignal,
-  onMount,
-  useContext,
-  type Accessor,
-  type JSX,
-} from "solid-js";
+import { createContext, createSignal, onSettled, useContext, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { AuthenticatedSession } from "../api/contracts";
 
@@ -106,17 +100,13 @@ export function SessionProvider(props: SessionProviderProps): JSX.Element {
     props.logout,
     props.advanceSessionBoundary,
   );
-  onMount(() => {
+  onSettled(() => {
     void bootstrap.retry();
   });
-  return <SessionContext.Provider value={bootstrap}>{props.children}</SessionContext.Provider>;
+  return <SessionContext value={bootstrap}>{props.children}</SessionContext>;
 }
 
 /** Reads the shell-owned session state without making client authorization decisions. */
 export function useSessionBootstrap(): SessionBootstrap {
-  const bootstrap = useContext(SessionContext);
-  if (bootstrap === undefined) {
-    throw new Error("SessionProvider is missing from the application root");
-  }
-  return bootstrap;
+  return useContext(SessionContext);
 }

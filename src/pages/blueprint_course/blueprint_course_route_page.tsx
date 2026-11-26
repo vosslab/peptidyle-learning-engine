@@ -1,6 +1,6 @@
 // blueprint_course_route_page.tsx - route-owned composition boundary for the Blueprint Course list.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { PageFrame } from "../../components/page_frame/page_frame";
 
 import type { BlueprintCourseClient } from "../../api/blueprint_course";

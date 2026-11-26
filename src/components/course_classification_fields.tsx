@@ -1,5 +1,6 @@
 // Parent-filtered Course classification, with no inferred or preselected Discipline.
-import { batch, createEffect, createSignal, Show, type JSX } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CourseClassification } from "../../generated/api/CourseClassification";
 import { useApplicationApi } from "../api/application_api";
 import { AuthoringClassificationLevel } from "./authoring_classification_level";
@@ -27,12 +28,15 @@ export function CourseClassificationFields(props: {
   function tagsFromText(text: string): string[] {
     return text.split("\n").filter((tag) => tag !== "");
   }
-  createEffect(() => {
-    // Preserve typed blank lines while reflecting an explicit parent-owned reset.
-    if (JSON.stringify(props.value.tags) !== JSON.stringify(tagsFromText(tagsText()))) {
-      setTagsText(props.value.tags.join("\n"));
-    }
-  });
+  createEffect(
+    () => props.value.tags,
+    (tags) => {
+      // Preserve typed blank lines while reflecting an explicit parent-owned reset.
+      if (JSON.stringify(tags) !== JSON.stringify(tagsFromText(tagsText()))) {
+        setTagsText(tags.join("\n"));
+      }
+    },
+  );
   return (
     <fieldset class="course-classification-fields" disabled={props.disabled}>
       <legend>Course classification</legend>
@@ -95,10 +99,8 @@ export function CourseClassificationFields(props: {
           value={tagsText()}
           onInput={(event) => {
             const text = event.currentTarget.value;
-            batch(() => {
-              setTagsText(text);
-              props.onChange({ ...props.value, tags: tagsFromText(text) });
-            });
+            setTagsText(text);
+            props.onChange({ ...props.value, tags: tagsFromText(text) });
           }}
         />
       </label>

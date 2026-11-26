@@ -1,6 +1,7 @@
 // student_assessment_presentation.tsx - answer-free assessment landing surface.
 
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { StudentAssessmentDetail } from "../../generated/api/StudentAssessmentDetail";
 import type { StudentAssessmentProgress } from "../../generated/api/StudentAssessmentProgress";

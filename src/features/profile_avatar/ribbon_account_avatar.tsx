@@ -1,12 +1,14 @@
 // ribbon_account_avatar.tsx - role-neutral self-avatar projection for the persistent Ribbon.
 
-import { Show, createEffect, createResource, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { ApiClient } from "../../api/client";
+import type { ProfileAvatarView } from "../../api/profile_avatar";
 import { RibbonIcon } from "../../ribbon/ribbon_icon";
 import {
   PROFILE_AVATAR_CHANGED_EVENT,
-  createProfileAvatarObjectUrlOwner,
+  createProfileAvatarImage,
   dispatchProfileAvatarChanged,
   observeProfileAvatarChanges,
   profileAvatarProjectionState,
@@ -33,43 +35,41 @@ export interface RibbonAccountAvatarProps {
  * The self-only API remains the authority for both avatar state and protected image delivery.
  */
 export function RibbonAccountAvatar(props: RibbonAccountAvatarProps): JSX.Element {
-  const [avatar, { refetch }] = createResource(() => props.client.getProfileAvatar());
+  const [avatar, setAvatar] = createSignal<ProfileAvatarView>();
   const profileImageId = (): string | undefined => {
     const selected = avatar()?.avatar;
     return selected?.kind === "profileImage" ? selected.profileImageId : undefined;
   };
-  const [image] = createResource(profileImageId, (id) => props.client.fetchProfileAvatarImage(id));
-  const [imageUrl, setImageUrl] = createSignal<string>();
-  const objectUrlOwner = createProfileAvatarObjectUrlOwner();
+  const { url: imageUrl } = createProfileAvatarImage(profileImageId, (id) =>
+    props.client.fetchProfileAvatarImage(id),
+  );
 
-  function clearImageUrl(): void {
-    setImageUrl(objectUrlOwner.replace(undefined));
-  }
-
-  createEffect(() => {
-    if (image.loading || image.error !== undefined) {
-      clearImageUrl();
-      return;
+  onSettled(() => {
+    let revision = 0;
+    function loadAvatar(): void {
+      const request = ++revision;
+      void props.client.getProfileAvatar().then(
+        (view) => {
+          if (request === revision) setAvatar(view);
+        },
+        () => {
+          if (request === revision) setAvatar(undefined);
+        },
+      );
     }
-    const blob = image();
-    if (blob === undefined) {
-      clearImageUrl();
-      return;
-    }
-    setImageUrl(objectUrlOwner.replace(blob));
+    const stopObservingAvatarChanges = observeProfileAvatarChanges(window, loadAvatar);
+    loadAvatar();
+    return (): void => {
+      revision += 1;
+      stopObservingAvatarChanges();
+    };
   });
 
-  const stopObservingAvatarChanges = observeProfileAvatarChanges(window, () => void refetch());
-  onCleanup(() => {
-    stopObservingAvatarChanges();
-    objectUrlOwner.dispose();
-  });
-
-  const providedAvatar = (): JSX.Element | undefined => {
+  const providedAvatar = createMemo((): JSX.Element | undefined => {
     const selected = avatar()?.avatar;
     if (selected?.kind !== "provided") return undefined;
     return props.renderProvidedAvatar?.(selected.providedAvatarId);
-  };
+  });
   const selectedProvidedAvatarIsPending = (): boolean => {
     return (
       profileAvatarProjectionState(avatar()?.avatar, providedAvatar() !== undefined) ===
@@ -81,21 +81,16 @@ export function RibbonAccountAvatar(props: RibbonAccountAvatarProps): JSX.Elemen
     <Show
       when={imageUrl()}
       fallback={
-        <Show
-          when={providedAvatar()}
-          fallback={
-            <Show
-              when={selectedProvidedAvatarIsPending()}
-              fallback={<RibbonIcon glyph="circle-user" />}
-            >
-              <span aria-label="Selected provided avatar is awaiting its catalog" role="img">
-                ?
-              </span>
-            </Show>
-          }
-        >
-          {(renderedAvatar) => renderedAvatar()}
-        </Show>
+        providedAvatar() ?? (
+          <Show
+            when={selectedProvidedAvatarIsPending()}
+            fallback={<RibbonIcon glyph="circle-user" />}
+          >
+            <span aria-label="Selected provided avatar is awaiting its catalog" role="img">
+              ?
+            </span>
+          </Show>
+        )
       }
     >
       {(url) => <img src={url()} alt="" />}

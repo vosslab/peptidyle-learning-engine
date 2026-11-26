@@ -1,4 +1,5 @@
-import { createEffect, type JSX } from "solid-js";
+import { createEffect } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BlueprintChangeProposalSummaryView } from "../../../generated/api/BlueprintChangeProposalSummaryView";
 import type {
   BlueprintChangeProposalClient,
@@ -67,7 +68,7 @@ function proposalFields(
       sortKey: "created",
       value: (row) => row.createdAt,
       render: (row) => (
-        <time dateTime={new Date(row.createdAt).toISOString()}>
+        <time datetime={new Date(row.createdAt).toISOString()}>
           {formatDateTime(row.createdAt)}
         </time>
       ),
@@ -82,7 +83,7 @@ export function ProposalSearch(props: {
   readonly content: (row: BlueprintChangeProposalSummaryView) => RecordContent;
   readonly formatDateTime: (timestamp: number | Date) => string;
 }): JSX.Element {
-  const displayFields = proposalFields(props.formatDateTime);
+  const displayFields = proposalFields((timestamp) => props.formatDateTime(timestamp));
   const initialQuery: BlueprintProposalListQuery = {
     text: "",
     sort: "createdDescending",
@@ -104,7 +105,7 @@ export function ProposalSearch(props: {
     getText: (query) => query.text,
     setText: (query, text) => ({ ...query, text }),
     rowId: (row) => row.proposalId,
-    content: props.content,
+    content: (row) => props.content(row),
     fetchPage: async (query, requestedPage) => {
       const response =
         props.target === undefined
@@ -134,13 +135,11 @@ export function ProposalSearch(props: {
       })),
   };
   const state = createSearchState(definition, { runOnMount: true });
-  let previousTarget = props.target;
-  createEffect(() => {
-    const target = props.target;
-    if (target === previousTarget) return;
-    previousTarget = target;
-    void state.open(initialQuery);
-  });
+  createEffect(
+    () => props.target,
+    () => queueMicrotask(() => void state.open(initialQuery)),
+    { defer: true },
+  );
   const recordQuery: DataSheetQuery<ProposalSortKey, ProposalFilterKey> = {
     sort: {
       get value() {

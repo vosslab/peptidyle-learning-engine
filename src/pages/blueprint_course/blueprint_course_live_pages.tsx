@@ -1,7 +1,7 @@
 // blueprint_course_live_pages.tsx - production route composition for Blueprint Courses.
 
 import { useParams } from "@solidjs/router";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { createQuestionLibraryRepository } from "../../api/question_library_repository";
 import { useApplicationApi } from "../../api/application_api";

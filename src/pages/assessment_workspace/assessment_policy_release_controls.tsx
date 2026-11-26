@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
-import { For, Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 
 import type {
   AssessmentReleaseValidation,
@@ -61,12 +61,12 @@ export function AssessmentPolicyReleaseControls(
             Reload server state
           </button>
         </Show>
-        <A class="quiet-link" href={props.questionsPath}>
+        <a class="quiet-link" href={props.questionsPath}>
           Edit Questions
-        </A>
-        <A class="quiet-link" href={props.studentViewPath}>
+        </a>
+        <a class="quiet-link" href={props.studentViewPath}>
           Open Student View
-        </A>
+        </a>
       </p>
       <Show when={props.validation}>
         {(validation) => (
@@ -131,9 +131,9 @@ export function AssessmentPolicyReleaseControls(
               </ul>
             </Show>
             <Show when={!validation().canRelease}>
-              <A class="quiet-link" href={props.questionsPath}>
+              <a class="quiet-link" href={props.questionsPath}>
                 Review assessment Questions
-              </A>
+              </a>
             </Show>
           </section>
         )}

@@ -141,7 +141,9 @@ def question_renderer_version_path(directory: pathlib.Path) -> pathlib.Path:
 
 
 #============================================
-def write_question_renderer_version(directory: pathlib.Path, version: local_stack_control.models.QuestionRendererVersion) -> pathlib.Path:
+def write_question_renderer_version(
+	directory: pathlib.Path, version: local_stack_control.models.QuestionRendererVersion,
+) -> pathlib.Path:
 	"""Atomically replace the exact private Question Renderer Version."""
 	validate_renderer_reference(version.reference)
 	if OCI_ID.fullmatch(version.oci_id) is None:

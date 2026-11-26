@@ -1,4 +1,5 @@
-import { For, Show, type JSX } from "solid-js";
+import { For, Show, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { SearchStateController } from "./search_state";
 import type { SearchAppliedFilter } from "./search_definition";
@@ -37,8 +38,7 @@ export function SearchControls<Query, Row, FilterCounts>(
 
   return (
     <form
-      class="shared-search-controls"
-      classList={{ "shared-search-controls--initial": !searched() }}
+      class={["shared-search-controls", { "shared-search-controls--initial": !searched() }]}
       onSubmit={(event) => {
         event.preventDefault();
         if (props.onSubmit !== undefined) props.onSubmit();
@@ -49,7 +49,9 @@ export function SearchControls<Query, Row, FilterCounts>(
         {props.textLabel}
         <input
           type="search"
-          ref={(element) => (searchInput = element)}
+          ref={(element) => {
+            searchInput = element;
+          }}
           value={props.state.typedText()}
           placeholder={props.textPlaceholder}
           maxlength={props.maxlength}
@@ -82,7 +84,7 @@ export function SearchControls<Query, Row, FilterCounts>(
             void props.state.clear().then((cleared) => {
               if (!cleared) return;
               props.onClear?.();
-              queueMicrotask(() => searchInput?.focus());
+              onSettled(() => searchInput?.focus());
             });
           }}
         >

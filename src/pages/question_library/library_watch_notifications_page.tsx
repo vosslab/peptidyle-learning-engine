@@ -1,7 +1,7 @@
 // Private, searchable in-app Watch activity for the signed-in Instructor.
 
-import { A } from "@solidjs/router";
-import { Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import type {
   LibraryWatchEventKind,
@@ -126,7 +126,7 @@ function watchFields(
       sortKey: "occurredAt",
       value: (row) => row.occurredAt,
       render: (row) => (
-        <time dateTime={new Date(row.occurredAt).toISOString()}>
+        <time datetime={new Date(row.occurredAt).toISOString()}>
           {formatTimestamp()(row.occurredAt)}
         </time>
       ),
@@ -306,9 +306,9 @@ export function LibraryWatchNotificationsPage(): JSX.Element {
         }
       >
         <p>
-          <A class="primary-link" href="/library">
+          <a class="primary-link" href="/library">
             Open Question Library
-          </A>
+          </a>
         </p>
       </Show>
     </PageFrame>

@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  onSettled,
   untrack,
   type Accessor,
 } from "solid-js";
@@ -111,7 +112,7 @@ export function createSearchState<Query, Row, FilterCounts>(
   options: SearchStateOptions<Query, Row> = {},
 ): SearchStateController<Query, Row, FilterCounts> {
   const startingQuery = definition.cleanup(options.initialQuery ?? definition.initialQuery);
-  const [query, setQuery] = createSignal<Query>(startingQuery);
+  const [query, setQuery] = createSignal<Query>(() => startingQuery);
   const [baseState, setBaseState] = createSignal<SearchState<Row, FilterCounts>>(
     initialState<Row>(DEFAULT_PAGE_SIZE),
   );
@@ -389,42 +390,58 @@ export function createSearchState<Query, Row, FilterCounts>(
     return !disposed && pendingUpdaterRevision === replacementRevision + 1;
   }
 
+  const selectionMaximum = definition.selection?.maximum ?? 0;
+
   function selectId(id: string, selected: boolean): void {
     if (disposed) return;
-    const nextIds = new Set(selectedIds());
-    if (!selected) nextIds.delete(id);
-    else if (nextIds.has(id) || nextIds.size < (definition.selection?.maximum ?? 0))
-      nextIds.add(id);
-    setSelectedIds(nextIds);
+    setSelectedIds((current) => {
+      if (selected ? current.has(id) || current.size >= selectionMaximum : !current.has(id))
+        return current;
+      const nextIds = new Set(current);
+      if (selected) nextIds.add(id);
+      else nextIds.delete(id);
+      return nextIds;
+    });
   }
 
   function deselectIds(ids: ReadonlyArray<string>): void {
     if (disposed) return;
-    const nextIds = new Set(selectedIds());
-    for (const id of ids) nextIds.delete(id);
-    setSelectedIds(nextIds);
+    setSelectedIds((current) => {
+      const nextIds = new Set(current);
+      for (const id of ids) nextIds.delete(id);
+      return nextIds.size === current.size ? current : nextIds;
+    });
   }
 
-  createEffect(() => {
-    if (options.source?.error?.() !== undefined) return;
-    const rows = options.source?.rows();
-    if (rows === undefined) return;
-    untrack(() => {
-      const availableIds = new Set(rows.map(definition.rowId));
-      deselectIds([...selectedIds()].filter((id) => !availableIds.has(id)));
-      if (!sourceDelivered && baseState().kind === "initial") {
-        sourceDelivered = true;
-        const draft = hasTypedDraft() ? typedText() : undefined;
-        void open(query());
-        if (draft !== undefined) setTypedText(draft);
-      } else {
-        sourceDelivered = true;
-        void reloadCurrentPage();
-      }
-    });
-  });
+  createEffect(
+    () => (options.source?.error?.() === undefined ? options.source?.rows() : undefined),
+    (rows) =>
+      untrack(() => {
+        if (rows === undefined) return;
+        const availableIds = new Set(rows.map(definition.rowId));
+        setSelectedIds((current) => {
+          const retained = new Set([...current].filter((id) => availableIds.has(id)));
+          return retained.size === current.size ? current : retained;
+        });
+        if (!sourceDelivered && baseState().kind === "initial") {
+          sourceDelivered = true;
+          const draft = hasTypedDraft() ? typedText() : undefined;
+          void open(query());
+          if (draft !== undefined) setTypedText(draft);
+        } else {
+          sourceDelivered = true;
+          void reloadCurrentPage();
+        }
+      }),
+  );
 
-  if (options.runOnMount === true) void open(query());
+  if (options.runOnMount === true) {
+    onSettled(() =>
+      untrack(() => {
+        void open(startingQuery);
+      }),
+    );
+  }
   onCleanup(() => {
     disposed = true;
     requestNumber++;
@@ -460,7 +477,15 @@ export function createSearchState<Query, Row, FilterCounts>(
     select: (row, selected): void => selectId(definition.rowId(row), selected),
     selectLoaded: (): void => {
       if (disposed) return;
-      for (const row of baseState().rows) selectId(definition.rowId(row), true);
+      const ids = baseState().rows.map(definition.rowId);
+      setSelectedIds((current) => {
+        const nextIds = new Set(current);
+        for (const id of ids) {
+          if (nextIds.size >= selectionMaximum) break;
+          nextIds.add(id);
+        }
+        return nextIds.size === current.size ? current : nextIds;
+      });
     },
     clearSelection,
     deselectIds,

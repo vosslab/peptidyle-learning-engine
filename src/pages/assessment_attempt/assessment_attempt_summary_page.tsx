@@ -1,7 +1,8 @@
 // assessment_attempt_summary_page.tsx - bounded, server-projected Assessment Attempt history.
 
-import { A, useParams } from "@solidjs/router";
-import { createMemo, createSignal, Show, type JSX } from "solid-js";
+import { useParams } from "@solidjs/router";
+import { createMemo, createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { QuestionContentBlock } from "../../../generated/api/QuestionContentBlock";
 import type { StudentAssessmentAttemptHistory } from "../../api/assessment_attempt_history";
@@ -298,12 +299,12 @@ export function AssessmentAttemptHistoryContent(props: {
           }}
         />
       </section>
-      <A
+      <a
         class="quiet-link"
         href={`/courses/${props.history.course.id}/assessments/${props.history.assessment.id}`}
       >
         Return to {props.history.assessment.title}
-      </A>
+      </a>
     </PageFrame>
   );
 }
@@ -340,7 +341,7 @@ export function AssessmentAttemptSummaryPage(): JSX.Element {
                     <p>No Attempt is selected. Open the Course to choose an Assessment.</p>
                     <Show when={courseInstanceId()}>
                       {(course) => (
-                        <A href={`/student/courses/${course()}`}>Return to this Course</A>
+                        <a href={`/student/courses/${course()}`}>Return to this Course</a>
                       )}
                     </Show>
                   </>

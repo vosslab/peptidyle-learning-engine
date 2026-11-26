@@ -1,6 +1,7 @@
 // Browser-local QPM conversion followed by ordinary, sequential Draft saves.
 
-import { For, Show, createResource, createSignal, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { For, Show, createMemo, createSignal } from "solid-js";
 
 import type { FormatInfo, Warning } from "../../../assets/qpm_wasm/src/index.js";
 import { createPleQuestionJsonClient } from "../../features/ple_question_json_authoring/question_json_client";
@@ -22,7 +23,16 @@ async function loadQpm(): Promise<Qpm> {
 
 /** Imports supported banks into saved Drafts; existing preview/publication validate Native JSON. */
 export function QuestionImportScreen(props: { readonly onClose: () => void }): JSX.Element {
-  const [qpm] = createResource(loadQpm);
+  const importer = createMemo<
+    { kind: "loading" } | { kind: "error" } | { kind: "ready"; qpm: Qpm }
+  >(
+    () =>
+      loadQpm().then(
+        (qpm) => ({ kind: "ready" as const, qpm }),
+        () => ({ kind: "error" as const }),
+      ),
+    { loadingValue: { kind: "loading" } },
+  );
   const [file, setFile] = createSignal<File>();
   const [format, setFormat] = createSignal("");
   const [busy, setBusy] = createSignal(false);
@@ -31,24 +41,27 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
   const [results, setResults] = createSignal<ReadonlyArray<QuestionImportResult>>([]);
   const client = createQuestionDraftClient();
   const imageClient = createPleQuestionJsonClient();
-  const readableFormats = (): ReadonlyArray<FormatInfo> =>
-    qpm.state === "ready"
-      ? qpm()
-          .formats()
-          .formats.filter((item) => item.canRead)
+  function readableFormats(): ReadonlyArray<FormatInfo> {
+    const result = importer();
+    return result.kind === "ready"
+      ? result.qpm.formats().formats.filter((item) => item.canRead)
       : [];
+  }
 
   async function importQuestions(): Promise<void> {
     const selected = file();
-    if (busy() || selected === undefined || qpm.state !== "ready" || format() === "") return;
-    const converter = qpm();
+    const result = importer();
+    const selectedFormat = format();
+    if (busy() || selected === undefined || result.kind !== "ready" || selectedFormat === "")
+      return;
+    const converter = result.qpm;
     setBusy(true);
     setResults([]);
     setWarnings([]);
     setMessage("Converting question bank...");
     try {
       const converted = converter.convert({
-        inputFormat: format(),
+        inputFormat: selectedFormat,
         outputFormat: "ple_native_json",
         allowMixed: true,
         input: {
@@ -68,6 +81,7 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
       const items = converted.artifact.entries
         .filter((item) => /^item_[0-9]+\.json$/u.test(item.name))
         .sort((left, right) => left.name.localeCompare(right.name));
+      const imported: QuestionImportResult[] = [];
       for (const [index, item] of items.entries()) {
         setMessage(`Saving question ${index + 1} of ${items.length}...`);
         const result = await saveQuestionImportItem(
@@ -76,12 +90,13 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
           client,
           imageClient,
         );
-        setResults((previous) => [...previous, result]);
+        imported.push(result);
+        setResults([...imported]);
       }
       setMessage(
         items.length === 0
           ? "No questions were returned by the converter."
-          : `Import complete. ${results().filter((item) => item.href !== undefined).length} of ${items.length} questions saved as Drafts. ${results().filter((item) => item.status === "created").length} ready to preview.`,
+          : `Import complete. ${imported.filter((item) => item.href !== undefined).length} of ${items.length} questions saved as Drafts. ${imported.filter((item) => item.status === "created").length} ready to preview.`,
       );
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : "The question bank could not be read.");
@@ -94,7 +109,7 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
     <section class="question-draft-creation" aria-labelledby="question-import-heading">
       <h2
         id="question-import-heading"
-        tabIndex={-1}
+        tabindex={-1}
         ref={(element) => queueMicrotask(() => element.focus())}
       >
         Import questions
@@ -106,10 +121,10 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
       <p>
         Referenced images are saved with each Draft. Create HOTSPOT questions in the Draft editor.
       </p>
-      <Show when={qpm.loading}>
+      <Show when={importer().kind === "loading"}>
         <p role="status">Loading question importer...</p>
       </Show>
-      <Show when={qpm.error !== undefined}>
+      <Show when={importer().kind === "error"}>
         <p role="alert">The question importer could not be loaded. Close and open Import again.</p>
       </Show>
       <form
@@ -131,7 +146,7 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
           <span>Question bank format</span>
           <select
             value={format()}
-            disabled={busy() || qpm.loading}
+            disabled={busy() || importer().kind === "loading"}
             onChange={(event) => setFormat(event.currentTarget.value)}
           >
             <option value="">Choose a format</option>
@@ -145,11 +160,7 @@ export function QuestionImportScreen(props: { readonly onClose: () => void }): J
             class="primary-action"
             type="submit"
             disabled={
-              busy() ||
-              file() === undefined ||
-              format() === "" ||
-              qpm.loading ||
-              qpm.error !== undefined
+              busy() || file() === undefined || format() === "" || importer().kind !== "ready"
             }
           >
             {busy() ? "Importing..." : "Import into Drafts"}

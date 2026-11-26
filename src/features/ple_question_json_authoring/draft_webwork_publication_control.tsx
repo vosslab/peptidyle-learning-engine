@@ -1,5 +1,5 @@
-import { A } from "@solidjs/router";
-import { Show, batch, createEffect, createSignal, type Accessor, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show, createEffect, createSignal, type Accessor } from "solid-js";
 
 import type { QuestionSummary } from "../../../generated/api/QuestionSummary";
 import type { QuestionType } from "../../../generated/api/QuestionType";
@@ -59,15 +59,17 @@ export function DraftWebworkPublicationControl(
   const [publishedSummary, setPublishedSummary] = createSignal<QuestionSummary>();
   let authorshipInput: HTMLTextAreaElement | undefined;
 
-  createEffect(() => {
-    const authorshipText = props.authors().join("\n");
-    if (!reviewEdited()) {
-      setSelfAuthorPosition(null);
-      setAuthorshipText(authorshipText);
-      if (reviewBaseline().authorshipText !== authorshipText)
-        setReviewBaseline({ ...reviewBaseline(), authorshipText });
-    }
-  });
+  createEffect(
+    () => (!reviewEdited() ? props.authors().join("\n") : undefined),
+    (authorshipText) => {
+      if (authorshipText !== undefined) {
+        setSelfAuthorPosition(null);
+        setAuthorshipText(authorshipText);
+        if (reviewBaseline().authorshipText !== authorshipText)
+          setReviewBaseline({ ...reviewBaseline(), authorshipText });
+      }
+    },
+  );
 
   const reviewSnapshot = (): PublicationReviewSnapshot => ({
     authorshipText: authorshipText(),
@@ -82,24 +84,25 @@ export function DraftWebworkPublicationControl(
     isPublicationReviewDirty(reviewSnapshot(), reviewBaseline());
   function discardReviewChanges(): void {
     const baseline = reviewBaseline();
-    batch(() => {
-      setAuthorshipText(baseline.authorshipText);
-      setSelfAuthorPosition(baseline.selfAuthorPosition);
-      setDisciplineUuid(baseline.disciplineUuid);
-      setSubjectUuid(baseline.subjectUuid);
-      setTopicUuid(baseline.topicUuid);
-      setSubtopicUuid(baseline.subtopicUuid);
-      setReviewEdited(false);
-      setError("");
-    });
+    setAuthorshipText(baseline.authorshipText);
+    setSelfAuthorPosition(baseline.selfAuthorPosition);
+    setDisciplineUuid(baseline.disciplineUuid);
+    setSubjectUuid(baseline.subjectUuid);
+    setTopicUuid(baseline.topicUuid);
+    setSubtopicUuid(baseline.subtopicUuid);
+    setReviewEdited(false);
+    setError("");
   }
 
   const isLocked = (): boolean => publishing() || publishedSummary() !== undefined;
   const canReview = (): boolean =>
     canPublishWebworkDraft(props.isSaved(), props.questionType()) && !isLocked();
-  createEffect(() => {
-    if (!props.isSaved()) setReviewing(false);
-  });
+  createEffect(
+    () => props.isSaved(),
+    (saved) => {
+      if (!saved) setReviewing(false);
+    },
+  );
 
   async function publish(): Promise<void> {
     if (!canReview() || !reviewing()) return;
@@ -232,7 +235,7 @@ export function DraftWebworkPublicationControl(
               <strong>Published Revision:</strong>{" "}
               {summary.publishedQuestionRevisionTuple.revisionNumber}
             </p>
-            <A
+            <a
               class="primary-action"
               href={
                 buildRoutePath("questionDetail", { questionId: summary.questionId }) ??
@@ -240,7 +243,7 @@ export function DraftWebworkPublicationControl(
               }
             >
               Open published Question
-            </A>
+            </a>
           </section>
         )}
       </Show>

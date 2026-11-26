@@ -1,15 +1,15 @@
 // Instructor Student View: one server-authorized manifest and one selected Question read.
 
-import { A } from "@solidjs/router";
+import type { JSX } from "@solidjs/web";
 import {
   For,
   Match,
   Show,
   Switch,
+  createDeferred,
   createMemo,
-  createResource,
   createSignal,
-  type JSX,
+  isPending,
 } from "solid-js";
 
 import type { InstructorStudentView } from "../../../generated/api/InstructorStudentView";
@@ -40,6 +40,7 @@ interface StudentViewQuestion extends InstructorStudentViewQuestion {
 }
 
 type LoadResult<T> =
+  | { readonly kind: "loading" }
   | { readonly kind: "ready"; readonly value: T }
   | { readonly kind: "error"; readonly error: unknown };
 
@@ -126,7 +127,9 @@ function DeliveryPolicy(props: {
   readonly manifest: InstructorStudentView;
   readonly questionCount: number;
 }): JSX.Element {
-  const formatDateTime = createDisplayDateTimeFormatter(props.manifest.displayTimeZone);
+  const formatDateTime = createMemo(() =>
+    createDisplayDateTimeFormatter(props.manifest.displayTimeZone),
+  );
   return (
     <div class="student-view-assessment-summary">
       <Show when={props.manifest.instructions.length > 0}>
@@ -149,17 +152,19 @@ function DeliveryPolicy(props: {
           <div>
             <dt>Available</dt>
             <dd>
-              {formatAssessmentDeliveryTime(props.manifest.delivery.available_at, formatDateTime)}
+              {formatAssessmentDeliveryTime(props.manifest.delivery.available_at, formatDateTime())}
             </dd>
           </div>
           <div>
             <dt>Due</dt>
-            <dd>{formatAssessmentDeliveryTime(props.manifest.delivery.due_at, formatDateTime)}</dd>
+            <dd>
+              {formatAssessmentDeliveryTime(props.manifest.delivery.due_at, formatDateTime())}
+            </dd>
           </div>
           <div>
             <dt>Closes</dt>
             <dd>
-              {formatAssessmentDeliveryTime(props.manifest.delivery.closes_at, formatDateTime)}
+              {formatAssessmentDeliveryTime(props.manifest.delivery.closes_at, formatDateTime())}
             </dd>
           </div>
           <div>
@@ -235,8 +240,11 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
   const workspace = useAssessmentWorkspace();
   const applicationApi = useApplicationApi();
   const [selectedPosition, setSelectedPosition] = createSignal(1);
-  const [manifestLoad, { refetch: refetchManifest }] = createResource(
-    async (): Promise<LoadResult<InstructorStudentView>> => {
+  const [manifestRequest, setManifestRequest] = createSignal(0);
+  const [presentationRequest, setPresentationRequest] = createSignal(0);
+  const manifestLoad = createDeferred<LoadResult<InstructorStudentView>>(
+    async () => {
+      manifestRequest();
       try {
         const value = await applicationApi.client.getInstructorStudentView(
           workspace.courseInstanceId,
@@ -247,37 +255,66 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
         return { kind: "error", error };
       }
     },
+    { loadingValue: { kind: "loading" } },
   );
+  const manifestLoading = (): boolean =>
+    manifestLoad().kind === "loading" || isPending(manifestLoad);
   const manifest = createMemo(() => {
     const result = manifestLoad();
-    return result?.kind === "ready" ? result.value : undefined;
+    return result.kind === "ready" && !manifestLoading() ? result.value : undefined;
   });
   const manifestError = createMemo(() => {
     const result = manifestLoad();
-    return result?.kind === "error" ? result.error : undefined;
+    return result.kind === "error" ? result.error : undefined;
   });
   const questions = createMemo(() => flattenQuestions(manifest()?.entries ?? []));
   const selectedQuestion = createMemo(() =>
     questions().find((question) => question.position === selectedPosition()),
   );
-  const [presentation, { refetch: refetchPresentation }] = createResource(
-    selectedQuestion,
-    async (question) => {
+  const presentationLoad = createDeferred<
+    LoadResult<{
+      readonly question: StudentViewQuestion;
+      readonly presentation: StudentQuestionPresentation;
+    }>
+  >(
+    () => {
+      presentationRequest();
       const currentManifest = manifest();
-      if (currentManifest === undefined) throw new Error("Student View manifest is unavailable");
-      return applicationApi.client.getInstructorStudentViewQuestion(
-        workspace.courseInstanceId,
-        workspace.assessmentId,
-        question.authoredPosition,
-        question.publishedQuestionRevisionTuple,
-        currentManifest.assessmentEditNumber,
-      );
+      const question = selectedQuestion();
+      if (currentManifest === undefined || question === undefined) return { kind: "loading" };
+      return applicationApi.client
+        .getInstructorStudentViewQuestion(
+          workspace.courseInstanceId,
+          workspace.assessmentId,
+          question.authoredPosition,
+          question.publishedQuestionRevisionTuple,
+          currentManifest.assessmentEditNumber,
+        )
+        .then(
+          (presentation) => ({ kind: "ready", value: { question, presentation } }),
+          (error: unknown) => ({ kind: "error", error }),
+        );
     },
+    { loadingValue: { kind: "loading" } },
   );
+  const presentationLoading = (): boolean =>
+    presentationLoad().kind === "loading" || isPending(presentationLoad);
+  const presentationError = createMemo(() => {
+    const result = presentationLoad();
+    return result.kind === "error" ? result.error : undefined;
+  });
+  const presentation = createMemo(() => {
+    const result = presentationLoad();
+    return result.kind === "ready" ? result.value : undefined;
+  });
+
+  function refetchManifest(): void {
+    setManifestRequest((request) => request + 1);
+  }
 
   function reloadPreview(): void {
     setSelectedPosition(1);
-    void refetchManifest();
+    refetchManifest();
   }
 
   function selectPrevious(): void {
@@ -289,7 +326,7 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
   }
 
   function retryQuestion(): void {
-    void refetchPresentation();
+    setPresentationRequest((request) => request + 1);
   }
 
   const workspacePath = assessmentWorkspacePath(workspace.courseInstanceId, workspace.assessmentId);
@@ -301,18 +338,15 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
       routeSurface="assessmentWorkspace"
     >
       <PreviewCue />
-      <A class="quiet-link" href={workspacePath}>
+      <a class="quiet-link" href={workspacePath}>
         Return to assessment
-      </A>
+      </a>
       <Switch>
-        <Match when={manifestLoad.loading}>
+        <Match when={manifestLoading()}>
           <LoadingState label="Loading Student View..." />
         </Match>
         <Match when={manifestError() !== undefined}>
-          <ErrorState
-            unavailable={isUnavailable(manifestError())}
-            retry={() => void refetchManifest()}
-          />
+          <ErrorState unavailable={isUnavailable(manifestError())} retry={refetchManifest} />
         </Match>
         <Match when={manifest()}>
           {(readyManifest) => (
@@ -351,8 +385,10 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
                         {(question) => (
                           <button
                             type="button"
-                            class="quiet-action"
-                            classList={{ selected: question.position === selectedPosition() }}
+                            class={[
+                              "quiet-action",
+                              { selected: question.position === selectedPosition() },
+                            ]}
                             aria-current={
                               question.position === selectedPosition() ? "true" : undefined
                             }
@@ -365,80 +401,77 @@ export function AssessmentWorkspaceStudentViewPage(): JSX.Element {
                     </div>
                   </div>
                   <Switch>
-                    <Match when={presentation.loading && presentation.error === undefined}>
+                    <Match when={presentationLoading()}>
                       <LoadingState label="Loading Question preview..." />
                     </Match>
-                    <Match when={presentation.error !== undefined}>
+                    <Match when={presentationError() !== undefined}>
                       <section class="route-error" role="alert">
                         <h3>
-                          {presentation.error instanceof AssessmentConflictError
+                          {presentationError() instanceof AssessmentConflictError
                             ? "Preview is out of date"
-                            : isQuestionUnavailable(presentation.error)
+                            : isQuestionUnavailable(presentationError())
                               ? "Question unavailable in Student View"
                               : "Question preview could not load"}
                         </h3>
                         <p>
-                          {presentation.error instanceof AssessmentConflictError
+                          {presentationError() instanceof AssessmentConflictError
                             ? "The Assessment changed. Reload Student View before continuing."
-                            : isQuestionUnavailable(presentation.error)
+                            : isQuestionUnavailable(presentationError())
                               ? "This Question's answer-free presentation is not currently available in Student View."
                               : "Try loading this Question again."}
                         </p>
                         <button
                           class="primary-action"
                           type="button"
-                          onClick={
-                            presentation.error instanceof AssessmentConflictError
-                              ? reloadPreview
-                              : retryQuestion
-                          }
+                          onClick={() => {
+                            if (presentationError() instanceof AssessmentConflictError)
+                              reloadPreview();
+                            else retryQuestion();
+                          }}
                         >
-                          {presentation.error instanceof AssessmentConflictError
+                          {presentationError() instanceof AssessmentConflictError
                             ? "Reload current preview"
                             : "Retry Question"}
                         </button>
                       </section>
                     </Match>
                     <Match when={presentation()}>
-                      {(readyPresentation) => {
-                        const question = selectedQuestion();
-                        const usesDocument =
-                          readyPresentation().response.kind === "backendOwned" ||
-                          readyPresentation().authorContentDigest !== undefined;
-                        return question === undefined ? null : (
-                          <div class="student-view-question-preview">
-                            <Show
-                              when={usesDocument}
-                              fallback={
-                                <NativeQuestionPreview
-                                  presentation={readyPresentation()}
-                                  position={question.position}
-                                  questionImageUrl={(asset) =>
-                                    new URL(
-                                      applicationApi.client.questionImageUrl(
-                                        readyPresentation().publishedQuestionRevisionTuple,
-                                        asset.questionImageAssetId,
-                                      ),
-                                      globalThis.location.origin,
-                                    )
-                                  }
-                                />
-                              }
-                            >
-                              <PreviewDocument
-                                position={question.position}
-                                src={applicationApi.client.instructorStudentViewQuestionDocumentUrl(
-                                  workspace.courseInstanceId,
-                                  workspace.assessmentId,
-                                  question.authoredPosition,
-                                  question.publishedQuestionRevisionTuple,
-                                  readyManifest().assessmentEditNumber,
-                                )}
+                      {(ready) => (
+                        <div class="student-view-question-preview">
+                          <Show
+                            when={
+                              ready().presentation.response.kind === "backendOwned" ||
+                              ready().presentation.authorContentDigest !== undefined
+                            }
+                            fallback={
+                              <NativeQuestionPreview
+                                presentation={ready().presentation}
+                                position={ready().question.position}
+                                questionImageUrl={(asset) =>
+                                  new URL(
+                                    applicationApi.client.questionImageUrl(
+                                      ready().presentation.publishedQuestionRevisionTuple,
+                                      asset.questionImageAssetId,
+                                    ),
+                                    globalThis.location.origin,
+                                  )
+                                }
                               />
-                            </Show>
-                          </div>
-                        );
-                      }}
+                            }
+                          >
+                            <PreviewDocument
+                              position={ready().question.position}
+                              src={applicationApi.client.instructorStudentViewQuestionDocumentUrl(
+                                workspace.courseInstanceId,
+                                workspace.assessmentId,
+                                ready().question.authoredPosition,
+                                ready().question.publishedQuestionRevisionTuple,
+                                readyManifest().assessmentEditNumber,
+                              )}
+                            />
+                          </Show>
+                        </div>
+                      )}
                     </Match>
                   </Switch>
                   <div

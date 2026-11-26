@@ -1,6 +1,6 @@
 // compact_short_name_field.tsx - Instructor short-name entry with compact-navigation guidance.
 
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Short names stay available above about 16 characters.

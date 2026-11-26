@@ -4,12 +4,11 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  on,
   onCleanup,
-  onMount,
+  onSettled,
   type Accessor,
-  type JSX,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export interface UnsavedChangesGuardCopy {
   readonly heading: string;
@@ -192,20 +191,13 @@ export function UnsavedChangesGuard(props: UnsavedChangesGuardProps): JSX.Elemen
       if (disposed) return priorSave === true;
       if (!props.dirty()) return true;
       setSaveFailed(priorSave === false);
+      const { promise, resolve } = Promise.withResolvers<boolean>();
+      resolvePrompt = resolve;
       if (props.autoSaveOnLeave === true && priorSave !== false && props.save !== undefined) {
-        // The prompt exists before auto-save, but is shown only on failure.
-        const result = new Promise<boolean>((resolve) => {
-          resolvePrompt = resolve;
-        });
         await saveAndContinue();
-        if (resolvePrompt === undefined) return result;
-        setPromptVisible(true);
-        return result;
       }
-      return new Promise<boolean>((resolve) => {
-        resolvePrompt = resolve;
-        setPromptVisible(true);
-      });
+      if (resolvePrompt !== undefined) setPromptVisible(true);
+      return promise;
     })().finally(() => {
       decision = undefined;
     });
@@ -232,27 +224,25 @@ export function UnsavedChangesGuard(props: UnsavedChangesGuardProps): JSX.Elemen
   });
 
   createEffect(
-    on(
-      () => props.manualLeave?.requested(),
-      (requested) => {
-        if (!requested) return;
-        void decideLeave().then((proceed) => {
-          if (disposed || !props.manualLeave?.requested()) return;
-          props.manualLeave.clearRequest();
-          if (proceed) props.manualLeave.continue();
-        });
-      },
-    ),
+    () => props.manualLeave?.requested(),
+    (requested) => {
+      if (!requested) return;
+      void decideLeave().then((proceed) => {
+        if (disposed || !props.manualLeave?.requested()) return;
+        props.manualLeave.clearRequest();
+        if (proceed) props.manualLeave.continue();
+      });
+    },
   );
 
-  onMount(() => {
+  onSettled(() => {
     const warnBeforeUnload = (event: BeforeUnloadEvent): void => {
       if (!needsProtection()) return;
       event.preventDefault();
       event.returnValue = "";
     };
     window.addEventListener("beforeunload", warnBeforeUnload);
-    onCleanup(() => window.removeEventListener("beforeunload", warnBeforeUnload));
+    return (): void => window.removeEventListener("beforeunload", warnBeforeUnload);
   });
 
   return (

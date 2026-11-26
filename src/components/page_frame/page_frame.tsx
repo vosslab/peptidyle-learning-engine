@@ -1,6 +1,7 @@
 // page_frame.tsx - shared page layout and content composition.
 
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { useRouteContentLayout } from "../../ribbon/route_scope_context";
 import "./page_frame.css";
@@ -34,8 +35,7 @@ export function PageFrame(props: PageFrameProps): JSX.Element {
 
   return (
     <section
-      class="page-frame"
-      classList={{ "page-frame--full-width": contentLayout() === "fullWidth" }}
+      class={["page-frame", { "page-frame--full-width": contentLayout() === "fullWidth" }]}
       data-content-layout={contentLayout()}
       data-denied-route={props.deniedRoute}
       data-route-surface={props.routeSurface}

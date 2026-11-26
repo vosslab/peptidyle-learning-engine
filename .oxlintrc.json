@@ -2,6 +2,120 @@
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"extends": ["./oxlint.base.json"],
 	"options": {
-		"typeAware": true
-	}
+		"typeAware": true,
+		"denyWarnings": true,
+		"reportUnusedDisableDirectives": "warn"
+	},
+	"env": {
+		"node": true
+	},
+	// Oxlint does not inherit ignorePatterns from the shared configuration.
+	"ignorePatterns": [
+		"node_modules/",
+		"dist/",
+		"dist_*/",
+		"_temp*",
+		"/OTHER_REPOS/",
+		"/.venv/",
+		"/crates/",
+		"/target/",
+		"/dist_wasm/",
+		"/assets/qpm_wasm/",
+		"/containers/",
+		"/generated/wasm-export-check/",
+		"/assets/author-content-dependencies/rdkit/RDKit_minimal.js"
+	],
+	// Carry forward the prior correctness baseline without unrelated Oxlint default rules.
+	"rules": {
+		"no-array-constructor": "error",
+		"no-case-declarations": "error",
+		"no-empty": "error",
+		"no-fallthrough": "error",
+		"no-prototype-builtins": "error",
+		"no-regex-spaces": "error",
+		"no-undef": "error",
+		"no-unexpected-multiline": "error",
+		"no-useless-assignment": "error",
+		"preserve-caught-error": "error",
+		"promise/no-callback-in-promise": "off",
+		"typescript/ban-ts-comment": "error",
+		"typescript/no-empty-object-type": "error",
+		"typescript/no-meaningless-void-operator": "off",
+		"typescript/no-misused-spread": "off",
+		"typescript/no-namespace": "error",
+		"typescript/no-require-imports": "error",
+		"typescript/no-unnecessary-type-constraint": "error",
+		"typescript/no-unsafe-function-type": "error",
+		"typescript/no-useless-default-assignment": "off",
+		"typescript/require-array-sort-compare": "off",
+		"unicorn/no-useless-spread": "off",
+		"unicorn/prefer-string-starts-ends-with": "off"
+	},
+	"overrides": [
+		{
+			"files": ["**/*.{ts,tsx,mts,cts}"],
+			"env": {
+				"browser": true
+			},
+			"rules": {
+				"no-implicit-coercion": "warn",
+				"no-throw-literal": "off",
+				"no-undef": "off",
+				"prefer-rest-params": "error",
+				"prefer-spread": "error",
+				"typescript/await-thenable": "error",
+				"typescript/no-array-delete": "error",
+				"typescript/no-base-to-string": "error",
+				"typescript/no-duplicate-type-constituents": "error",
+				"typescript/no-for-in-array": "error",
+				"typescript/no-implied-eval": "error",
+				"typescript/no-misused-promises": "error",
+				"typescript/no-redundant-type-constituents": "error",
+				"typescript/no-unnecessary-type-assertion": "error",
+				"typescript/no-unsafe-argument": "error",
+				"typescript/no-unsafe-assignment": "error",
+				"typescript/no-unsafe-call": "error",
+				"typescript/no-unsafe-enum-comparison": "error",
+				"typescript/no-unsafe-member-access": "error",
+				"typescript/no-unsafe-return": "error",
+				"typescript/no-unsafe-unary-minus": "error",
+				"typescript/only-throw-error": "error",
+				"typescript/prefer-promise-reject-errors": "error",
+				"typescript/require-await": "error",
+				"typescript/restrict-plus-operands": "error",
+				"typescript/restrict-template-expressions": "error",
+				"typescript/unbound-method": "error"
+			}
+		},
+		{
+			// JavaScript uses the syntax gate. TypeScript rules apply to authored TS.
+			"files": ["**/*.{js,mjs,cjs}"],
+			"rules": {
+				"eqeqeq": "off",
+				"no-console": "off",
+				"no-implicit-coercion": "off",
+				"no-redeclare": "error",
+				"no-throw-literal": "off",
+				"no-var": "off",
+				"prefer-const": "off",
+				"typescript/await-thenable": "off",
+				"typescript/no-array-delete": "off",
+				"typescript/no-base-to-string": "off",
+				"typescript/no-duplicate-type-constituents": "off",
+				"typescript/no-floating-promises": "off",
+				"typescript/no-for-in-array": "off",
+				"typescript/no-implied-eval": "off",
+				"typescript/no-redundant-type-constituents": "off",
+				"typescript/no-unsafe-unary-minus": "off",
+				"typescript/restrict-template-expressions": "off",
+				"typescript/unbound-method": "off"
+			}
+		},
+		{
+			"files": ["tests/test_*.mjs", "src/public/ple_bridge.js"],
+			"env": {
+				"browser": true
+			}
+		}
+	]
 }

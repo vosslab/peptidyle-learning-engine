@@ -1,6 +1,7 @@
 // question_json_numeric_editor.tsx - compact private controls for one numeric accepted response.
 
-import { Show, type JSX } from "solid-js";
+import { type JSX } from "@solidjs/web";
+import { Show } from "solid-js";
 
 import {
   numericToleranceField,
@@ -73,7 +74,7 @@ export function PleQuestionJsonNumericEditor(
             step={field === "digits" ? "1" : "any"}
             value={value}
             disabled={props.disabled}
-            aria-invalid={errorFor(field) !== undefined}
+            aria-invalid={errorFor(field) !== undefined ? "true" : "false"}
             onInput={(event) =>
               props.onToleranceChange(
                 setNumericResponseToleranceValue(
@@ -112,7 +113,7 @@ export function PleQuestionJsonNumericEditor(
           inputmode="decimal"
           value={props.answerLiteral}
           disabled={props.disabled}
-          aria-invalid={errorFor("answer") !== undefined}
+          aria-invalid={errorFor("answer") !== undefined ? "true" : "false"}
           aria-describedby={
             errorFor("answer") === undefined ? undefined : "ple-question-json-numeric-answer-error"
           }
@@ -153,7 +154,7 @@ export function PleQuestionJsonNumericEditor(
           type="text"
           value={props.unit() ?? ""}
           disabled={props.disabled}
-          aria-invalid={errorFor("unit") !== undefined}
+          aria-invalid={errorFor("unit") !== undefined ? "true" : "false"}
           onInput={(event) =>
             props.onUnitChange(
               event.currentTarget.value.trim() === "" ? null : event.currentTarget.value,

@@ -1,6 +1,7 @@
 // blueprint_assessment_feedback_fields.tsx - reusable Student feedback disclosure controls.
 
-import { For, Show, type JSX } from "solid-js";
+import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { BlueprintAssessmentContentInput } from "../../../generated/api/BlueprintAssessmentContentInput";
 import type { StudentFeedbackReleaseRule } from "../../../generated/api/StudentFeedbackReleaseRule";

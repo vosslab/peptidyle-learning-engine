@@ -1,6 +1,7 @@
 // theme_chooser.tsx - shared five-color Theme selection cards.
 
-import { For, type Accessor, type JSX } from "solid-js";
+import { For, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { DisplayMode } from "../../generated/api/DisplayMode";
 import type { Theme } from "../../generated/api/Theme";

@@ -1,5 +1,6 @@
 // Small metadata-only editor; stale validators require an explicit current-state reload.
-import { createSignal, Show, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createSignal, Show, untrack } from "solid-js";
 import type { CourseClassification } from "../../generated/api/CourseClassification";
 import { ApiRequestError } from "../api/http_client/error";
 import { decodeCourseClassification } from "../api/decoders/course_classification";
@@ -21,8 +22,8 @@ export function CourseClassificationEditor(props: {
   }>;
 }): JSX.Element {
   const [editing, setEditing] = createSignal(false);
-  const [draft, setDraft] = createSignal<CourseClassificationDraft>(props.value);
-  const [editNumber, setEditNumber] = createSignal(props.editNumber);
+  const [draft, setDraft] = createSignal<CourseClassificationDraft>(untrack(() => props.value));
+  const [editNumber, setEditNumber] = createSignal(untrack(() => props.editNumber));
   const [busy, setBusy] = createSignal(false);
   const [stale, setStale] = createSignal(false);
   const [message, setMessage] = createSignal("");
@@ -101,7 +102,7 @@ export function CourseClassificationEditor(props: {
           ref={(element) => (editForm = element)}
           tabindex="-1"
           aria-label="Edit Course classification"
-          aria-busy={busy()}
+          aria-busy={busy() ? "true" : "false"}
           onSubmit={(event) => {
             event.preventDefault();
             void trackedSave.save();

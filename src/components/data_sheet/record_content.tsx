@@ -1,4 +1,5 @@
-import { For, Show, createMemo, type Accessor, type JSX } from "solid-js";
+import { For, Show, createMemo, type Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import { assessmentTypePresentation } from "../../assessment_type_presentation";
 import type { AssessmentType } from "../../../generated/api/AssessmentType";
@@ -94,7 +95,14 @@ function RecordFactView(props: { readonly fact: RecordFact }): JSX.Element {
         return <time datetime={props.fact.dateTime}>{props.fact.value}</time>;
       case "link":
         return (
-          <a href={props.fact.href} target="_blank" rel="noopener" onClick={props.fact.onFollow}>
+          <a
+            href={props.fact.href}
+            target="_blank"
+            rel="noopener"
+            onClick={(event) => {
+              if (props.fact.kind === "link") props.fact.onFollow?.(event);
+            }}
+          >
             {props.fact.label}
           </a>
         );
@@ -152,10 +160,12 @@ function RecordFactView(props: { readonly fact: RecordFact }): JSX.Element {
     props.fact.label !== undefined;
   return (
     <div
-      class="record-list__fact"
-      classList={{
-        "record-list__fact--course-classification": props.fact.kind === "courseClassification",
-      }}
+      class={[
+        "record-list__fact",
+        {
+          "record-list__fact--course-classification": props.fact.kind === "courseClassification",
+        },
+      ]}
     >
       <Show when={labeled}>
         <span class="record-list__fact-label">

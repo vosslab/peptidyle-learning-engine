@@ -1,6 +1,7 @@
 // Owner/Sysadmin editor for one ordinary Pool's complete exact tuple set.
 
-import { createMemo, Show, createEffect, createSignal, onCleanup, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createMemo, Show, createEffect, createSignal, onSettled } from "solid-js";
 
 import { MAX_QUESTION_POOL_ITEMS_PER_ASSESSMENT_ENTRY } from "../../generated/api/MAX_QUESTION_POOL_ITEMS_PER_ASSESSMENT_ENTRY";
 import type { QuestionPoolView } from "../../generated/api/QuestionPoolView";
@@ -61,7 +62,7 @@ export interface QuestionPoolMembersEditorProps {
 export function QuestionPoolMembersEditor(props: QuestionPoolMembersEditorProps): JSX.Element {
   const [draft, setDraft] = createSignal(createQuestionPoolMembersDraft(props.pool));
   let disposed = false;
-  onCleanup(() => {
+  onSettled(() => (): void => {
     disposed = true;
   });
   const [saving, setSaving] = createSignal(false);
@@ -132,14 +133,16 @@ export function QuestionPoolMembersEditor(props: QuestionPoolMembersEditorProps)
       content: memberContent,
     },
   );
-  createEffect(() => {
-    const pool = props.pool;
-    if (draft().questionPoolId !== pool.questionPoolId) {
-      setDraft(createQuestionPoolMembersDraft(pool));
-      setError(undefined);
-      setNotice(undefined);
-    }
-  });
+  createEffect(
+    () => props.pool,
+    (pool) => {
+      if (draft().questionPoolId !== pool.questionPoolId) {
+        setDraft(createQuestionPoolMembersDraft(pool));
+        setError(undefined);
+        setNotice(undefined);
+      }
+    },
+  );
   const eligibility = (): QuestionPickerEligibility => ({
     disciplineUuid: props.pool.metadata.disciplineUuid,
     subjectUuid: props.pool.metadata.subjectUuid,

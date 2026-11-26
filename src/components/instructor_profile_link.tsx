@@ -1,6 +1,7 @@
 // instructor_profile_link.tsx - public-within-PLE Instructor identity link and avatar.
 
-import { Show, createEffect, createResource, createSignal, onCleanup, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createEffect, createMemo, createSignal } from "solid-js";
 
 import { useApplicationApi } from "../api/application_api";
 import type { ProfileAvatar } from "../api/profile_avatar";
@@ -17,28 +18,31 @@ function InstructorAvatar(props: {
   const applicationApi = useApplicationApi();
   const profileImageId = (): string | undefined =>
     props.avatar?.kind === "profileImage" ? props.avatar.profileImageId : undefined;
-  const [image] = createResource(profileImageId, (id) =>
-    fetchSharedProfileAvatarImage(applicationApi.client, id),
+  const image = createMemo<{ readonly id: string; readonly blob: Blob } | undefined>(
+    async () => {
+      const id = profileImageId();
+      if (id === undefined) return undefined;
+      try {
+        return { id, blob: await fetchSharedProfileAvatarImage(applicationApi.client, id) };
+      } catch {
+        return undefined;
+      }
+    },
+    { loadingValue: undefined },
   );
   const [imageUrl, setImageUrl] = createSignal<string>();
-  let activeUrl: string | undefined;
 
-  function clearImageUrl(): void {
-    if (activeUrl !== undefined) URL.revokeObjectURL(activeUrl);
-    activeUrl = undefined;
-    setImageUrl(undefined);
-  }
-
-  createEffect(() => {
-    if (image.loading || image.error !== undefined || image() === undefined) {
-      clearImageUrl();
-      return;
-    }
-    clearImageUrl();
-    activeUrl = URL.createObjectURL(image()!);
-    setImageUrl(activeUrl);
-  });
-  onCleanup(clearImageUrl);
+  createEffect(
+    () => {
+      const loaded = image();
+      return loaded?.id === profileImageId() ? loaded?.blob : undefined;
+    },
+    (blob) => {
+      const url = blob === undefined ? undefined : URL.createObjectURL(blob);
+      setImageUrl(url);
+      return url === undefined ? undefined : (): void => URL.revokeObjectURL(url);
+    },
+  );
 
   return (
     <span class="instructor-profile-avatar">
@@ -71,15 +75,27 @@ export function InstructorProfileLink(props: {
   readonly avatar?: ProfileAvatar | null;
 }): JSX.Element {
   const applicationApi = useApplicationApi();
-  const [profile] = createResource(
-    () => (props.avatar === undefined ? props.accountId : undefined),
-    (accountId) => getSharedInstructorProfile(applicationApi.client, accountId),
+  const profile = createMemo(
+    async () => {
+      const accountId = props.accountId;
+      if (props.avatar !== undefined) return undefined;
+      try {
+        return {
+          accountId,
+          value: await getSharedInstructorProfile(applicationApi.client, accountId),
+        };
+      } catch {
+        return undefined;
+      }
+    },
+    { loadingValue: undefined },
   );
   const avatar = (): ProfileAvatar | null | undefined => {
     if (props.avatar !== undefined) return props.avatar;
-    if (profile.error !== undefined) return undefined;
-    return profile()?.avatar;
+    const loaded = profile();
+    return loaded?.accountId === props.accountId ? loaded.value?.avatar : undefined;
   };
+
   return (
     <a
       class="instructor-profile-link"

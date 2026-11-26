@@ -9,7 +9,8 @@ import {
   assessmentDurationOverrideMinutesError,
   assessmentDurationOverrideSecondsFromMinutesDraft,
 } from "../../assessment_duration";
-import { Show, createSignal, onCleanup, onMount, type JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal, onFlush, onSettled, untrack } from "solid-js";
 
 import type { LateWorkRule } from "../../../generated/api/LateWorkRule";
 import type {
@@ -20,6 +21,7 @@ import type {
 } from "../../api/assessment_release";
 import { useApplicationApi } from "../../api/application_api";
 import { PageFrame } from "../../components/page_frame/page_frame";
+import { UnsavedChangesGuard } from "../../components/unsaved_changes_guard";
 import { ApiRequestError } from "../../api/http_client/error";
 import { LiveAssessmentWorkspaceConflictError } from "../../api/http_client/assessment_release";
 import {
@@ -96,7 +98,8 @@ function optionalScheduleError(date: string, time: string, label: string): strin
 export function AssessmentWorkspacePoliciesPage(): JSX.Element {
   const workspace = useAssessmentWorkspace();
   const applicationApi = useApplicationApi();
-  const initial = workspace.assessment().workspace;
+  // Seed the local draft once; explicit reloads adopt the latest server state.
+  const initial = untrack(() => workspace.assessment().workspace);
   const [instructions, setInstructions] = createSignal(initial.instructions);
   const [dueDate, setDueDate] = createSignal(dueDateDraft(initial.dueAt));
   const [dueTime, setDueTime] = createSignal(dueTimeDraft(initial.dueAt));
@@ -130,7 +133,15 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
   const [confirmationTitle, setConfirmationTitle] = createSignal("");
   const [pointEditorActive, setPointEditorActive] = createSignal(false);
   let instructionSaveTimer: number | undefined;
-  let activeRequestSeq: number | undefined;
+  let activeSave: Promise<boolean> | undefined;
+  const instructionsDirty = (): boolean => {
+    const { lastAccepted, inFlightInput } = policyState();
+    const current = instructions();
+    return (
+      current !== lastAccepted.instructions ||
+      (inFlightInput !== undefined && current !== inFlightInput.instructions)
+    );
+  };
 
   function integer(value: string): number | null | undefined {
     if (value === "") return null;
@@ -188,15 +199,15 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
     if (error instanceof ApiRequestError && error.status === 422) return "rejected";
     return "failed";
   }
-  function startSave(state = policyState()): void {
+  function startSave(state: ReturnType<typeof policyState>): Promise<boolean> | undefined {
     const request = baseAssessmentPolicyRequest(state);
-    if (request === undefined || activeRequestSeq === request.seq) return;
-    activeRequestSeq = request.seq;
-    void (async (): Promise<void> => {
+    if (request === undefined || activeSave !== undefined) return activeSave;
+    activeSave = (async (): Promise<boolean> => {
+      let next: ReturnType<typeof policyState>;
       try {
         const saved = await workspace.saveBaseAssessmentPolicy(request.input);
         setReleaseValidation(undefined);
-        const next = baseAssessmentPolicySaveSucceeded(
+        next = baseAssessmentPolicySaveSucceeded(
           policyState(),
           request.seq,
           baseAssessmentPolicyInput(saved.workspace),
@@ -206,8 +217,6 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
         if (next.persistence === "saved") {
           setMessage("Assessment Properties saved. Future Attempts use the current values.");
         }
-        activeRequestSeq = undefined;
-        startSave(next);
       } catch (error: unknown) {
         const persistence = classifySaveError(error);
         const next = baseAssessmentPolicySaveError(policyState(), request.seq, persistence);
@@ -222,9 +231,13 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
         } else {
           setMessage("Assessment Properties were not saved. Retry with the current values.");
         }
-        activeRequestSeq = undefined;
+        return false;
+      } finally {
+        activeSave = undefined;
       }
+      return startSave(next) ?? true;
     })();
+    return activeSave;
   }
   function recordDraft(requestNow = true): void {
     const input = currentInput();
@@ -248,27 +261,30 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
     }
     const next = baseAssessmentPolicyDraftChanged(policyState(), input, true, requestNow);
     setPolicyState(next);
-    if (requestNow) startSave(next);
+    if (requestNow) void startSave(next);
   }
   function scheduleInstructionsSave(): void {
     if (instructionSaveTimer !== undefined) window.clearTimeout(instructionSaveTimer);
     recordDraft(false);
-    instructionSaveTimer = window.setTimeout(() => {
-      const next = baseAssessmentPolicyRetry(policyState(), currentInput() !== null);
-      setPolicyState(next);
-      startSave(next);
-    }, 600);
+    instructionSaveTimer = window.setTimeout(() => void saveInstructionsNow(), 600);
   }
-  function saveInstructionsNow(): void {
-    if (instructionSaveTimer !== undefined) window.clearTimeout(instructionSaveTimer);
+  async function saveInstructionsNow(): Promise<boolean> {
+    const debouncePending = instructionSaveTimer !== undefined;
+    window.clearTimeout(instructionSaveTimer);
+    instructionSaveTimer = undefined;
+    if (
+      !instructionsDirty() &&
+      (!debouncePending || allBaseAssessmentPolicyEditsPersisted(policyState()))
+    ) {
+      return true;
+    }
+    if (needsReload() || currentInput() === null) return false;
+    return (await retry()) ?? false;
+  }
+  function retry(): Promise<boolean> | undefined {
     const next = baseAssessmentPolicyRetry(policyState(), currentInput() !== null);
     setPolicyState(next);
-    startSave(next);
-  }
-  function retry(): void {
-    const next = baseAssessmentPolicyRetry(policyState(), currentInput() !== null);
-    setPolicyState(next);
-    startSave(next);
+    return startSave(next);
   }
   function adoptReloadedAssessment(current: LiveAssessmentWorkspace): void {
     setInstructions(current.instructions);
@@ -421,9 +437,11 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
       setBusy(false);
     }
   }
-  onMount(() => void loadUnreleaseImpact());
-  onCleanup(() => {
-    if (instructionSaveTimer !== undefined) window.clearTimeout(instructionSaveTimer);
+  onSettled(() => {
+    void loadUnreleaseImpact();
+    return (): void => {
+      if (instructionSaveTimer !== undefined) window.clearTimeout(instructionSaveTimer);
+    };
   });
   const questionsPath = assessmentWorkspacePath(
     workspace.courseInstanceId,
@@ -468,7 +486,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
       <fieldset
         class="assessment-workspace-policy-controls"
         disabled={busy() || pointEditorActive()}
-        aria-busy={busy() || policyState().persistence === "saving"}
+        aria-busy={busy() || policyState().persistence === "saving" ? "true" : "false"}
       >
         <legend>Assessment Properties</legend>
         <section class="assessment-editor-policy-panel">
@@ -480,9 +498,9 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               value={instructions()}
               onInput={(event) => {
                 setInstructions(event.currentTarget.value);
-                scheduleInstructionsSave();
+                onFlush(scheduleInstructionsSave);
               }}
-              onBlur={saveInstructionsNow}
+              onBlur={() => void saveInstructionsNow()}
             />
           </label>
           <div
@@ -497,6 +515,8 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 value={availableDate()}
                 aria-invalid={
                   optionalScheduleError(availableDate(), availableTime(), "available") !== ""
+                    ? "true"
+                    : "false"
                 }
                 aria-describedby={
                   optionalScheduleError(availableDate(), availableTime(), "available") === ""
@@ -505,7 +525,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 }
                 onInput={(event) => {
                   setAvailableDate(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -517,6 +537,8 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 value={availableTime()}
                 aria-invalid={
                   optionalScheduleError(availableDate(), availableTime(), "available") !== ""
+                    ? "true"
+                    : "false"
                 }
                 aria-describedby={
                   optionalScheduleError(availableDate(), availableTime(), "available") === ""
@@ -525,7 +547,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 }
                 onInput={(event) => {
                   setAvailableTime(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -546,7 +568,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 value={dueDate()}
                 onInput={(event) => {
                   setDueDate(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -558,7 +580,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 value={dueTime()}
                 onInput={(event) => {
                   setDueTime(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -569,7 +591,11 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               <input
                 type="date"
                 value={closesDate()}
-                aria-invalid={optionalScheduleError(closesDate(), closesTime(), "closing") !== ""}
+                aria-invalid={
+                  optionalScheduleError(closesDate(), closesTime(), "closing") !== ""
+                    ? "true"
+                    : "false"
+                }
                 aria-describedby={
                   optionalScheduleError(closesDate(), closesTime(), "closing") === ""
                     ? undefined
@@ -577,7 +603,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 }
                 onInput={(event) => {
                   setClosesDate(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -587,7 +613,11 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 type="time"
                 step="0.001"
                 value={closesTime()}
-                aria-invalid={optionalScheduleError(closesDate(), closesTime(), "closing") !== ""}
+                aria-invalid={
+                  optionalScheduleError(closesDate(), closesTime(), "closing") !== ""
+                    ? "true"
+                    : "false"
+                }
                 aria-describedby={
                   optionalScheduleError(closesDate(), closesTime(), "closing") === ""
                     ? undefined
@@ -595,7 +625,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
                 }
                 onInput={(event) => {
                   setClosesTime(event.currentTarget.value);
-                  recordDraft();
+                  onFlush(recordDraft);
                 }}
               />
             </label>
@@ -617,7 +647,9 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               step="1"
               inputmode="numeric"
               value={timeLimit()}
-              aria-invalid={assessmentDurationOverrideMinutesError(timeLimit()) !== undefined}
+              aria-invalid={
+                assessmentDurationOverrideMinutesError(timeLimit()) !== undefined ? "true" : "false"
+              }
               aria-describedby={
                 assessmentDurationOverrideMinutesError(timeLimit()) === undefined
                   ? undefined
@@ -625,7 +657,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               }
               onInput={(event) => {
                 setTimeLimit(event.currentTarget.value);
-                recordDraft();
+                onFlush(recordDraft);
               }}
             />
             <small>
@@ -660,7 +692,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               disabled={oneAttemptOnly}
               onInput={(event) => {
                 setAttemptLimit(event.currentTarget.value);
-                recordDraft();
+                onFlush(recordDraft);
               }}
             />
             <Show when={oneAttemptOnly}>
@@ -680,7 +712,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               value={lateWorkRule()}
               onChange={(event) => {
                 setLateWorkRule(event.currentTarget.value as LateWorkRule);
-                recordDraft();
+                onFlush(recordDraft);
               }}
             >
               <option value="reject">Reject late work</option>
@@ -694,7 +726,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               checked={activityRules().partialCreditEnabled}
               onChange={(event) => {
                 updatePartialCredit(event.currentTarget.checked);
-                recordDraft();
+                onFlush(recordDraft);
               }}
             />
             <span>Award partial credit</span>
@@ -710,7 +742,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
               checked={activityRules().assessmentQuestionOrderRule === "shuffled"}
               onChange={(event) => {
                 updateOrder(event.currentTarget.checked);
-                recordDraft();
+                onFlush(recordDraft);
               }}
             />
             <span>Randomize question order</span>
@@ -723,7 +755,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
           rules={feedbackRules()}
           onChange={(field, value) => {
             updateFeedback(field, value);
-            recordDraft();
+            onFlush(recordDraft);
           }}
         />
         <AssessmentPolicyReleaseControls
@@ -737,7 +769,7 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
           confirmationTitle={confirmationTitle()}
           questionsPath={questionsPath}
           studentViewPath={`${assessmentWorkspacePath(workspace.courseInstanceId, workspace.assessmentId)}/student-view`}
-          onRetry={retry}
+          onRetry={() => void retry()}
           onValidateRelease={validateRelease}
           onRelease={release}
           onReload={reload}
@@ -745,6 +777,17 @@ export function AssessmentWorkspacePoliciesPage(): JSX.Element {
           onUnrelease={unrelease}
         />
       </fieldset>
+      <UnsavedChangesGuard
+        dirty={instructionsDirty}
+        inFlightSave={() => (instructionsDirty() ? activeSave : undefined)}
+        save={saveInstructionsNow}
+        autoSaveOnLeave
+        copy={{
+          heading: "Save Assessment Properties?",
+          description: "Your latest Student instructions have not been saved.",
+          saveFailureMessage: "Assessment Properties were not saved. Try again or stay here.",
+        }}
+      />
       <AssessmentStudentTimeAccommodations
         ready={!busy() && !needsReload() && allBaseAssessmentPolicyEditsPersisted(policyState())}
       />

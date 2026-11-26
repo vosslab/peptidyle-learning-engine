@@ -95,7 +95,12 @@ def parse_args() -> argparse.Namespace:
 	parser.add_argument("-o", "--output", required=True, type=pathlib.Path, help="evidence directory")
 	parser.add_argument("--renderer-url", default="http://127.0.0.1:3111", help="private renderer origin")
 	parser.add_argument("--ple-origin", default=None, help="temporary PLE origin for rendered URLs")
-	parser.add_argument("--browser", action=argparse.BooleanOptionalAction, default=True, help="compare opaque-origin and same-origin iframe sandboxes")
+	parser.add_argument(
+		"--browser",
+		action=argparse.BooleanOptionalAction,
+		default=True,
+		help="compare opaque-origin and same-origin iframe sandboxes",
+	)
 	return parser.parse_args()
 
 
@@ -239,7 +244,9 @@ def document_checks(document: str, source: str, ple_origin: str, renderer_url: s
 
 
 # ============================================
-def grade_fields(base: list[tuple[str, str]], pairs: list[list[str]], envelope: dict, carry_state: bool) -> list[tuple[str, str]]:
+def grade_fields(
+	base: list[tuple[str, str]], pairs: list[list[str]], envelope: dict, carry_state: bool,
+) -> list[tuple[str, str]]:
 	"""Build exactly one grade request, optionally carrying renderer-issued state."""
 	fields = list(base)
 	fields.extend([("submitAnswers", "1"), ("answersSubmitted", "1")])
@@ -253,7 +260,9 @@ def grade_fields(base: list[tuple[str, str]], pairs: list[list[str]], envelope: 
 
 
 # ============================================
-def grade_results(renderer_url: str, base: list[tuple[str, str]], submissions: list[list[list[str]]], envelope: dict) -> list[dict]:
+def grade_results(
+	renderer_url: str, base: list[tuple[str, str]], submissions: list[list[list[str]]], envelope: dict,
+) -> list[dict]:
 	"""Record no-state and state-carrying one-grade-request results."""
 	results = []
 	for index, pairs in enumerate(submissions):
@@ -314,7 +323,8 @@ const { chromium } = require('PLAYWRIGHT_MODULE');
 const documentUrl = process.argv[2];
 const browser = await chromium.launch({ headless: true });
 const outcomes = [];
-for (const [name, sandbox] of [['opaque-origin', 'allow-scripts allow-forms'], ['same-origin', 'allow-scripts allow-forms allow-same-origin']]) {
+for (const [name, sandbox] of [['opaque-origin', 'allow-scripts allow-forms'], \
+['same-origin', 'allow-scripts allow-forms allow-same-origin']]) {
   const page = await browser.newPage();
   const errors = [];
   page.on('console', entry => { if (entry.type() === 'error') errors.push(entry.text()); });
@@ -334,10 +344,12 @@ for (const [name, sandbox] of [['opaque-origin', 'allow-scripts allow-forms'], [
   if (frame) {
     await frame.waitForLoadState('domcontentloaded').catch(() => {});
     controls = await frame.locator('input, select, textarea, button').count();
-    if (controls) { await frame.locator('input, select, textarea, button').first().focus().catch(() => {}); keyboard = true; }
+    if (controls) { await frame.locator('input, select, textarea, button').first().focus().catch(() => {}); \
+keyboard = true; }
     origin = await frame.evaluate(() => location.origin).catch(() => null);
   }
-  outcomes.push({ name, sandbox, csp: name === 'same-origin', frame_loaded: Boolean(frame), origin, controls, keyboard, console_errors: errors });
+  outcomes.push({ name, sandbox, csp: name === 'same-origin', frame_loaded: Boolean(frame), origin, controls, \
+keyboard, console_errors: errors });
   await page.close();
 }
 await browser.close();
@@ -449,7 +461,16 @@ class EvidenceHandler(http.server.SimpleHTTPRequestHandler):
 
 
 # ============================================
-def probe_one(source_path: pathlib.Path, seed: int, submissions: list[list[list[str]]], output_dir: pathlib.Path, renderer_url: str, ple_origin: str, browser: bool, document_url: str) -> dict:
+def probe_one(
+	source_path: pathlib.Path,
+	seed: int,
+	submissions: list[list[list[str]]],
+	output_dir: pathlib.Path,
+	renderer_url: str,
+	ple_origin: str,
+	browser: bool,
+	document_url: str,
+) -> dict:
 	"""Collect one-time renderer evidence for one explicit source and seed."""
 	source = source_path.read_text(encoding="utf-8")
 	base = render_fields(source, source_path.name, seed, ple_origin)

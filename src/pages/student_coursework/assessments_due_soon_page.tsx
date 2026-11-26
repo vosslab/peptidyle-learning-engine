@@ -1,7 +1,8 @@
 // assessments_due_soon_page.tsx - Instructor cross-Course Assessment deadline index.
 
-import { A } from "@solidjs/router";
-import { Show, createResource, type JSX } from "solid-js";
+import { Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { DueSoonAssessmentSummary } from "../../api/assessment_release";
 import { useApplicationApi } from "../../api/application_api";
@@ -65,17 +66,18 @@ export function AssessmentsDueSoonPage(): JSX.Element {
   const formatInAccountZone = useSelectedDisplayDateTimeFormatter();
   const formatDueTime = (dueAtMillis: number): string => formatInAccountZone()(dueAtMillis);
   const fields = assessmentsDueSoonSearchFields(formatDueTime);
-  const [assessments, { refetch }] = createResource(
+  const assessments = createKeyedCollectionRead(
+    () => true,
     async () => (await applicationApi.client.listAssessmentsDueSoon()).items,
   );
   const recordContent = (assessment: DueSoonAssessmentSummary): RecordContent =>
     dueSoonContent(formatDueTime)(assessment);
   const dueSoonSearch = createLocalCompleteSearch(
     {
-      rows: assessments,
-      loading: () => assessments.loading,
-      error: (): unknown => assessments.error,
-      refetchSource: refetch,
+      rows: assessments.value,
+      loading: assessments.loading,
+      error: assessments.error,
+      refetchSource: assessments.reload,
     },
     {
       fields,
@@ -112,12 +114,14 @@ export function AssessmentsDueSoonPage(): JSX.Element {
       />
       <Show
         when={
-          !assessments.loading && assessments.error === undefined && assessments()?.length === 0
+          !assessments.loading() &&
+          assessments.error() === undefined &&
+          assessments.value()?.length === 0
         }
       >
-        <A class="primary-link assessments-due-soon__empty-action" href="/instructor">
+        <a class="primary-link assessments-due-soon__empty-action" href="/instructor">
           Manage Coursework
-        </A>
+        </a>
       </Show>
     </PageFrame>
   );

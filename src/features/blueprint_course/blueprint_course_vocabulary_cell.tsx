@@ -1,5 +1,6 @@
 // Names for optional Blueprint classification columns, sharing each parent vocabulary request.
-import { createResource, type JSX } from "solid-js";
+import { createMemo } from "solid-js";
+import { Loading, type JSX } from "@solidjs/web";
 import type {
   ContentClassificationClient,
   ContentClassificationItem,
@@ -34,13 +35,10 @@ export function blueprintVocabularyCell(
     const parent = parentUuid;
     const selected = uuid;
     function Cell(): JSX.Element {
-      const [items] = createResource(
-        () => load(level, parent),
-        (pending) => pending,
-      );
+      const items = createMemo(() => load(level, parent).catch(() => []));
       const item = (): ContentClassificationItem | undefined =>
         items()?.find((candidate) => candidate.uuid === selected);
-      return <>{item()?.name ?? (items.loading ? "Loading..." : "Name unavailable")}</>;
+      return <Loading fallback="Loading...">{item()?.name ?? "Name unavailable"}</Loading>;
     }
     return <Cell />;
   };

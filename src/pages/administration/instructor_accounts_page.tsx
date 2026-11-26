@@ -1,6 +1,7 @@
 // Live Sysadmin Instructor Account workflow; it never renders Authentication Email.
 
-import { Show, createEffect, createSignal, type JSX } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type {
   InstructorAccountBrowse,
@@ -142,8 +143,7 @@ export function InstructorAccountsPage(): JSX.Element {
     {},
   );
   let openedForSession = false;
-  createEffect(() => {
-    const current = session.state();
+  createEffect(session.state, (current) => {
     if (
       !openedForSession &&
       current.kind === "authenticated" &&
@@ -227,7 +227,7 @@ export function InstructorAccountsPage(): JSX.Element {
 
   function findAccounts(): void {
     const query = searchState.typedText().trim();
-    if ([...query].length > 320 || /[\p{Cc}]/u.test(query)) {
+    if (Array.from(query).length > 320 || /[\p{Cc}]/u.test(query)) {
       setError("Enter a name or email within 320 characters.");
       return;
     }
@@ -247,9 +247,9 @@ export function InstructorAccountsPage(): JSX.Element {
     const setup = [firstName(), lastName(), affiliation()];
     if (
       setup.some((value) => !value.length || value !== value.trim() || /[\p{Cc}]/u.test(value)) ||
-      [...firstName()].length > 100 ||
-      [...lastName()].length > 100 ||
-      [...affiliation()].length > 300
+      Array.from(firstName()).length > 100 ||
+      Array.from(lastName()).length > 100 ||
+      Array.from(affiliation()).length > 300
     ) {
       setError("Enter a trimmed first name, last name, and affiliation.");
       return;
@@ -429,7 +429,7 @@ export function InstructorAccountsPage(): JSX.Element {
       />
       <form
         class="auth-panel"
-        aria-busy={creating()}
+        aria-busy={creating() ? "true" : "false"}
         novalidate
         onSubmit={(event) => void createAccount(event)}
       >

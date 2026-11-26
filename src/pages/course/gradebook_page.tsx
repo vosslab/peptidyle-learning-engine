@@ -1,7 +1,9 @@
 // gradebook_page.tsx - focused answer-free Instructor Gradebook.
 
 import { useParams } from "@solidjs/router";
-import { Show, createResource, createSignal, onCleanup, type JSX } from "solid-js";
+import { Show, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createKeyedCollectionRead } from "../../components/search_block/keyed_collection_read";
 
 import type { CourseInstanceId } from "../../../generated/api/CourseInstanceId";
 import type { CourseGradebookStudentWork, GradebookExportFormat } from "../../api/live_gradebook";
@@ -36,16 +38,16 @@ function gradebookContent(work: CourseGradebookStudentWork): RecordContent {
 
 function GradebookCoursePage(props: { readonly courseInstanceId: CourseInstanceId }): JSX.Element {
   const runtime = useApplicationApi();
-  const [studentWork, { refetch }] = createResource(
+  const studentWork = createKeyedCollectionRead(
     () => props.courseInstanceId,
     async (course) => (await runtime.client.getCourseGradebook(course)).studentWork,
   );
   const gradebookSearch = createLocalCompleteSearch(
     {
-      rows: studentWork,
-      loading: () => studentWork.loading,
-      error: (): unknown => studentWork.error,
-      refetchSource: refetch,
+      rows: studentWork.value,
+      loading: studentWork.loading,
+      error: studentWork.error,
+      refetchSource: studentWork.reload,
     },
     {
       fields: gradebookFields,
@@ -101,13 +103,19 @@ function GradebookCoursePage(props: { readonly courseInstanceId: CourseInstanceI
 
   return (
     <PageFrame routeSurface="gradebook">
-      <Show when={studentWork.state === "ready"}>
+      <Show
+        when={
+          !studentWork.loading() &&
+          studentWork.error() === undefined &&
+          studentWork.value() !== undefined
+        }
+      >
         <section class="gradebook-export" aria-label="Download point grades">
           <p>
             Export all Assessment points for this Course, including rows outside the current search
             or page. Handle Course weighting and percentages in your home LMS.
           </p>
-          <div class="gradebook-export-actions" aria-busy={downloading()}>
+          <div class="gradebook-export-actions" aria-busy={downloading() ? "true" : "false"}>
             <button type="button" disabled={downloading()} onClick={() => void download("csv")}>
               Download CSV
             </button>

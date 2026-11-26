@@ -1,6 +1,7 @@
 // profile_appearance.tsx - Account appearance controls shown on Profile.
 
-import { Match, Show, Switch, createEffect, createMemo, createSignal, type JSX } from "solid-js";
+import { Match, Show, Switch, createMemo, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import type { Theme } from "../../generated/api/Theme";
 import { useSessionBootstrap } from "../auth/session_context";
@@ -15,13 +16,9 @@ export function ProfileAppearance(): JSX.Element {
     return state.kind === "authenticated" && state.session.account.userRole === "instructor";
   });
   const savedTheme = createMemo<Theme>(() => appearance.settings()?.personalTheme ?? "grass");
-  const [selectedTheme, setSelectedTheme] = createSignal<Theme>("grass");
-  const [themeDirty, setThemeDirty] = createSignal(false);
+  const [themeDraft, setThemeDraft] = createSignal<Theme>();
+  const selectedTheme = (): Theme => themeDraft() ?? savedTheme();
   const [themeMessage, setThemeMessage] = createSignal<string>();
-  createEffect(() => {
-    const theme = savedTheme();
-    if (!themeDirty()) setSelectedTheme(theme);
-  });
   const canSaveTheme = createMemo(() => selectedTheme() !== savedTheme());
   const hasDisplayModePreference = createMemo(() => {
     const preference = appearance.settings()?.displayModePreference;
@@ -34,7 +31,7 @@ export function ProfileAppearance(): JSX.Element {
     setThemeMessage(undefined);
     try {
       await appearance.updatePersonalTheme(selectedTheme());
-      setThemeDirty(false);
+      setThemeDraft(undefined);
       setThemeMessage("Personal theme saved.");
     } catch {
       setThemeMessage("Personal theme could not save. Try again.");
@@ -72,7 +69,7 @@ export function ProfileAppearance(): JSX.Element {
           <Show when={isInstructor()}>
             <form
               class="profile-appearance-form"
-              aria-busy={appearance.busy()}
+              aria-busy={appearance.busy() ? "true" : "false"}
               onSubmit={(event) => void savePersonalTheme(event)}
             >
               <fieldset disabled={appearance.busy()}>
@@ -84,8 +81,7 @@ export function ProfileAppearance(): JSX.Element {
                   mode={() => appearance.appearance().mode}
                   disabled={appearance.busy}
                   onSelect={(theme) => {
-                    setSelectedTheme(theme);
-                    setThemeDirty(true);
+                    setThemeDraft(theme);
                     setThemeMessage(undefined);
                   }}
                 />
