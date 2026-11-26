@@ -15,30 +15,30 @@
 		"format:write": "npx prettier --write '**/*.{ts,tsx,mts,cts,js,mjs,cjs}' '!assets/author-content-dependencies/**'"
 	},
 	"dependencies": {
-		"@solidjs/router": ">=1.0.1",
-		"dompurify": ">=3.4.17",
-		"playwright": ">=1.65.0",
-		"solid-js": ">=1.9.18",
+		"@solidjs/router": ">=2.0.1",
+		"dompurify": ">=3.5.0",
+		"playwright": ">=1.65.1",
+		"solid-js": ">=2.0.4",
 		"temml": ">=0.14.0"
 	},
 	"devDependencies": {
 		"@eslint/js": ">=10.0.1",
 		"@fortawesome/free-solid-svg-icons": ">=7.3.1",
-		"@playwright/test": ">=1.65.0",
+		"@playwright/test": ">=1.65.1",
 		"@rdkit/rdkit": ">=2026.9.2",
-		"@types/node": ">=26.6.6",
-		"@typescript/native": "npm:typescript@>=7.0.1",
+		"@types/node": ">=26.6.11",
+		"@typescript/native": "npm:typescript@>=7.0.2",
 		"esbuild": ">=0.28.2",
 		"esbuild-plugin-solid": ">=0.6.0",
-		"eslint": ">=10.14.0",
+		"eslint": ">=10.15.0",
 		"globals": ">=17.14.0",
-		"prettier": ">=3.9.10",
+		"prettier": ">=3.10.1",
 		"tsx": ">=4.23.15",
 		"typescript": "npm:@typescript/typescript6@>=6.0.2",
-		"typescript-eslint": ">=8.72.1"
+		"typescript-eslint": ">=8.74.0"
 	},
 	"overrides": {
-		"minimatch": ">=11.0.5"
+		"minimatch": ">=11.0.9"
 	},
 	"allowScripts": {
 		"esbuild": true,
