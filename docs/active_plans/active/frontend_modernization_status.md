@@ -28,7 +28,7 @@ this modernization scope and expires before it can support a release decision.
 
 | Milestone | State | Dependency | Evidence |
 | --- | --- | --- | --- |
-| M01 | blocked | none | Fedora HTTPS is healthy. Public renderer blocks full BPW corpus seed |
+| M01 | blocked | none | Fedora HTTPS is healthy. Current PLE embed adapter blocks full BPW seed on stock renderer |
 | M02 | partial | M01 | lint, Wasm, and build baseline captured. Canonical old client build fails |
 | M03 | complete | M02 | parity delta and configuration decision recorded |
 | M04 | complete | M03 | candidate-wide check passes with no lint warnings |
@@ -258,7 +258,7 @@ this modernization scope and expires before it can support a release decision.
 - Owner: renderer and release lane.
 - Evidence: the Fedora stack reaches healthy HTTPS. Full seed publication is blocked by public
   renderer `a06111e`: it has no PLE `ple_embed`, every public branch lacks the template, no public
-  release or registry coordinate supplies it, and the sole visible checkout is clean. The compatible
+  release or registry coordinate supplies it, and the runner checkout was clean. The compatible
   historical configuration `296f4f4...` is from September. The separate 2026-10-13 revision
   `eada5de385c19296a06f1753659ac8dbb43e309c11bfd07d8cdf9d4bcb1b5660` was built from a modified,
   unpublished sibling. See
@@ -275,7 +275,10 @@ this modernization scope and expires before it can support a release decision.
   visual gates remain blocked. Task cleanup is complete: the runner receipt is
   `/Users/vosslab/nsh/PLE_M01_RUNNER/M01_RUNNER_RECEIPT.md`; only task-owned `ple-m01-lima` was
   stopped and deleted, the final Lima list is empty, and task containers and supervisors are absent.
-- Next: keep this plan active and nonarchived until the blocked external renderer contract changes.
+- Next: qualify the standard renderer API from PLE using the acceptance checks in
+  [WEBWORK_PG_RENDERER_API_USAGE.md](../../WEBWORK_PG_RENDERER_API_USAGE.md#renderer-independence).
+  Route the integration change to PLE. Track renderer packaging and PG upgrades independently.
+  Rerun the full BPW seed and connected gates after the PLE adapter passes the mixed-Assessment proof.
 
 ### M19 supplemental evidence - 2026-11-26
 

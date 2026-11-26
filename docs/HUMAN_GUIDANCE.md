@@ -1388,6 +1388,8 @@ PageFrame
 #### Supported Question Backends
 
 - WeBWorK is a PLE-managed Question Backend.
+- Keep PLE-specific content and integration in PLE. Keep the WeBWorK renderer independently
+  usable and update it for general WeBWorK needs.
 - The initial primary Question Backends are PLE-native JSON and WeBWorK.
 - iMathAS and H5P are desired secondary Question Backends governed by Deferred product behavior.
 - PLE-native Questions use the PLE Question Backend.

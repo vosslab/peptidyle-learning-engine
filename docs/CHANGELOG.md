@@ -12,6 +12,9 @@
 
 ### Fixes and Maintenance
 
+- Recorded that PLE owns its WeBWorK integration and the renderer stays independently usable.
+  Added standard API acceptance checks for replacing the current custom embed format.
+- Restored four archived ESLint audit links by pointing them to the historical Git revision.
 - Synchronized shared style guides, tests, and repository support files from the starter template.
 - Targeted ES2024 and adopted native `toSorted`, `Error` causes, and `Promise.withResolvers`
   for eligible sorting, error handling, and unsaved-change and capture coordination.

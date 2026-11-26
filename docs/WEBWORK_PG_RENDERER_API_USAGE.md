@@ -183,14 +183,43 @@ Withheld, foreign, unavailable, or wrong-backend positions return concealed
 sandboxed 503 HTML. Retry reloads authorized history and the frame, without
 save, submission, or grading. The transient document replaces no retained work.
 
-## Renderer fork and verification
+## Renderer independence
 
-The maintained renderer fork carries only the PLE functionality needed for
-this boundary: the additive `ple_embed` template, its format selection, the
-two generated-asset URL namespaces, and the static `/webwork2_files/` alias.
-Keep future renderer changes small and tied to a demonstrated functional need.
-Each fork change increases the merge surface for upstream WeBWorK renderer
-updates.
+The current adapter and renderer image use the custom `ple_embed` format
+described above. The target boundary keeps the embed document, bridge, styles,
+asset mediation, and disclosure policy in PLE. WeBWorK continues to render PG
+and PGML, supply the original controls, and evaluate responses. PLE calls the
+standard renderer API over its private service network. Renderer and PG
+dependency updates can proceed independently of this integration.
+
+Upstream renderer revision
+[`1134ffbb`](https://github.com/openwebwork/renderer/tree/1134ffbbf5e656148e579f424f70bcd9f1d15936)
+pins PG with [`parserUtils.pl`](https://github.com/openwebwork/pg/blob/4b3e564cf4e5a36807ca5a341734f8d604e8b77d/macros/parsers/parserUtils.pl).
+That pin includes the macro missing from the older runner image.
+An isolated Mojolicious compile of the stock JSON template with the formatter's
+stash rejected the missing `answerTemplate` variable.
+[JSON template](https://github.com/openwebwork/renderer/blob/1134ffbbf5e656148e579f424f70bcd9f1d15936/templates/RPCRenderFormats/default.json.ep#L22)
+and [formatter stash](https://github.com/openwebwork/renderer/blob/1134ffbbf5e656148e579f424f70bcd9f1d15936/lib/WeBWorK/FormatRenderedProblem.pm#L211-L239).
+
+The static document includes a renderer session token. The stock correct-answer
+request turns on Hints and Worked Solutions, which PLE discloses under separate
+controls. [Static template](https://github.com/openwebwork/renderer/blob/1134ffbbf5e656148e579f424f70bcd9f1d15936/templates/RPCRenderFormats/default.html.ep#L35-L52)
+and [disclosure flags](https://github.com/openwebwork/renderer/blob/1134ffbbf5e656148e579f424f70bcd9f1d15936/lib/WeBWorK/RenderProblem.pm#L195-L216).
+
+Qualify the replacement with a pinned, clean renderer and its PG dependency.
+Test normal issuance and grading through the standard static response envelope.
+Build the PLE document from bounded, validated output and keep renderer
+credentials and server-only fields private. Drive a single mixed PLE-native
+and WeBWorK Assessment through publication, issue, save, reload, and submission.
+Verify deterministic choices, original controls and assets, and immutable
+WeBWorK credit. Exercise withheld and authorized correct-answer review with a
+generated answer image and verify that its bytes are reachable only through
+authorized review. If the selected API couples correct answers with Hints and
+Worked Solutions, qualify an answer-only option with a standalone WeBWorK
+fixture. Independent agent review and automated behavior checks
+qualify the replacement before switching the stack image and adapter together.
+
+## Verification
 
 `devel/webwork_render_probe.py` is a development probe for a running renderer.
 It renders `ple_embed`, can send ordered form pairs for evaluation, records the
