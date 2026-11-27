@@ -17,6 +17,25 @@ command receipts remain at `/private/tmp/ple-frontend-lint-receipt.md` and
 The finished M17/M18 artifact is
 [frontend_modernization_wasm_evidence.md](frontend_modernization_wasm_evidence.md).
 
+## Stock renderer cutover ledger
+
+This manager-and-agent-only ledger removes the renderer dependency that blocked
+M01. Each row closes only on its stated automated behavior check and an
+independent agent assessment; module approval is not a human gate.
+
+| Work item | State | Automated acceptance |
+| --- | --- | --- |
+| Small stock runtime | accepted one-time | Unmodified renderer `1134ffbb` with PG `4b3e564` issued, replayed, graded, and reviewed through the production adapter |
+| Adapter body | accepted focused | Projected stock static output into the exact persisted PLE document and rejected token, base, and navigation leakage |
+| Private review images | accepted one-time | A generated review PNG was absent from issue and data-URL-only in review; public temporary-asset access remained denied |
+| Stack packaging | accepted focused | PLE-owned pinned image started privately with read-only UID 10001 runtime, health, and exact PGML proof |
+| Mixed connected proof | pending | Publish, issue, save, reload, submit, and review a mixed native/WeBWorK Assessment with original controls and immutable credit |
+| Full seeded gates | pending | Rerun the full BPW seed plus M01 and M19/M20 connected browser and release gates |
+
+Connected mixed-assessment proof and full seeded gates remain pending. Command
+receipts and agent assessments are added with the corresponding status change
+rather than inferred from implementation work.
+
 ## Traceability
 
 The public repository has zero tags, releases, and deployment artifacts. No earlier deployment has
@@ -28,7 +47,7 @@ this modernization scope and expires before it can support a release decision.
 
 | Milestone | State | Dependency | Evidence |
 | --- | --- | --- | --- |
-| M01 | blocked | none | Fedora HTTPS is healthy. Current PLE embed adapter blocks full BPW seed on stock renderer |
+| M01 | in progress | none | Fedora HTTPS is healthy. The historical custom-embed adapter blocked stock rendering; full stock seeded proof remains pending |
 | M02 | partial | M01 | lint, Wasm, and build baseline captured. Canonical old client build fails |
 | M03 | complete | M02 | parity delta and configuration decision recorded |
 | M04 | complete | M03 | candidate-wide check passes with no lint warnings |
@@ -50,6 +69,38 @@ this modernization scope and expires before it can support a release decision.
 | M20 | blocked | M19 | fast and DB component gates pass. Real browser gate is blocked |
 
 ## Evidence updates
+
+### Stock renderer cutover - partial - 2026-11-26
+
+- Owner: manager and stock-renderer lanes.
+- Commands: `npm run check`; `./check_rust.sh`; `source source_me.sh && python3 -m
+  pytest -q tests/test_webwork_renderer_packaging.py
+  tests/test_browser_suite_developer_socket_path.py`; and the packaged renderer's
+  `probe_render_api.sh --exercise`.
+- Evidence: `npm run check` passed types, typed lint, format, and 24 Node tests.
+  The adapter unit suite passed 18 tests, and the renderer-packaging and
+  browser-control socket tests passed seven. A one-time task-only Lima/Docker
+  smoke used the production `HttpWebworkRenderer` against unmodified official
+  renderer `1134ffbb` with PG `4b3e564`: PG issue, replay, right and wrong
+  grading, answer-only review, and the genetics pilot's matching and which-one
+  PGML all passed. Its generated PNG was absent from issue and was data-URL-only
+  in authorized review. The live packaged image used Ubuntu 24 and Node 24 as
+  UID 10001 with a read-only root and tmpfs, verified through both Compose mounts
+  and built-in configuration. The packaged runtime passed its full-credit
+  grading probe and issued all 282 discovered `.pg` and `.pgml` sources at
+  seed 1 from BPW `4d1b697`. The answer-review sweep passed 281 original
+  sources. `alpha_amino_acid_identification.pg` registers no answer with
+  stock PG and scores all four submitted choices zero. A corrected test copy
+  rendered four choices and passed right/wrong grading at five seeds and
+  answer review at seed 1. It replaces the malformed `BEGIN_TEXT` interpolations
+  with `TEXT(MODES(...))` for the cards and `ans_rule`, and removes malformed
+  bold markup around the PGML solution's answer label. The upstream file
+  still contains the original code. A one-time probe confirmed stock MathQuill
+  and RDKit in opaque Chromium, Firefox, and WebKit frames without page errors
+  or external asset requests.
+- Independent review: runtime proof is one-time evidence only; it does not
+  establish full-stack behavior or persisted credit.
+- Next: run the mixed connected and full seeded gates.
 
 ### M02 - partial - 2026-11-26
 

@@ -1,13 +1,14 @@
-//! Shared preparation for isolated WeBWorK preview and capture documents.
+//! Shared response policy for isolated WeBWorK documents.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use scraper::{Html, Selector};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
-const PREVIEW_DOCUMENT_CSP: &str = "sandbox allow-scripts; default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'";
+const OPAQUE_DOCUMENT_CSP: &str = "sandbox allow-scripts; default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'";
 const PARENT_TELEMETRY_SCRIPT_PATH: &str =
     "/api/webwork-assets/webwork2_files/js/apps/Problem/problem.";
+const RDKIT_SCRIPT_ROUTE: &str = "/api/author-content-dependencies/rdkit/RDKit_minimal.js";
 
 /// Renderer-owned HTML plus the response policy needed to execute its inline scripts.
 ///
@@ -23,8 +24,23 @@ pub(crate) struct PreparedPreviewDocument {
 /// Returns `None` if the known parent telemetry loader is malformed or ambiguous.
 pub(crate) fn prepare_preview_document(document: String) -> Option<PreparedPreviewDocument> {
     let html = without_preview_parent_telemetry(document)?;
-    let parsed = Html::parse_document(&html);
-    let scripts = Selector::parse("script:not([src])").ok()?;
+    let content_security_policy = opaque_document_csp(&html);
+
+    Some(PreparedPreviewDocument {
+        html,
+        content_security_policy,
+    })
+}
+
+/// Builds the response policy for a renderer document without changing its bytes.
+///
+/// The sandbox gives a document an opaque origin even when it is navigated directly.
+/// Inline hashes are derived from parsed script contents only; the original HTML is
+/// always delivered unchanged. The reviewed local RDKit runtime alone receives the
+/// WebAssembly compilation and Emscripten callback capability it needs.
+pub(crate) fn opaque_document_csp(document: &str) -> String {
+    let parsed = Html::parse_document(document);
+    let scripts = Selector::parse("script:not([src])").expect("valid static script selector");
     let hashes = parsed
         .select(&scripts)
         .filter(|script| is_executable_inline_script(script.value().attr("type")))
@@ -35,23 +51,37 @@ pub(crate) fn prepare_preview_document(document: String) -> Option<PreparedPrevi
         })
         .collect::<BTreeSet<_>>();
 
-    let content_security_policy = if hashes.is_empty() {
-        PREVIEW_DOCUMENT_CSP.to_owned()
+    let script_capabilities = if hashes.is_empty() {
+        "'self'".to_owned()
     } else {
-        PREVIEW_DOCUMENT_CSP.replacen(
-            "script-src 'self'",
-            &format!(
-                "script-src 'self' {}",
-                hashes.into_iter().collect::<Vec<_>>().join(" ")
-            ),
-            1,
+        format!(
+            "'self' {}",
+            hashes.into_iter().collect::<Vec<_>>().join(" ")
         )
     };
+    let script_capabilities = if has_reviewed_rdkit_script(&parsed) {
+        // RDKit's reviewed local Emscripten bundle creates callback wrappers with
+        // `new Function`. Keep this broader capability tied to that exact route;
+        // neither renderer-provided external URLs nor ordinary renderer documents
+        // receive it.
+        format!("{script_capabilities} 'wasm-unsafe-eval' 'unsafe-eval'")
+    } else {
+        script_capabilities
+    };
+    OPAQUE_DOCUMENT_CSP.replacen(
+        "script-src 'self'",
+        &format!("script-src {script_capabilities}"),
+        1,
+    )
+}
 
-    Some(PreparedPreviewDocument {
-        html,
-        content_security_policy,
-    })
+fn has_reviewed_rdkit_script(document: &Html) -> bool {
+    let Ok(scripts) = Selector::parse("script[src]") else {
+        return false;
+    };
+    document
+        .select(&scripts)
+        .any(|script| script.value().attr("src") == Some(RDKIT_SCRIPT_ROUTE))
 }
 
 fn is_executable_inline_script(script_type: Option<&str>) -> bool {
@@ -120,4 +150,36 @@ pub(crate) fn without_preview_parent_telemetry(mut document: String) -> Option<S
     }
     document.replace_range(start..source_end + CLOSE.len(), "");
     Some(document)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::opaque_document_csp;
+
+    #[test]
+    fn only_the_exact_local_rdkit_route_receives_eval_capabilities() {
+        let approved = opaque_document_csp(
+            "<script src=\"/api/author-content-dependencies/rdkit/RDKit_minimal.js\"></script>",
+        );
+        let external = opaque_document_csp(
+            "<script src=\"https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js\"></script>",
+        );
+        let near_match = opaque_document_csp(
+            "<script src=\"/api/author-content-dependencies/rdkit/RDKit_minimal.js?version=1\"></script>",
+        );
+
+        for capability in ["'wasm-unsafe-eval'", "'unsafe-eval'"] {
+            assert!(approved.contains(capability), "approved policy: {approved}");
+            assert!(
+                !external.contains(capability),
+                "external policy: {external}"
+            );
+            assert!(
+                !near_match.contains(capability),
+                "near-match policy: {near_match}"
+            );
+        }
+        assert!(approved.starts_with("sandbox allow-scripts;"));
+        assert!(!approved.contains("allow-same-origin"));
+    }
 }

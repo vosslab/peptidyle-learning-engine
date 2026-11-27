@@ -10,3 +10,18 @@ pub(super) const RESPONSE_KEYS: &[&str] = &[
     "renderedHTML",
     "resources",
 ];
+
+/// PG adds these private maps only for an instructor JSON response. They are
+/// validated at the transport boundary and never projected into a document.
+pub(super) const INSTRUCTOR_RESPONSE_KEYS: &[&str] = &[
+    "JWT",
+    "answers",
+    "debug",
+    "flags",
+    "inputs",
+    "pgcore",
+    "problem_result",
+    "problem_state",
+    "renderedHTML",
+    "resources",
+];

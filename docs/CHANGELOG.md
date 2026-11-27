@@ -14,6 +14,16 @@
 
 - Recorded that PLE owns its WeBWorK integration and the renderer stays independently usable.
   Added standard API acceptance checks for replacing the current custom embed format.
+- Made PLE's stock-renderer adapter the default source contract. Focused adapter,
+  asset-proxy, packaging, and Node checks passed; a one-time clean-renderer
+  smoke passed issue, replay, grading, answer-only review, protected generated
+  images, and representative genetics PGML. The packaged Ubuntu 24/Node 24
+  image runs as UID 10001 with a read-only root and tmpfs; it passed health and
+  an exact PGML matching render. All 282 discovered `.pg` and `.pgml` sources
+  issued at seed 1. Answer review passed 281 originals. The alpha-amino-acid
+  source registers no gradable answer, and a corrected test copy grades and
+  reviews successfully. Connected mixed-Assessment and full seeded qualification
+  remain pending.
 - Restored four archived ESLint audit links by pointing them to the historical Git revision.
 - Synchronized shared style guides, tests, and repository support files from the starter template.
 - Targeted ES2024 and adopted native `toSorted`, `Error` causes, and `Promise.withResolvers`

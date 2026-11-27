@@ -97,8 +97,9 @@ Podman does not assume Docker Hub. Image references in
 [containers/compose.yaml](../containers/compose.yaml) are fully qualified and use
 floating tags, including `docker.io/library/postgres:latest` and
 `docker.io/library/alpine:latest`. The gateway builds from `docker.io/library/caddy:latest`.
-The external renderer image is owned and built by the separate `webwork-pg-renderer`
-project; PLE records its resolved image configuration ID as runtime evidence.
+PLE builds its private renderer image from the pinned, unmodified upstream
+renderer and PG sources in `containers/Containerfile.webwork_renderer`; it
+records the resolved image configuration ID as runtime evidence.
 
 These references are not all runtime images. `postgres` and `identity-secret-init` run their specified external
 images. `minio` and `createbuckets` share `localhost/ple-object-storage:reviewed`,
@@ -110,13 +111,13 @@ executables with two Go workers; subsequent launches reuse the build cache.
 Startup preserves that cache rather than pruning it before each build. `api` builds the shared local application image from
 `containers/Containerfile.api`, and `worker` consumes that exact image;
 `gateway` is built locally from `containers/Containerfile.gateway` using the
-current official Caddy image. The `webwork-renderer` is an external-project image. Build-mode PLE
-startup reuses the tracked `localhost/pg-renderer:reviewed` selection or rebuilds
-it from the maintained sibling checkout when pruning removed it. PLE resolves that selected name to its OCI
-configuration ID, confirms the container runs that ID, and records both as
-Question Renderer Version. A published deployment can select a pullable
-`repository@sha256:<64-lowercase-hex>` value through the same configuration
-key.
+current official Caddy image. The `webwork-renderer` is built from PLE-owned
+packaging around the pinned upstream sources, not a sibling checkout. Build-mode
+PLE startup reuses the selected image or rebuilds it from that Containerfile.
+PLE resolves the selected name to its OCI configuration ID, confirms the
+container runs that ID, and records both as Question Renderer Version. A
+published deployment can select a pullable `repository@sha256:<64-lowercase-hex>`
+value through the same configuration key.
 
 ## PostgreSQL retained volumes
 

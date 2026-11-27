@@ -20,6 +20,7 @@ base64.workspace = true
 # This private-service client deliberately owns its HTTP dialect here rather
 # than leaking a renderer protocol into the adapter's shared contracts.
 reqwest = { version = "*", default-features = false, features = ["form", "json", "rustls"] }
+scraper.workspace = true
 tokio.workspace = true
 url = "*"
 tracing = "*"

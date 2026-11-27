@@ -15,8 +15,7 @@ LOCAL_REFERENCE = re.compile(r"^localhost/[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9][A-Za
 IMMUTABLE_REFERENCE = re.compile(r"^[a-z0-9][a-z0-9._/-]*@sha256:[0-9a-f]{64}$")
 OCI_ID = re.compile(r"^sha256:[0-9a-f]{64}$")
 QUESTION_RENDERER_VERSION_NAME = "question-renderer-version"
-LOCAL_REVIEWED_REFERENCE = "localhost/pg-renderer:reviewed"
-LOCAL_SOURCE_DIRECTORY_NAME = "webwork-pg-renderer"
+LOCAL_RENDERER_REFERENCE = "localhost/ple-webwork-renderer:upstream-1134ffbb"
 
 
 #============================================
@@ -62,6 +61,11 @@ def ensure_renderer_oci_id(
 	validate_renderer_reference(reference)
 	if not build:
 		return inspect_renderer_oci_id(runner, repo_root, reference, environment)
+	# The default local tag is mutable. Rebuild it for every explicit build so
+	# Containerfile and packaged-source changes cannot silently use a stale tag.
+	if reference == LOCAL_RENDERER_REFERENCE:
+		build_local_renderer(runner, repo_root, reference, environment)
+		return inspect_renderer_oci_id(runner, repo_root, reference, environment)
 	exists = runner.run(["podman", "image", "exists", reference], environment, repo_root)
 	if exists.returncode == 0:
 		return inspect_renderer_oci_id(runner, repo_root, reference, environment)
@@ -69,15 +73,12 @@ def ensure_renderer_oci_id(
 		raise local_stack_control.models.ControllerError(
 			"selected renderer image availability could not be determined"
 		)
-	if reference == LOCAL_REVIEWED_REFERENCE:
-		build_local_renderer(runner, repo_root, reference, environment)
-	else:
-		# ASVS 3.4.2: immutable digest validation occurs before a registry pull.
-		result = runner.stream(["podman", "pull", reference], environment, repo_root)
-		if result != 0:
-			raise local_stack_control.models.ControllerError(
-				"selected immutable renderer image could not be pulled"
-			)
+	# ASVS 3.4.2: immutable digest validation occurs before a registry pull.
+	result = runner.stream(["podman", "pull", reference], environment, repo_root)
+	if result != 0:
+		raise local_stack_control.models.ControllerError(
+			"selected immutable renderer image could not be pulled"
+		)
 	return inspect_renderer_oci_id(runner, repo_root, reference, environment)
 
 
@@ -88,26 +89,26 @@ def build_local_renderer(
 	reference: str,
 	environment: dict[str, str],
 ) -> None:
-	"""Build the reviewed local renderer image from its maintained sibling."""
-	source = repo_root.parent / LOCAL_SOURCE_DIRECTORY_NAME
-	dockerfile = source / "Dockerfile"
-	if source.is_symlink() or not source.is_dir() or not dockerfile.is_file():
+	"""Build the pinned upstream renderer from PLE-owned packaging."""
+	context = repo_root / "containers"
+	dockerfile = context / "Containerfile.webwork_renderer"
+	if dockerfile.is_symlink() or not dockerfile.is_file():
 		raise local_stack_control.models.ControllerError(
-			"reviewed renderer source checkout is unavailable beside the PLE repository"
+			"pinned upstream renderer Containerfile is unavailable"
 		)
-	# ASVS 13.3.2: the fixed sibling path and selected local tag form the complete
-	# build authority; private stack state and caller-provided build contexts stay out.
+	# PLE owns the packaging and pins the upstream revision. The small containers
+	# context excludes private stack state and any sibling renderer checkout.
 	result = runner.stream(
 		[
 			"podman", "build", "--tag", reference,
-			"--file", str(dockerfile), str(source),
+			"--file", str(dockerfile), str(context),
 		],
 		environment,
 		repo_root,
 	)
 	if result != 0:
 		raise local_stack_control.models.ControllerError(
-			"reviewed renderer image build failed"
+			"pinned upstream renderer image build failed"
 		)
 
 

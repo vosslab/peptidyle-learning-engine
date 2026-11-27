@@ -35,10 +35,10 @@ is in [TERMINOLOGY_CONTRACT.md](TERMINOLOGY_CONTRACT.md).
 ```
 
 `OTHER_REPOS/` contains reference snapshots. It is not a product source, runtime, or import path.
-The reviewed local WeBWorK renderer is the sibling
-`../webwork-pg-renderer/` checkout, built by Podman through
-[renderer.py](../local_stack_control/renderer.py); it is deliberately outside PLE's product
-tree.
+PLE owns the renderer packaging in
+`containers/Containerfile.webwork_renderer`, which fetches pinned unmodified
+upstream renderer and PG sources. The renderer implementation remains outside
+PLE's product tree.
 
 ## Schema and data
 
@@ -223,11 +223,11 @@ than editing them. Public-ID JSON fields are `id`. Question Pools use sibling
 `question_pool_id` / `question_pool_edit_number` on Blueprint stored content).
 Question Revision pins remain `{questionId, revisionNumber}`.
 
-`src/public/ple_bridge.js` is copied into the browser build. Same-origin Student
-documents transport an entire backend-owned form as ordered string pairs; opaque
-WeBWorK previews emit only their bounded resize record. `src/styles/ple_embed.css`
-supplies the generic iframe baseline; it contains no WeBWorK or control-type
-selectors.
+`src/public/ple_bridge.js` is copied into the browser build. Opaque Student
+documents transport an entire backend-owned form as ordered string pairs through
+the exact frame-source, null-origin capture protocol; opaque WeBWorK previews
+emit only their bounded resize record. `src/styles/ple_embed.css` supplies the
+generic iframe baseline; it contains no WeBWorK or control-type selectors.
 
 ## Local stack and deployment
 
@@ -242,7 +242,7 @@ local_stack_control/
 +- cli.py                        Typed local-stack command interface
 +- lifecycle.py                  Stack lifecycle coordination
 +- lifecycle_database.py         Database initialization and verification path
-+- renderer.py                   Reviewed sibling renderer selection and Podman build
++- renderer.py                   Pinned stock renderer selection and Podman build
 +- live_demo_seed.py             Local Live Demo environment and selector support
 +- browser_suite_developer.py    Browser-suite supervisor (lease owner, control socket)
 `- browser_suite_developer_start.py  Parent-side start: progress heartbeat, stall detection

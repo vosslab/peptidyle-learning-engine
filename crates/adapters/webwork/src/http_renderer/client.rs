@@ -1,8 +1,7 @@
 //! Private HTTP transport for the standalone PG renderer.
 //!
-//! This boundary validates the renderer envelope and forwards opaque backend
-//! documents and form pairs. It deliberately has no PG-control or HTML
-//! projection vocabulary.
+//! This boundary validates the renderer envelope and builds PLE's sealed
+//! document from stock renderer markup and assets.
 
 use std::time::Duration;
 
@@ -14,7 +13,7 @@ use serde::de::{self, MapAccess, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use serde_json::{Map, Value};
 
-use super::response_shape::RESPONSE_KEYS;
+use super::response_shape::{INSTRUCTOR_RESPONSE_KEYS, RESPONSE_KEYS};
 use crate::renderer_contract::{
     GradeRequest, RenderRequest, RenderedWebworkQuestion, RendererFailure, ResumeRenderRequest,
     WebworkRenderer,
@@ -135,11 +134,7 @@ impl HttpWebworkRenderer {
         request: RenderRequest<'_>,
     ) -> Result<super::diagnostics::WebworkSourceDiagnostics, RendererFailure> {
         validate_render_request(request)?;
-        let mut fields = super::protocol::render_fields(
-            request,
-            &self.settings.ple_origin,
-            &self.settings.ple_asset_base,
-        );
+        let mut fields = super::protocol::render_fields(request);
         for (name, value) in &mut fields {
             if name == "outputFormat" {
                 *value = "debug".into();
@@ -204,16 +199,9 @@ impl WebworkRenderer for HttpWebworkRenderer {
     ) -> Result<RenderedWebworkQuestion, RendererFailure> {
         validate_render_request(request)?;
         let value = self
-            .rpc(
-                super::protocol::render_fields(
-                    request,
-                    &self.settings.ple_origin,
-                    &self.settings.ple_asset_base,
-                ),
-                request.seed,
-            )
+            .rpc(super::protocol::render_fields(request), request.seed)
             .await?;
-        let document = validate_render_rpc(value)?;
+        let document = self.project_document(&value).await?;
         Ok(RenderedWebworkQuestion::from_document(
             document,
             self.settings.expected_renderer.clone(),
@@ -231,13 +219,11 @@ impl WebworkRenderer for HttpWebworkRenderer {
             seed: request.seed,
         };
         validate_render_request(render_request)?;
-        let mut fields = super::protocol::render_fields(
-            render_request,
-            &self.settings.ple_origin,
-            &self.settings.ple_asset_base,
-        );
+        let mut fields = super::protocol::render_fields(render_request);
         fields.extend(decode_response_pairs(request.response_payload)?);
-        let document = validate_render_rpc(self.rpc(fields, request.seed).await?)?;
+        let document = self
+            .project_document(&self.rpc(fields, request.seed).await?)
+            .await?;
         Ok(RenderedWebworkQuestion::from_document(
             document,
             self.settings.expected_renderer.clone(),
@@ -252,17 +238,21 @@ impl WebworkRenderer for HttpWebworkRenderer {
             return Err(bad("answer review requires a published Question Revision"));
         }
         validate_render_request(request)?;
-        let value = self
+        let student_value = self
+            .rpc(super::protocol::render_fields(request), request.seed)
+            .await?;
+        let answer_value = self
             .rpc(
-                super::protocol::answer_review_fields(
-                    request,
-                    &self.settings.ple_origin,
-                    &self.settings.ple_asset_base,
-                ),
+                super::protocol::instructor_answer_fields(request),
                 request.seed,
             )
             .await?;
-        let document = validate_answer_review_rpc(value)?;
+        let instructor_jwts = validated_instructor(&answer_value)?;
+        require_matching_answer_order(&student_value, &answer_value)?;
+        let answer_markup = super::answer_review::answer_markup(&answer_value)?;
+        let document = self
+            .project_answer_review(&student_value, &answer_markup, &instructor_jwts)
+            .await?;
         Ok(RenderedWebworkQuestion::from_document(
             document,
             self.settings.expected_renderer.clone(),
@@ -282,20 +272,67 @@ impl WebworkRenderer for HttpWebworkRenderer {
         if request.lifecycle_state.as_deref().is_some() {
             return Err(bad("WeBWorK uses stateless grading"));
         }
-        let mut fields = super::protocol::render_fields(
-            RenderRequest {
-                pg_source: request.pg_source,
-                pg_path: request.pg_path,
-                published_question_revision_tuple: request.published_question_revision_tuple,
-                seed: request.seed,
-            },
-            &self.settings.ple_origin,
-            &self.settings.ple_asset_base,
-        );
+        let mut fields = super::protocol::render_fields(RenderRequest {
+            pg_source: request.pg_source,
+            pg_path: request.pg_path,
+            published_question_revision_tuple: request.published_question_revision_tuple,
+            seed: request.seed,
+        });
         fields.extend(decode_response_pairs(request.response_payload)?);
         fields.push(("submitAnswers".into(), "1".into()));
         let score = validate_grade_rpc(self.rpc(fields, request.seed).await?)?;
         super::grade::score(score)
+    }
+}
+
+impl HttpWebworkRenderer {
+    async fn project_document(&self, value: &Value) -> Result<Vec<u8>, RendererFailure> {
+        let validated = validated_render(value)?;
+        let document = super::stock_document::project(
+            validated.html,
+            &self.settings.base_uri,
+            &self.settings.ple_origin,
+            &self.settings.ple_asset_base,
+        )?;
+        let document = super::generated_assets::inline_generated_images(
+            &self.client,
+            &self.settings.base_uri,
+            document,
+        )
+        .await?;
+        reject_reflected_private_jwts(&document, &validated.private_jwts)?;
+        if document.len() > self.settings.max_response_bytes {
+            return Err(RendererFailure::ResourceExhausted);
+        }
+        Ok(document.into_bytes())
+    }
+
+    async fn project_answer_review(
+        &self,
+        value: &Value,
+        answer_markup: &str,
+        instructor_jwts: &[&str; 3],
+    ) -> Result<Vec<u8>, RendererFailure> {
+        let validated = validated_review(value)?;
+        let document = super::stock_document::project_answer_review(
+            validated.html,
+            answer_markup,
+            &self.settings.base_uri,
+            &self.settings.ple_origin,
+            &self.settings.ple_asset_base,
+        )?;
+        let document = super::generated_assets::inline_generated_images(
+            &self.client,
+            &self.settings.base_uri,
+            document,
+        )
+        .await?;
+        reject_reflected_private_jwts(&document, &validated.private_jwts)?;
+        reject_reflected_private_jwts(&document, instructor_jwts)?;
+        if document.len() > self.settings.max_response_bytes {
+            return Err(RendererFailure::ResourceExhausted);
+        }
+        Ok(document.into_bytes())
     }
 }
 
@@ -317,11 +354,17 @@ fn validate_render_request(request: RenderRequest<'_>) -> Result<(), RendererFai
     Ok(())
 }
 
-fn validate_render_rpc(value: Value) -> Result<Vec<u8>, RendererFailure> {
+struct ValidatedRender<'a> {
+    html: &'a str,
+    private_jwts: [&'a str; 3],
+}
+
+fn validated_render(value: &Value) -> Result<ValidatedRender<'_>, RendererFailure> {
     let object = value
         .as_object()
         .ok_or_else(|| bad("renderer JSON is not an object"))?;
     validate_response_shape(object)?;
+    validate_renderer_error(value)?;
     let private_jwts = validate_private_jwt_values(
         object
             .get("JWT")
@@ -336,20 +379,60 @@ fn validate_render_rpc(value: Value) -> Result<Vec<u8>, RendererFailure> {
     if html.len() > DEFAULT_MAX_RESPONSE_BYTES {
         return Err(bad("renderer HTML exceeds the supported bound"));
     }
-    reject_reflected_private_jwts(html, &private_jwts)?;
-    Ok(html.as_bytes().to_vec())
+    Ok(ValidatedRender { html, private_jwts })
 }
 
-fn validate_answer_review_rpc(value: Value) -> Result<Vec<u8>, RendererFailure> {
+fn validated_review(value: &Value) -> Result<ValidatedRender<'_>, RendererFailure> {
     // ASVS 16.5.1-16.5.3: PG diagnostics must never become protected review HTML.
+    validated_render(value)
+}
+
+fn validated_instructor(value: &Value) -> Result<[&str; 3], RendererFailure> {
+    let object = value
+        .as_object()
+        .ok_or_else(|| bad("renderer JSON is not an object"))?;
+    validate_instructor_response_shape(object)?;
+    validate_renderer_error(value)?;
+    let private_jwts = validate_private_jwt_values(
+        object
+            .get("JWT")
+            .and_then(Value::as_object)
+            .ok_or_else(|| bad("renderer omitted private JWT state"))?,
+    )?;
+    object
+        .get("renderedHTML")
+        .and_then(Value::as_str)
+        .filter(|html| !html.is_empty() && html.len() <= DEFAULT_MAX_RESPONSE_BYTES)
+        .ok_or_else(|| bad("renderer omitted rendered HTML"))?;
+    Ok(private_jwts)
+}
+
+fn require_matching_answer_order(
+    student: &Value,
+    instructor: &Value,
+) -> Result<(), RendererFailure> {
+    fn answer_order(value: &Value) -> Option<&Value> {
+        value
+            .get("flags")
+            .and_then(Value::as_object)
+            .and_then(|flags| flags.get("ANSWER_ENTRY_ORDER"))
+    }
+    match (answer_order(student), answer_order(instructor)) {
+        (None, None) => Ok(()),
+        (Some(student), Some(instructor)) if student == instructor => Ok(()),
+        _ => Err(bad("renderer returned inconsistent answer order")),
+    }
+}
+
+fn validate_renderer_error(value: &Value) -> Result<(), RendererFailure> {
     if let Some(flag) = value.get("flags").and_then(|flags| flags.get("error_flag"))
         && !matches!(flag, Value::Bool(false) | Value::Null)
         && flag.as_i64() != Some(0)
         && flag.as_str() != Some("0")
     {
-        return Err(bad("renderer could not produce answer review"));
+        return Err(bad("renderer could not produce a Question document"));
     }
-    validate_render_rpc(value)
+    Ok(())
 }
 
 fn validate_grade_rpc(value: Value) -> Result<f64, RendererFailure> {
@@ -357,6 +440,7 @@ fn validate_grade_rpc(value: Value) -> Result<f64, RendererFailure> {
         .as_object()
         .ok_or_else(|| bad("renderer JSON is not an object"))?;
     validate_response_shape(object)?;
+    validate_renderer_error(&value)?;
     let _ = validate_private_jwt_values(
         object
             .get("JWT")
@@ -374,14 +458,37 @@ fn validate_grade_rpc(value: Value) -> Result<f64, RendererFailure> {
 }
 
 fn validate_response_shape(object: &Map<String, Value>) -> Result<(), RendererFailure> {
-    if object.len() != RESPONSE_KEYS.len()
-        || RESPONSE_KEYS.iter().any(|key| !object.contains_key(*key))
+    validate_response_members(object, RESPONSE_KEYS)?;
+    validate_common_response_types(object)
+}
+
+fn validate_instructor_response_shape(object: &Map<String, Value>) -> Result<(), RendererFailure> {
+    validate_response_members(object, INSTRUCTOR_RESPONSE_KEYS)?;
+    validate_common_response_types(object)?;
+    for key in ["answers", "inputs", "pgcore"] {
+        if object.get(key).and_then(Value::as_object).is_none() {
+            return Err(bad("renderer response member has an unsupported type"));
+        }
+    }
+    Ok(())
+}
+
+fn validate_response_members(
+    object: &Map<String, Value>,
+    expected_keys: &[&str],
+) -> Result<(), RendererFailure> {
+    if object.len() != expected_keys.len()
+        || expected_keys.iter().any(|key| !object.contains_key(*key))
         || object
             .keys()
-            .any(|key| !RESPONSE_KEYS.contains(&key.as_str()))
+            .any(|key| !expected_keys.contains(&key.as_str()))
     {
         return Err(bad("renderer returned an unsupported response member"));
     }
+    Ok(())
+}
+
+fn validate_common_response_types(object: &Map<String, Value>) -> Result<(), RendererFailure> {
     if object.get("renderedHTML").and_then(Value::as_str).is_none() {
         return Err(bad("renderer omitted rendered HTML"));
     }
@@ -527,9 +634,32 @@ fn reserved_field(name: &str) -> bool {
             "answerssubmitted",
             "previewanswers",
             "processanswers",
+            "flags",
+            "sourceurl",
             "problemsourceurl",
+            "baseurl",
+            "formurl",
             "displaymode",
             "isinstructor",
+            "permissionlevel",
+            "language",
+            "answerprefix",
+            "problemuuid",
+            "psvn",
+            "sessionid",
+            "originip",
+            "effectiveuser",
+            "user",
+            "extra_header_text",
+            "forcescaffoldsopen",
+            "showcomments",
+            "showpartialcorrectanswers",
+            "showanswernumbers",
+            "show_resource_info",
+            "view_problem_debugging_info",
+            "show_pg_info",
+            "show_answer_hash_info",
+            "show_answer_group_info",
             "showsummary",
             "showscoresummary",
             "showhints",
@@ -545,6 +675,9 @@ fn reserved_field(name: &str) -> bool {
             "jwt",
             "sessionjwt",
             "problemjwt",
+            "jwtanswerurl",
+            "jwtanswerurlstatus",
+            "aud",
             "answer",
             "passwd",
             "password",
@@ -649,4 +782,42 @@ async fn read_bounded(
         bytes.extend_from_slice(&chunk);
     }
     Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::{require_matching_answer_order, reserved_field};
+
+    #[test]
+    fn response_pairs_cannot_override_stock_renderer_controls() {
+        for name in [
+            "baseURL",
+            "formURL",
+            "extra_header_text",
+            "flags",
+            "JWT",
+            "permissionLevel",
+            "language",
+            "answerPrefix",
+            "problemUUID",
+            "psvn",
+            "sourceFilePath",
+            "sessionJWT",
+        ] {
+            assert!(reserved_field(name), "{name}");
+        }
+        assert!(!reserved_field("AnSwEr0001"));
+    }
+
+    #[test]
+    fn review_requires_the_same_answer_order_from_both_envelopes() {
+        let student = json!({"flags": {"ANSWER_ENTRY_ORDER": ["a", "b"]}});
+        let instructor = json!({"flags": {"ANSWER_ENTRY_ORDER": ["a", "b"]}});
+        assert!(require_matching_answer_order(&student, &instructor).is_ok());
+
+        let different = json!({"flags": {"ANSWER_ENTRY_ORDER": ["b", "a"]}});
+        assert!(require_matching_answer_order(&student, &different).is_err());
+    }
 }

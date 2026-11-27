@@ -585,8 +585,10 @@ opaque no-write renderer document into a response or control protocol.
 **Consequence.** The parent accepts a resize only when `event.origin` is `null`,
 `event.source` is the exact iframe `contentWindow`, and every message key and
 value is exact. The opaque document targets its canonical parent origin from
-its URL. Preview mode emits no ready, capture, form, or response message.
-Student document bytes and their same-origin bridge behavior remain unchanged.
+its URL. Preview mode emits no ready, capture, form, or response message. The
+active Student canonical route alone permits its exact frame-source, null-origin
+closed capture protocol. Opaque previews and reviews remain resize-only, except
+for the existing allowed Draft test.
 
 **Owner.** [opaque_webwork_preview_frame.tsx](../src/components/opaque_webwork_preview_frame.tsx),
 [ple_bridge.js](../src/public/ple_bridge.js), and the Backend preview document
@@ -594,23 +596,28 @@ row in [API_CONTRACTS.md](API_CONTRACTS.md).
 
 ### WeBWorK correct answers stay backend-owned
 
-**Decision.** Correct-answer review is one private renderer operation over the
-exact retained Question Revision and Attempt seed. It accepts no Student
-response and returns transient backend-owned HTML through completed-history
-authorization. The same Instructor-selected correct-answer condition runs before and after
-rendering. Waiting for all Students to complete Quizzes and Exams is a default
-that Instructors can change.
+**Decision.** Correct-answer review is one private PLE operation over the exact
+retained Question Revision and Attempt seed. It may call the standard renderer
+twice: an answer-free render supplies the existing PG controls, and a private
+instructor render supplies WeBWorK's exact ordered correct display strings. PLE
+validates those display strings and composes the transient, read-only answer
+list and iframe under completed-history authorization. The same
+Instructor-selected correct-answer condition runs before and after rendering.
+Waiting for all Students to complete Quizzes and Exams is a default that
+Instructors can change.
 
-**Why.** PLE owns disclosure and WeBWorK owns answer presentation. Correct answers
-must not pull independently controlled responses, explanations, Hints, Worked
-Solutions, or new scores into the disclosure.
+**Why.** PLE owns disclosure and presentation policy; WeBWorK owns PG controls
+and correct-answer display strings. The projection is not an answer evaluator,
+source or feedback scrape, or derived correctness. Correct answers must not
+pull independently controlled responses, explanations, Hints, Worked Solutions,
+or new scores into the disclosure.
 
 **Consequence.** History exposes only the literal availability marker. Each frame
 fetch independently authorizes the fixed route and uses the existing opaque
 script-only preview sandbox. Generated review assets stay inline in that
-protected document. No public review asset, answer parser, persisted review,
-grading write, or disclosure latch is introduced. Failure is local to review;
-the issued document and immutable Student Work remain intact.
+protected document. No public review asset, persisted review, grading write, or
+disclosure latch is introduced. Failure is local to review; the issued document
+and immutable Student Work remain intact.
 
 **Owner.** [QUESTION_BACKEND_SPEC.md](QUESTION_SPECS/QUESTION_BACKEND_SPEC.md),
 [WEBWORK_PG_RENDERER_API_USAGE.md](WEBWORK_PG_RENDERER_API_USAGE.md), and
@@ -667,11 +674,10 @@ also sends the current resolved appearance as one cosmetic
 `#rrggbb` roles: background, foreground, surface, secondary, accent, highlight,
 muted, border, onAccent, and link. `accent` and `onAccent` remain the control
 pair; the contrast-qualified `link` role supplies ordinary links and focus
-indicators. For an opaque sandbox, the parent delivers this
-closed cosmetic record to the exact frame with `*`; same-origin backend frames
-receive it at their canonical origin. A receiving bridge accepts only that
-canonical parent origin, the exact parent window, and the exact closed record
-keys and values. The protocol
+indicators. For an opaque sandbox, the parent delivers this closed cosmetic
+record to the exact frame with `*`; every WeBWorK frame uses that opaque
+transport. A receiving bridge accepts only that canonical parent origin, the
+exact parent window, and the exact closed record keys and values. The protocol
 has no response, identifier, Course, Account, Question, Attempt, response,
 navigation, storage, or API command.
 
@@ -722,6 +728,10 @@ requires it inside this opaque `sandbox="allow-scripts"` document. It does not
 use `'self'` as a broad script or connect grant, and the main PLE CSP never
 receives that allowance. This narrow WASM exception replaces `connect-src
 'none'`; it does not authorize an application API or an author-chosen endpoint.
+Chromium confirmed that the locally served RDKit loader needs this Emscripten
+`new Function` capability. Real RDKit canvases drew without network access
+beyond the exact local JS and WASM routes. Ordinary PG documents receive no
+evaluation allowance.
 For the closed `libraries: []` branch, the document instead has no runtime
 tags, `connect-src 'none'`, nonce-only `script-src`, and no `'unsafe-eval'`.
 

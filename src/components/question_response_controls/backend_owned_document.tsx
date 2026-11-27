@@ -148,7 +148,9 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
   let documentReady = false;
   const documentPath = backendOwnedDocumentPath(props.assessmentAttemptId, props.position);
   function sendAppearance(value = appearance?.appearance()): void {
-    if (value !== undefined) postEmbedAppearance(frame, value, window.location.origin);
+    // The opaque frame requires `*`. The parent sends only appearance and
+    // capture request IDs through this channel.
+    if (value !== undefined) postEmbedAppearance(frame, value, "*");
   }
   createEffect(
     () => appearance?.appearance(),
@@ -156,7 +158,9 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
   );
 
   function isFrameMessage(event: MessageEvent<unknown>): boolean {
-    return event.origin === window.location.origin && event.source === frame?.contentWindow;
+    // An opaque sandbox reports the literal null origin. The exact iframe
+    // WindowProxy identifies this particular Question document.
+    return event.origin === "null" && event.source === frame?.contentWindow;
   }
 
   function clearPendingCapture(captured: boolean): void {
@@ -201,10 +205,7 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
       documentReady = true;
       setCaptureError(undefined);
       if (pendingCaptureId !== undefined) {
-        frame?.contentWindow?.postMessage(
-          backendOwnedCaptureRequest(pendingCaptureId),
-          window.location.origin,
-        );
+        frame?.contentWindow?.postMessage(backendOwnedCaptureRequest(pendingCaptureId), "*");
         return;
       }
       setPhase("ready");
@@ -253,11 +254,7 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
       clearPendingCapture(false);
     }, 5000);
     // READY establishes the untouched form baseline before any capture reads it.
-    if (documentReady)
-      frame.contentWindow.postMessage(
-        backendOwnedCaptureRequest(captureId),
-        window.location.origin,
-      );
+    if (documentReady) frame.contentWindow.postMessage(backendOwnedCaptureRequest(captureId), "*");
     return capturePromise;
   }
 
@@ -303,7 +300,7 @@ export function BackendOwnedDocument(props: BackendOwnedDocumentProps): JSX.Elem
             class="backend-owned-document__frame"
             src={documentPath()}
             title="Question document"
-            sandbox="allow-scripts allow-forms allow-same-origin"
+            sandbox="allow-scripts"
             referrerpolicy="same-origin"
             onLoad={() => sendAppearance()}
           />

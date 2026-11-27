@@ -15,9 +15,6 @@ use question_model::{AssessmentAttemptId, PublishedQuestionRevisionTuple};
 
 use crate::assessment_delivery::{StateData, concealed, student};
 
-const DOCUMENT_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'";
-const RECORDED_REVIEW_CSP: &str = "sandbox allow-scripts; default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'";
-
 /// Re-renders one Student's recorded WeBWorK Question and response without
 /// grading or correct-answer disclosure.
 pub(crate) async fn recorded_review(
@@ -360,7 +357,8 @@ pub(crate) async fn document(
 /// Callers must authorize and resolve the exact immutable Question source
 /// before passing backend output to this response-only helper.
 pub(crate) fn backend_document_response(document: String) -> Response {
-    document_response(&document, DOCUMENT_CSP)
+    let content_security_policy = crate::webwork_preview_document::opaque_document_csp(&document);
+    document_response(&document, &content_security_policy)
 }
 
 /// Applies a response-level script-only sandbox to a no-write preview document.
@@ -395,7 +393,8 @@ fn recorded_review_document_response(document: String, response_available: bool)
     }) else {
         return concealed();
     };
-    document_response(&document, RECORDED_REVIEW_CSP)
+    let content_security_policy = crate::webwork_preview_document::opaque_document_csp(&document);
+    document_response(&document, &content_security_policy)
 }
 
 fn document_response(document: &str, content_security_policy: &str) -> Response {
@@ -431,7 +430,7 @@ fn document_response(document: &str, content_security_policy: &str) -> Response 
 mod tests {
     use axum::{body::to_bytes, http::header};
 
-    use super::{RECORDED_REVIEW_CSP, recorded_review_document_response};
+    use super::{backend_document_response, recorded_review_document_response};
 
     #[tokio::test]
     async fn recorded_review_marks_the_renderer_document_for_read_only_bridge_behavior() {
@@ -441,14 +440,75 @@ mod tests {
             true,
         );
         assert!(response.status().is_success());
-        assert_eq!(
-            response.headers().get(header::CONTENT_SECURITY_POLICY),
-            Some(&header::HeaderValue::from_static(RECORDED_REVIEW_CSP))
-        );
+        let policy = response
+            .headers()
+            .get(header::CONTENT_SECURITY_POLICY)
+            .expect("recorded review CSP")
+            .to_str()
+            .expect("ASCII CSP");
+        assert!(policy.starts_with("sandbox allow-scripts;"));
+        assert!(policy.contains("connect-src 'self'"));
         let body = to_bytes(response.into_body(), 4096)
             .await
             .expect("review document body");
         let body = std::str::from_utf8(&body).expect("UTF-8 review document");
         assert!(body.contains("<meta name=\"ple-review\" content=\"recorded\">"));
+    }
+
+    #[tokio::test]
+    async fn active_document_keeps_persisted_bytes_and_uses_an_opaque_hash_policy() {
+        let document = "<!doctype html><html><head><script>window.answer = 42;</script></head><body>saved</body></html>";
+        let response = backend_document_response(document.to_owned());
+        let policy = response
+            .headers()
+            .get(header::CONTENT_SECURITY_POLICY)
+            .expect("active document CSP")
+            .to_str()
+            .expect("ASCII CSP");
+        assert!(policy.starts_with("sandbox allow-scripts;"));
+        assert!(policy.contains("'sha256-8rs5+OC6hkqjGoFGpLXZTrVxMzBrQcCd14GHFVLvinM='"));
+        assert!(!policy.contains("'wasm-unsafe-eval'"));
+
+        let body = to_bytes(response.into_body(), 4096)
+            .await
+            .expect("active document body");
+        assert_eq!(body.as_ref(), document.as_bytes());
+    }
+
+    #[test]
+    fn eval_is_allowed_only_for_the_reviewed_local_rdkit_script_on_both_document_routes() {
+        let local_rdkit = "<!doctype html><html><head><script src=\"/api/author-content-dependencies/rdkit/RDKit_minimal.js\"></script></head><body></body></html>";
+        let external_rdkit = "<!doctype html><html><head><script src=\"https://unpkg.com/@rdkit/rdkit/dist/RDKit_minimal.js\"></script></head><body></body></html>";
+        let approved_policies = [
+            backend_document_response(local_rdkit.into()),
+            recorded_review_document_response(local_rdkit.into(), true),
+        ];
+        let unapproved_policies = [
+            backend_document_response(external_rdkit.into()),
+            recorded_review_document_response(external_rdkit.into(), true),
+        ];
+
+        for response in &approved_policies {
+            let policy = response
+                .headers()
+                .get(header::CONTENT_SECURITY_POLICY)
+                .expect("approved CSP")
+                .to_str()
+                .expect("ASCII CSP");
+            assert!(policy.starts_with("sandbox allow-scripts;"));
+            assert!(!policy.contains("allow-same-origin"));
+            assert!(policy.contains("'wasm-unsafe-eval'"));
+            assert!(policy.contains("'unsafe-eval'"));
+        }
+        for response in &unapproved_policies {
+            let policy = response
+                .headers()
+                .get(header::CONTENT_SECURITY_POLICY)
+                .expect("unapproved CSP")
+                .to_str()
+                .expect("ASCII CSP");
+            assert!(!policy.contains("'wasm-unsafe-eval'"));
+            assert!(!policy.contains("'unsafe-eval'"));
+        }
     }
 }

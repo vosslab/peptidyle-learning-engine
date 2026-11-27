@@ -1,28 +1,22 @@
 //! Exact server-to-renderer standalone render form construction.
 
 use base64::Engine as _;
-use reqwest::Url;
 
 use crate::renderer_contract::RenderRequest;
 
-/// Correct-answer disclosure is an explicit server-only operation.
-pub(super) fn answer_review_fields(
-    request: RenderRequest<'_>,
-    ple_origin: &Url,
-    ple_asset_base: &str,
-) -> Vec<(String, String)> {
-    let mut fields = render_fields(request, ple_origin, ple_asset_base);
-    fields.push(("showCorrectAnswers".into(), "1".into()));
-    fields.push(("showScoreSummary".into(), "0".into()));
+/// Builds a private instructor render used only to read PG's own correct-answer display strings.
+pub(super) fn instructor_answer_fields(request: RenderRequest<'_>) -> Vec<(String, String)> {
+    let mut fields = render_fields(request);
+    for (name, value) in &mut fields {
+        if name == "isInstructor" {
+            *value = "1".into();
+        }
+    }
     fields
 }
 
 /// Constructs the fixed, server-owned upstream render form.
-pub(super) fn render_fields(
-    request: RenderRequest<'_>,
-    ple_origin: &Url,
-    ple_asset_base: &str,
-) -> Vec<(String, String)> {
+pub(super) fn render_fields(request: RenderRequest<'_>) -> Vec<(String, String)> {
     vec![
         ("_format".into(), "json".into()),
         (
@@ -31,12 +25,7 @@ pub(super) fn render_fields(
         ),
         ("sourceFilePath".into(), request.pg_path.to_owned()),
         ("problemSeed".into(), request.seed.to_string()),
-        ("outputFormat".into(), "ple_embed".into()),
-        (
-            "pleOrigin".into(),
-            ple_origin.as_str().trim_end_matches('/').into(),
-        ),
-        ("pleAssetBase".into(), ple_asset_base.into()),
+        ("outputFormat".into(), "static".into()),
         ("displayMode".into(), "MathJax".into()),
         ("isInstructor".into(), "0".into()),
         ("showSummary".into(), "0".into()),
@@ -49,4 +38,40 @@ pub(super) fn render_fields(
         ("showCorrectAnswersButton".into(), "0".into()),
         ("showFooter".into(), "0".into()),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{instructor_answer_fields, render_fields};
+    use crate::renderer_contract::RenderRequest;
+
+    #[test]
+    fn stock_static_requests_have_only_server_owned_fields() {
+        let request = RenderRequest {
+            pg_source: b"DOCUMENT();",
+            pg_path: "private/example.pg",
+            published_question_revision_tuple: None,
+            seed: 42,
+        };
+        let fields = render_fields(request);
+        assert!(fields.contains(&("_format".into(), "json".into())));
+        assert!(fields.contains(&("outputFormat".into(), "static".into())));
+        assert!(fields.contains(&("isInstructor".into(), "0".into())));
+        assert!(!fields.iter().any(|(name, _)| {
+            matches!(name.as_str(), "pleOrigin" | "pleAssetBase" | "sessionJWT")
+        }));
+    }
+
+    #[test]
+    fn private_answer_request_changes_only_instructor_visibility() {
+        let request = RenderRequest {
+            pg_source: b"DOCUMENT();",
+            pg_path: "private/example.pg",
+            published_question_revision_tuple: None,
+            seed: 42,
+        };
+        let fields = instructor_answer_fields(request);
+        assert!(fields.contains(&("isInstructor".into(), "1".into())));
+        assert!(!fields.iter().any(|(name, _)| name == "showCorrectAnswers"));
+    }
 }

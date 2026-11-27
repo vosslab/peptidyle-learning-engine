@@ -84,7 +84,7 @@ def configure_default_environment(
 		"PLE_WEBWORK_MAX_RESPONSE_BYTES": "1048576",
 		"PLE_WEBWORK_PROBLEM_JWT_SECRET": os.urandom(32).hex(),
 		"PLE_WEBWORK_SESSION_JWT_SECRET": os.urandom(32).hex(),
-		"PLE_WEBWORK_RENDERER_ID": "vosslab-webwork-pg-renderer",
+		"PLE_WEBWORK_RENDERER_ID": "openwebwork-renderer",
 		"PLE_PUBLISHER_S3_ACCESS_KEY_ID": secrets.token_hex(16),
 		"PLE_PUBLISHER_S3_SECRET_ACCESS_KEY": secrets.token_hex(32),
 	}

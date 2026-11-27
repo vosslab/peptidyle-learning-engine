@@ -119,7 +119,7 @@ services:
       PLE_QUESTION_THUMBNAIL_RENDERER_BASE_URL: http://question-thumbnail-renderer:3001/
       PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS: ${PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS:-15}
       PLE_WEBWORK_MAX_RESPONSE_BYTES: ${PLE_WEBWORK_MAX_RESPONSE_BYTES:-1048576}
-      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-vosslab-webwork-pg-renderer}
+      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-openwebwork-renderer}
       PLE_WEBWORK_RENDERER_VERSION_FILE: /run/ple-secrets/question-renderer-version
       PLE_S3_ENDPOINT: http://minio:9000
       PLE_S3_REGION: us-east-1
@@ -454,7 +454,7 @@ services:
       PLE_QUESTION_THUMBNAIL_RENDERER_BASE_URL: http://question-thumbnail-renderer:3001/
       PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS: ${PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS:-15}
       PLE_WEBWORK_MAX_RESPONSE_BYTES: ${PLE_WEBWORK_MAX_RESPONSE_BYTES:-1048576}
-      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-vosslab-webwork-pg-renderer}
+      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-openwebwork-renderer}
       # The controller writes this attestation only after it has proved the
       # selected renderer.  It is private API configuration, never browser
       # data or renderer configuration.
@@ -535,7 +535,7 @@ services:
       PLE_WEBWORK_RENDERER_BASE_URL: http://webwork-renderer:3000/
       PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS: ${PLE_WEBWORK_REQUEST_TIMEOUT_SECONDS:-15}
       PLE_WEBWORK_MAX_RESPONSE_BYTES: ${PLE_WEBWORK_MAX_RESPONSE_BYTES:-1048576}
-      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-vosslab-webwork-pg-renderer}
+      PLE_WEBWORK_RENDERER_ID: ${PLE_WEBWORK_RENDERER_ID:-openwebwork-renderer}
       PLE_WEBWORK_RENDERER_VERSION_FILE: /run/ple-secrets/question-renderer-version
     volumes:
       - ple_identity_runtime:/run/ple-secrets:ro
@@ -723,7 +723,7 @@ services:
       webworkJWTsecret: ${PLE_WEBWORK_SESSION_JWT_SECRET:?renderer session JWT secret is required}
       SITE_HOST: http://webwork-renderer:3000
       baseURL: ""
-      formURL: /render-api
+      formURL: http://webwork-renderer:3000/render-api
       STRICT_JWT: "0"
     volumes:
       - type: bind

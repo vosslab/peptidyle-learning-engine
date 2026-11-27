@@ -191,7 +191,11 @@ async function instructor(page: Page): Promise<void> {
     page,
     page.getByRole("link", { name: "Review Assessment Properties", exact: true }),
   );
-  await page.getByRole("combobox", { name: "Correct answer", exact: true }).selectOption("never");
+  await page
+    .getByRole("combobox", { name: "Correct answer", exact: true })
+    .selectOption("after_submit");
+  await page.getByRole("combobox", { name: "Hints", exact: true }).selectOption("never");
+  await page.getByRole("combobox", { name: "Worked Solutions", exact: true }).selectOption("never");
   const randomizedOrder = page.getByLabel("Randomize question order", { exact: true });
   if (await randomizedOrder.isChecked()) await randomizedOrder.uncheck();
   await page
@@ -244,7 +248,7 @@ test.describe("Student work on the production PLE stack", () => {
     configuredLiveDemoInputs === undefined,
     "the disposable browser owner supplies this scenario input",
   );
-  test("autosaves backend and native work, retries failed save without remount, and reviews without answers", async ({
+  test("autosaves backend and native work, retries failed save without remount, and reviews disclosed answers", async ({
     browser,
     page,
   }) => {
@@ -307,6 +311,7 @@ test.describe("Student work on the production PLE stack", () => {
       expect(await radioOrder(backend)).toEqual(initialOrder);
 
       const embedded = page.locator('iframe[title="Question document"]');
+      await expect(embedded).toHaveAttribute("sandbox", "allow-scripts");
       const handle = await embedded.elementHandle();
       const alternate = backend.locator('input[type="radio"]').nth(1);
       let failed = false;
@@ -353,6 +358,7 @@ test.describe("Student work on the production PLE stack", () => {
       await page.getByRole("button", { name: /^Question 2:/u }).click();
       await page.getByText("Question 2 of 2", { exact: true }).waitFor();
       await expect(input).toHaveValue("replication");
+      await expect(page.getByTitle("Correct answer", { exact: true })).toHaveCount(0);
       const isSubmission = (request: Request): boolean =>
         request.method() === "POST" &&
         /\/api\/assessment-attempts\/[^/]+\/submission$/u.test(new URL(request.url()).pathname);
@@ -383,11 +389,39 @@ test.describe("Student work on the production PLE stack", () => {
         .first();
       await expect(firstQuestionRecord.getByText(/^Marked (correct|not correct)$/u)).toBeVisible();
       await expect(firstQuestionRecord.getByText(/points/u)).toBeVisible();
-      await expect(page.getByTitle("Correct answer", { exact: true })).toHaveCount(0);
       const review = page.frameLocator('iframe[title="Question and your recorded response"]');
       await review.locator("form").waitFor();
       await expect(review.locator('input[type="radio"]:checked')).toHaveCount(1);
       await expect(review.locator("input, select, textarea, button").first()).toBeDisabled();
+
+      const answerReview = page.frameLocator('iframe[title="Correct answer"]');
+      await answerReview.locator("body").waitFor();
+      await expect(
+        answerReview.locator('section[aria-label="Correct answers"] li').first(),
+      ).toHaveText(/\S/u);
+      expect(
+        await answerReview.locator("body").evaluate(() => ({
+          hasBase: globalThis.document.querySelector("base") !== null,
+          hasServerJwt: /(?:session|problem|answer)JWT/iu.test(
+            globalThis.document.documentElement.innerHTML,
+          ),
+          hasFormAction: Array.from(globalThis.document.forms).some((form) =>
+            form.hasAttribute("action"),
+          ),
+          hasDisclosedHintOrSolution: /\b(?:Hints?|Worked Solutions?)\b/u.test(
+            globalThis.document.body.innerText,
+          ),
+          controlsAreReadOnly: Array.from(
+            globalThis.document.querySelectorAll("input, select, textarea, button"),
+          ).every((control) => (control as HTMLInputElement).disabled),
+        })),
+      ).toEqual({
+        hasBase: false,
+        hasServerJwt: false,
+        hasFormAction: false,
+        hasDisclosedHintOrSolution: false,
+        controlsAreReadOnly: true,
+      });
     } finally {
       writeOriginReceipt(pageOrigins, requestOrigins);
     }

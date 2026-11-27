@@ -213,11 +213,13 @@ the browser never receives them.
 
 ## Renderer boundary
 
-`PLE_WEBWORK_RENDERER_IMAGE` names the external standalone
-`webwork-pg-renderer` image. PLE records its selected OCI configuration ID and
-probes the private `/render-api` contract. The renderer has no host port and
-joins only `renderer_private`; it cannot reach PostgreSQL, MinIO, gateway, or
-the browser. Its failure closes PG-backed work without losing PLE records.
+`PLE_WEBWORK_RENDERER_IMAGE` names the private stock WeBWorK renderer image.
+The default local tag is built from PLE-owned packaging, which fetches pinned
+upstream renderer and PG revisions without a sibling checkout. PLE records its
+selected OCI configuration ID and probes stock static render, grading, and the
+private JWT envelope at `/render-api`. The renderer has no host port and joins
+only `renderer_private`; it cannot reach PostgreSQL, MinIO, gateway, or the
+browser. Its failure closes PG-backed work without losing PLE records.
 
 This is a bounded provider integration, not broad WeBWorK compatibility. The
 local stack does not run WebWork2 or MariaDB. Provider credentials, renderer

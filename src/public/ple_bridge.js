@@ -1,12 +1,37 @@
 /* global window, document, HTMLFormElement, ResizeObserver */
 
-// A same-origin backend bridge and an opaque preview size reporter share this one public file.
+// An opaque backend bridge and opaque preview size reporter share this public file.
 
 (() => {
   "use strict";
 
-  const opaquePreview = window.origin === "null";
+  const opaqueDocument = window.origin === "null";
   const parentOrigin = window.location.origin;
+  // This is the only opaque document that may exchange the closed backend
+  // response record. Recorded, correct-answer, and author previews remain
+  // resize-only opaque documents below.
+  const opaqueStudentDocument =
+    opaqueDocument &&
+    /^\/api\/assessment-attempts\/[^/?#]+\/questions\/[1-9][0-9]*\/document$/u.test(
+      window.location.pathname,
+    );
+  if (opaqueDocument) {
+    // Stock MathQuill stores only its toolbar presentation preference here.
+    // Opaque documents cannot use origin storage, so keep that preference in
+    // this document only; it neither persists nor crosses the sandbox boundary.
+    const preferences = new Map();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem(key) {
+          return preferences.get(String(key)) ?? null;
+        },
+        setItem(key, value) {
+          preferences.set(String(key), String(value));
+        },
+      },
+    });
+  }
   const captureRequestPattern = /^ple\.backendOwned\.capture:([a-f0-9]{16})$/;
   const responseKind = "ple.backendOwned.response";
   const previewResizeKind = "ple.webwork.preview.resize";
@@ -191,7 +216,7 @@
     );
   }
 
-  if (opaquePreview) {
+  if (opaqueDocument && !opaqueStudentDocument) {
     const review = document.querySelector('meta[name="ple-review"]')?.getAttribute("content");
     if (review === "recorded" || review === "prompt") {
       // The server's no-write review route owns this mode. Keep recorded values

@@ -1,0 +1,77 @@
+FROM ubuntu:24.04
+
+LABEL org.opencontainers.image.source="https://github.com/openwebwork/renderer"
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG RENDERER_REVISION=1134ffbbf5e656148e579f424f70bcd9f1d15936
+ARG PG_REVISION=4b3e564cf4e5a36807ca5a341734f8d604e8b77d
+
+WORKDIR /usr/app
+ENV GIT_TERMINAL_PROMPT=0
+ENV TZ=America/New_York
+
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends --no-install-suggests \
+		apt-utils \
+		ca-certificates \
+		cpanminus \
+		curl \
+		dvipng \
+		gcc \
+		git \
+		imagemagick \
+		libarchive-zip-perl \
+		libcgi-pm-perl \
+		libclass-accessor-perl \
+		libcrypt-ssleay-perl \
+		libdata-structure-util-perl \
+		libdatetime-perl \
+		libdbi-perl \
+		libextutils-cbuilder-perl \
+		libgd-perl \
+		libhttp-async-perl \
+		libjson-perl \
+		libjson-xs-perl \
+		liblocale-maketext-lexicon-perl \
+		libmath-random-secure-perl \
+		libnet-ssleay-perl \
+		libproc-processtable-perl \
+		libssl-dev \
+		libstorable-perl \
+		libstring-shellquote-perl \
+		libtie-ixhash-perl \
+		libuuid-tiny-perl \
+		libyaml-libyaml-perl \
+		make \
+		openssl \
+		zlib1g-dev \
+	&& curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+	&& apt-get install -y --no-install-recommends --no-install-suggests nodejs \
+	&& rm -rf /var/lib/apt/lists/*
+
+RUN git init . \
+	&& git remote add origin https://github.com/openwebwork/renderer.git \
+	&& git fetch --depth 1 origin "$RENDERER_REVISION" \
+	&& git checkout --detach FETCH_HEAD \
+	&& test "$(git rev-parse HEAD)" = "$RENDERER_REVISION" \
+	&& git submodule update --init --depth 1 lib/PG \
+	&& test "$(git -C lib/PG rev-parse HEAD)" = "$PG_REVISION" \
+	&& cpanm --notest Mojo::Base Statistics::R::IO::Rserve Date::Format Future::AsyncAwait \
+		Crypt::JWT IO::Socket::SSL CGI::Cookie \
+	&& cp render_app.conf.dist render_app.conf \
+	&& cp conf/pg_config.yml lib/PG/conf/pg_config.yml \
+	&& cd public && npm ci \
+	&& cd ../lib/PG/htdocs && npm install \
+	&& rm -rf /root/.cpanm /tmp/*
+
+# Keep the standalone image usable under the same non-root, read-only
+# contract as Compose. Compose mounts this file again as an explicit override.
+COPY webwork/render_app.conf /usr/app/render_app.conf
+
+EXPOSE 3000
+
+HEALTHCHECK CMD curl --fail --silent --show-error http://127.0.0.1:3000/health
+
+USER 10001:10001
+
+CMD ["hypnotoad", "-f", "./script/render_app"]

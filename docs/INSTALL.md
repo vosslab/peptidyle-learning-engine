@@ -121,6 +121,11 @@ Biostatistics collections through the shared Python importer. PG and PGML remain
 unchanged WeBWorK source. BBQ banks use the QPM CLI Native JSON export; PLE owns
 Native JSON interpretation and image rendering.
 
+Run the QPM CLI built for the host operating system and architecture. The complete
+pilot includes static banks with tables and RDKit canvases. These require a working
+Chromium with its sandbox enabled and the matching QPM RDKit shim in a standard QPM
+discovery location. See the [QPM installation guide](https://github.com/vosslab/qti-package-maker-rs/blob/main/docs/INSTALL.md#optional-rdkit-canvas-support).
+
 The default local startup imports curriculum and adopts the complete public
 Biochemistry Blueprint as BCHM 355, then provisions fictional enrollment and
 representative Student Work through ordinary delivery. To import into a ready

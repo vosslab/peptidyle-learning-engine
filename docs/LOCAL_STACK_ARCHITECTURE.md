@@ -141,14 +141,14 @@ runtime integration is the smaller external PG renderer.
 
 ## External components
 
-The image named by `PLE_WEBWORK_RENDERER_IMAGE` comes from the separate
-`webwork-pg-renderer` project. Build-mode local lifecycle startup reconstructs
-an absent reviewed `localhost/pg-renderer:reviewed` image from the maintained
-sibling checkout; it pulls an absent published selection only by immutable
-digest. PLE resolves the selected image to an OCI configuration
-ID, verifies that the container uses that exact ID, records both observations,
-probes real render and grade behavior, and consumes its documented API. PLE
-does not copy the renderer implementation into this repository.
+The image named by `PLE_WEBWORK_RENDERER_IMAGE` is built by PLE-owned packaging
+from the pinned, unmodified upstream renderer and PG sources. Build-mode local
+lifecycle startup rebuilds an absent local image from
+`containers/Containerfile.webwork_renderer`; it pulls an absent published
+selection only by immutable digest. PLE resolves the selected image to an OCI
+configuration ID, verifies that the container uses that exact ID, records both
+observations, probes real render and grade behavior, and consumes its documented
+API. PLE does not copy the renderer implementation into this repository.
 
 `OTHER_REPOS/pg`, `OTHER_REPOS/webwork2`, and
 `OTHER_REPOS/webwork-pg-renderer` are comparison snapshots only. They are not

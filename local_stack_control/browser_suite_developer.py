@@ -33,7 +33,15 @@ import local_stack_control.models
 import local_stack_control.process
 
 
-SOCKET_DIRECTORY = pathlib.Path("/private/tmp") / "ple-live-demo-browser-control"
+def _socket_directory_base(platform_name: str) -> pathlib.Path:
+	"""Keep the control socket in the short private temporary root for this OS."""
+	if platform_name == "darwin":
+		return pathlib.Path("/private/tmp")
+	# The socket itself lives in a verified user-owned mode-0700 directory.
+	return pathlib.Path("/tmp")  # nosec B108
+
+
+SOCKET_DIRECTORY = _socket_directory_base(sys.platform) / "ple-live-demo-browser-control"
 MAXIMUM_FAILURE_DIAGNOSTIC_CHARACTERS = 240
 # The local browser-suite harness can take longer to tear down than its ready
 # request, especially on the first disposable-stack cleanup. Keep stop bounded,

@@ -56,6 +56,7 @@ dependencies = [
  "objects",
  "question_model",
  "reqwest",
+ "scraper",
  "serde",
  "serde_json",
  "sha2",
