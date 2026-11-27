@@ -24,10 +24,8 @@ import type {
   StudentIssuedQuestion,
   SignedOutResponse,
 } from "../contracts";
-import type { CapabilityViolation, QuestionAttemptTimingDecision } from "../../wasm/index";
 import {
   DecodeError,
-  decodeArray,
   decodeBoolean,
   decodeFiniteNumber,
   decodeNonnegativeInteger,
@@ -41,7 +39,6 @@ import {
 import {
   decodeAccountId,
   decodeAssessmentId,
-  decodeCapability,
   decodeIdentifier,
   decodeAssessmentTitle,
   decodePublishedQuestionRevisionTuple,
@@ -685,39 +682,4 @@ export function decodeSignedOutResponse(value: unknown, path = "response"): Sign
     throw new DecodeError(`${path}.authenticated`, "false");
   }
   return { authenticated: false };
-}
-
-export function decodeQuestionAttemptTimingDecision(
-  value: unknown,
-  path = "response",
-): QuestionAttemptTimingDecision {
-  return decodeStringEnum(value, path, [
-    "untimed",
-    "open",
-    "gracePeriod",
-    "finalizedOnTime",
-    "finalizedWithinGrace",
-    "timedOut",
-  ]);
-}
-
-function decodeCapabilityViolation(value: unknown, path: string): CapabilityViolation {
-  const record = decodeRecord(value, path);
-  requireOnlyFields(record, path, ["publishedQuestionRevisionTuple", "capability"]);
-  const decoded = {
-    publishedQuestionRevisionTuple: decodePublishedQuestionRevisionTuple(
-      field(record, "publishedQuestionRevisionTuple", path),
-      `${path}.publishedQuestionRevisionTuple`,
-      true,
-    ),
-    capability: decodeCapability(field(record, "capability", path), `${path}.capability`),
-  } satisfies CapabilityViolation;
-  return decoded;
-}
-
-export function decodeCapabilityViolations(
-  value: unknown,
-  path = "response",
-): ReadonlyArray<CapabilityViolation> {
-  return decodeArray(value, path, decodeCapabilityViolation);
 }

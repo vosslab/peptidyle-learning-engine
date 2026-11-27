@@ -7,6 +7,7 @@
 
 const PUBLIC_DIAGNOSTICS = {
   clientBooting: "peptidyle client booting",
+  wasmStartupFailed: "required WebAssembly runtime could not load",
 } as const;
 
 type PublicDiagnostic = keyof typeof PUBLIC_DIAGNOSTICS;

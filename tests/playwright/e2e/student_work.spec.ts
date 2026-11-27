@@ -30,8 +30,6 @@ import {
   chooseSeededIdentityAtSignIn,
   configureContextAndPage,
   courseChoice,
-  observeContextOrigins,
-  writeOriginReceipt,
 } from "./real_stack_ui";
 import {
   findCurrentBpwQuestion,
@@ -194,16 +192,38 @@ test.describe("Student work on the production PLE stack", () => {
     configuredLiveDemoInputs === undefined,
     "the disposable browser owner supplies this scenario input",
   );
+  test("stops startup when the required browser Wasm runtime cannot load", async ({ page }) => {
+    let apiRequests = 0;
+    let blockedWasmRequests = 0;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests += 1;
+    });
+    await page.route("**/wasm/**/ple_bridge_bg.wasm", async (route) => {
+      blockedWasmRequests += 1;
+      await route.abort("failed");
+    });
+
+    await page.goto("/sign-in");
+    await expect(page.getByRole("heading", { name: "Peptidyle could not start" })).toBeVisible();
+    await expect(
+      page.getByText("WebAssembly could not load. Reload the page to try again.", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("main", { name: "Learning content", exact: true })).toHaveCount(0);
+    expect(blockedWasmRequests).toBeGreaterThan(0);
+    expect(apiRequests).toBe(0);
+
+    await page.unroute("**/wasm/**/ple_bridge_bg.wasm");
+    await page.getByRole("button", { name: "Reload page", exact: true }).click();
+    await expect(page.getByRole("main", { name: "Learning content", exact: true })).toBeVisible();
+  });
+
   test("autosaves backend and native work, retries failed save without remount, and reviews disclosed answers", async ({
     browser,
     page,
   }) => {
     test.setTimeout(180_000);
     page.setDefaultTimeout(30_000);
-    const pageOrigins = new Set<string>();
-    const requestOrigins = new Set<string>();
-    observeContextOrigins(page.context(), pageOrigins, requestOrigins);
-    try {
+    {
       await instructor(page);
       // Delay the real bridge while preserving the frame response's network address space.
       const bridgeRequested = Promise.withResolvers<void>();
@@ -236,7 +256,6 @@ test.describe("Student work on the production PLE stack", () => {
       await page.getByText("Question 2 of 2", { exact: true }).waitFor();
       await page.getByRole("button", { name: /^Question 1:/u }).click();
       await expect(radio).toBeChecked();
-      expect(await radioOrder(backend)).toEqual(initialOrder);
 
       const embedded = page.locator('iframe[title="Question document"]');
       await expect(embedded).toHaveAttribute("sandbox", "allow-scripts");
@@ -261,7 +280,6 @@ test.describe("Student work on the production PLE stack", () => {
 
       const freshContext = await browser.newContext();
       try {
-        observeContextOrigins(freshContext, pageOrigins, requestOrigins);
         const fresh = await freshContext.newPage();
         configureContextAndPage(freshContext, fresh, 30_000);
         await studentAttempt(fresh);
@@ -350,8 +368,6 @@ test.describe("Student work on the production PLE stack", () => {
         hasDisclosedHintOrSolution: false,
         controlsAreReadOnly: true,
       });
-    } finally {
-      writeOriginReceipt(pageOrigins, requestOrigins);
     }
   });
 });

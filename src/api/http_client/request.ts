@@ -3,12 +3,7 @@ import type { CourseInstanceId } from "../../../generated/api/CourseInstanceId";
 import type { QuestionAttemptId } from "../../../generated/api/QuestionAttemptId";
 import type { ApiClient } from "../client";
 import type { StudentFeedbackReleaseResponse } from "../contracts";
-import {
-  decodeCapabilityViolations,
-  decodeStudentFeedbackReleaseResponse,
-  decodeStudentResponseFormatCheck,
-  decodeQuestionAttemptTimingDecision,
-} from "../decoders";
+import { decodeStudentFeedbackReleaseResponse } from "../decoders";
 import { ApiProtocolError, ApiRequestError } from "./error";
 import { MAX_RESPONSE_CHARACTERS, decodeJson, responseContentType } from "./response";
 
@@ -101,13 +96,7 @@ export function studentAttemptPath(
 export function createRequestClient(
   fetchImplementation: ApiFetch,
   basePath: string,
-): Pick<
-  ApiClient,
-  | "releaseStudentFeedback"
-  | "validateResponseFormatOnServer"
-  | "questionAttemptTimingDecisionOnServer"
-  | "validateAssessmentConfigOnServer"
-> {
+): Pick<ApiClient, "releaseStudentFeedback"> {
   return {
     releaseStudentFeedback: (attemptId): Promise<StudentFeedbackReleaseResponse> =>
       requestJson(
@@ -116,33 +105,6 @@ export function createRequestClient(
         `/api/attempts/${encodedId(attemptId)}/student-feedback-release`,
         decodeStudentFeedbackReleaseResponse,
         { method: "POST" },
-      ),
-    validateResponseFormatOnServer: (responseFormat, response) =>
-      requestJson(
-        fetchImplementation,
-        basePath,
-        "/api/validation/response-format",
-        decodeStudentResponseFormatCheck,
-        { method: "POST", body: { responseFormat, response } },
-      ),
-    questionAttemptTimingDecisionOnServer: (evaluation) =>
-      requestJson(
-        fetchImplementation,
-        basePath,
-        "/api/validation/question-attempt-timing",
-        decodeQuestionAttemptTimingDecision,
-        {
-          method: "POST",
-          body: evaluation,
-        },
-      ),
-    validateAssessmentConfigOnServer: (validationConfig) =>
-      requestJson(
-        fetchImplementation,
-        basePath,
-        "/api/validation/assessment-capabilities",
-        decodeCapabilityViolations,
-        { method: "POST", body: validationConfig },
       ),
   };
 }

@@ -307,15 +307,6 @@ details:not([open]) > :not(summary) {
   font-size: 1.08rem;
 }
 
-.degraded-banner {
-  padding: 0.45rem 0.75rem;
-  border-bottom: 1px solid var(--ple-focus);
-  background: color-mix(in srgb, var(--ple-focus) 10%, var(--ple-surface));
-  color: var(--ple-ink);
-  font-weight: 650;
-  text-align: center;
-}
-
 .ple-shell-frame {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);

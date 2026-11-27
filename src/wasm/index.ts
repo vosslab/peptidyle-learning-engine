@@ -24,16 +24,6 @@ export type {
 } from "../api/decoders/student_response_format_check";
 import type { StudentResponseFormatCheck } from "../api/decoders/student_response_format_check";
 
-export type FormatValidator = (
-  responseFormat: QuestionResponseFormat,
-  response: StudentResponse,
-) => Promise<StudentResponseFormatCheck>;
-
-export type PresentationFormatValidator = (
-  responseFormat: QuestionPresentationResponseFormat,
-  response: StudentResponse,
-) => Promise<StudentResponseFormatCheck>;
-
 export type ResponseFormatValidator = (
   responseFormat: QuestionResponseFormat | QuestionPresentationResponseFormat,
   response: StudentResponse,
@@ -129,8 +119,7 @@ export type PleDraftPreviewResult =
 
 export type PleDraftPreviewer = (request: PleDraftPreviewRequest) => Promise<PleDraftPreviewResult>;
 
-export type PresentationVerification =
-  { readonly kind: "match" } | { readonly kind: "mismatch" } | { readonly kind: "unavailable" };
+export type PresentationVerification = { readonly kind: "match" } | { readonly kind: "mismatch" };
 
 export type NativeStaticPresentationVerifier = (
   presentation: QuestionPresentation,
@@ -139,8 +128,6 @@ export type NativeStaticPresentationVerifier = (
 ) => Promise<PresentationVerification>;
 
 export interface WasmFacade {
-  readonly mode: "wasm" | "serverFallback";
-  readonly degradedReason?: string;
   readonly validateResponseFormat: ResponseFormatValidator;
   readonly questionAttemptTimingDecision: TimerEvaluator;
   readonly assessmentAttemptRemainingMilliseconds: AssessmentAttemptRemainingDurationEvaluator;
@@ -319,10 +306,6 @@ function parseCapabilityViolations(json: string): ReadonlyArray<CapabilityViolat
   });
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "WebAssembly initialization failed";
-}
-
 declare const __PLE_WASM_ASSET_VERSION__: string | undefined;
 
 function wasmAssetUrl(fileName: "ple_bridge.js" | "ple_bridge_bg.wasm"): URL {
@@ -331,108 +314,69 @@ function wasmAssetUrl(fileName: "ple_bridge.js" | "ple_bridge_bg.wasm"): URL {
   return new URL(`wasm/${version}${fileName}`, `${window.location.origin}/`);
 }
 
-async function initializeWasmFacade(
-  formatFallback: FormatValidator,
-  timerFallback: TimerEvaluator,
-  capabilityFallback: CapabilityValidator,
-): Promise<WasmFacade> {
-  try {
-    const bridgeUrl = wasmAssetUrl("ple_bridge.js").href;
-    const loaded: unknown = await import(bridgeUrl);
-    if (!isWasmBindgenModule(loaded)) {
-      throw new Error("Generated WebAssembly bridge has an unexpected export shape");
-    }
-    await loaded.default({ module_or_path: wasmAssetUrl("ple_bridge_bg.wasm") });
-
-    const validateResponseFormat: ResponseFormatValidator = (responseFormat, response) => {
-      const json = isQuestionPresentationResponseFormat(responseFormat)
-        ? loaded.validate_presentation_response_format(
-            JSON.stringify(responseFormat),
-            JSON.stringify(response),
-          )
-        : loaded.validate_response_format(JSON.stringify(responseFormat), JSON.stringify(response));
-      return Promise.resolve(parseStudentResponseFormatCheck(json));
-    };
-    const questionAttemptTimingDecision: TimerEvaluator = (evaluation) =>
-      Promise.resolve(
-        parseQuestionAttemptTimingDecision(
-          loaded.question_attempt_timing_decision(JSON.stringify(evaluation)),
-        ),
-      );
-    const assessmentAttemptRemainingMilliseconds: AssessmentAttemptRemainingDurationEvaluator = (
-      input,
-    ) =>
-      Promise.resolve(
-        parseAssessmentAttemptRemainingMilliseconds(
-          loaded.assessment_attempt_remaining_milliseconds(JSON.stringify(input)),
-        ),
-      );
-    const validateAssessmentConfig: CapabilityValidator = (config) =>
-      Promise.resolve(
-        parseCapabilityViolations(loaded.validate_assessment_config(JSON.stringify(config))),
-      );
-    const previewPleDraft: PleDraftPreviewer = (request) =>
-      Promise.resolve(
-        decodePleDraftPreviewResult(loaded.preview_ple_draft(JSON.stringify(request))),
-      );
-    const verifyNativeStaticPresentationDescriptor: NativeStaticPresentationVerifier = (
-      presentation,
-      assets,
-      presentationToken,
-    ) =>
-      Promise.resolve({
-        kind: loaded.verify_native_static_presentation_descriptor(
-          JSON.stringify(presentation),
-          JSON.stringify(assets),
-          presentationToken,
-        )
-          ? "match"
-          : "mismatch",
-      });
-    return {
-      mode: "wasm",
-      validateResponseFormat,
-      questionAttemptTimingDecision,
-      assessmentAttemptRemainingMilliseconds,
-      validateAssessmentConfig,
-      previewPleDraft,
-      verifyNativeStaticPresentationDescriptor,
-    };
-  } catch (error: unknown) {
-    return {
-      mode: "serverFallback",
-      degradedReason: errorMessage(error),
-      validateResponseFormat: (responseFormat, response): Promise<StudentResponseFormatCheck> => {
-        if (isQuestionPresentationResponseFormat(responseFormat)) {
-          return Promise.reject(
-            new Error("Question Presentation response validation requires the browser runtime."),
-          );
-        }
-        return formatFallback(responseFormat, response);
-      },
-      questionAttemptTimingDecision: timerFallback,
-      assessmentAttemptRemainingMilliseconds: () =>
-        Promise.reject(
-          new Error("Assessment Attempt countdown requires the browser WebAssembly runtime."),
-        ),
-      validateAssessmentConfig: capabilityFallback,
-      previewPleDraft: (request) =>
-        Promise.resolve({
-          kind: "unavailable",
-          backend: request.questionBackend,
-          capability: "offlinePreview",
-        }),
-      verifyNativeStaticPresentationDescriptor: () => Promise.resolve({ kind: "unavailable" }),
-    };
+async function initializeWasmFacade(): Promise<WasmFacade> {
+  const bridgeUrl = wasmAssetUrl("ple_bridge.js").href;
+  const loaded: unknown = await import(bridgeUrl);
+  if (!isWasmBindgenModule(loaded)) {
+    throw new Error("Generated WebAssembly bridge has an unexpected export shape");
   }
+  await loaded.default({ module_or_path: wasmAssetUrl("ple_bridge_bg.wasm") });
+
+  const validateResponseFormat: ResponseFormatValidator = (responseFormat, response) => {
+    const json = isQuestionPresentationResponseFormat(responseFormat)
+      ? loaded.validate_presentation_response_format(
+          JSON.stringify(responseFormat),
+          JSON.stringify(response),
+        )
+      : loaded.validate_response_format(JSON.stringify(responseFormat), JSON.stringify(response));
+    return Promise.resolve(parseStudentResponseFormatCheck(json));
+  };
+  const questionAttemptTimingDecision: TimerEvaluator = (evaluation) =>
+    Promise.resolve(
+      parseQuestionAttemptTimingDecision(
+        loaded.question_attempt_timing_decision(JSON.stringify(evaluation)),
+      ),
+    );
+  const assessmentAttemptRemainingMilliseconds: AssessmentAttemptRemainingDurationEvaluator = (
+    input,
+  ) =>
+    Promise.resolve(
+      parseAssessmentAttemptRemainingMilliseconds(
+        loaded.assessment_attempt_remaining_milliseconds(JSON.stringify(input)),
+      ),
+    );
+  const validateAssessmentConfig: CapabilityValidator = (config) =>
+    Promise.resolve(
+      parseCapabilityViolations(loaded.validate_assessment_config(JSON.stringify(config))),
+    );
+  const previewPleDraft: PleDraftPreviewer = (request) =>
+    Promise.resolve(decodePleDraftPreviewResult(loaded.preview_ple_draft(JSON.stringify(request))));
+  const verifyNativeStaticPresentationDescriptor: NativeStaticPresentationVerifier = (
+    presentation,
+    assets,
+    presentationToken,
+  ) =>
+    Promise.resolve({
+      kind: loaded.verify_native_static_presentation_descriptor(
+        JSON.stringify(presentation),
+        JSON.stringify(assets),
+        presentationToken,
+      )
+        ? "match"
+        : "mismatch",
+    });
+  return {
+    validateResponseFormat,
+    questionAttemptTimingDecision,
+    assessmentAttemptRemainingMilliseconds,
+    validateAssessmentConfig,
+    previewPleDraft,
+    verifyNativeStaticPresentationDescriptor,
+  };
 }
 
 /** Loads and initializes one shared facade for every browser consumer. */
-export function loadWasmFacade(
-  formatFallback: FormatValidator,
-  timerFallback: TimerEvaluator,
-  capabilityFallback: CapabilityValidator,
-): Promise<WasmFacade> {
-  sharedFacade ??= initializeWasmFacade(formatFallback, timerFallback, capabilityFallback);
+export function loadWasmFacade(): Promise<WasmFacade> {
+  sharedFacade ??= initializeWasmFacade();
   return sharedFacade;
 }

@@ -34,7 +34,6 @@ import type { PublishedQuestionId } from "../../generated/api/PublishedQuestionI
 import type { QuestionAttemptId } from "../../generated/api/QuestionAttemptId";
 import type { AssessmentAttemptId } from "../../generated/api/AssessmentAttemptId";
 import type { StudentAssessmentProgress } from "../../generated/api/StudentAssessmentProgress";
-import type { CapabilityValidator, FormatValidator, TimerEvaluator } from "../wasm/index";
 import type {
   StudentAssessmentDetail,
   StudentQuestionAttempt,
@@ -231,9 +230,6 @@ export interface ApiClient
     publishedQuestionRevisionTuple: PublishedQuestionRevisionTuple,
     questionImageAssetId: QuestionImageAssetId,
   ) => string;
-  readonly validateResponseFormatOnServer: FormatValidator;
-  readonly questionAttemptTimingDecisionOnServer: TimerEvaluator;
-  readonly validateAssessmentConfigOnServer: CapabilityValidator;
 }
 
 /** The ordinary deployed browser composes HTTP capabilities without test-double transport. */

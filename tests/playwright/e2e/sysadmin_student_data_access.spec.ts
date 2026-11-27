@@ -6,13 +6,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 
 import { configuredLiveDemoInputs } from "../../../playwright.config";
 import { enterSysadmin } from "../screenshot_corpus/visible_workflows";
-import {
-  chooseSeededIdentity,
-  courseChoice,
-  observeContextOrigins,
-  selectVisibleCourse,
-  writeContextOriginReceipt,
-} from "./real_stack_ui";
+import { chooseSeededIdentity, courseChoice, selectVisibleCourse } from "./real_stack_ui";
 
 const seededCourseTitle = "Biochemistry";
 const contextOptions = { viewport: { width: 1280, height: 800 } };
@@ -28,24 +22,10 @@ test.describe("Sysadmin Student-data confirmation on the production PLE stack", 
   }) => {
     test.setTimeout(120_000);
     const contexts: BrowserContext[] = [];
-    const origins = {
-      instructor: { pageOrigins: new Set<string>(), requestOrigins: new Set<string>() },
-      sysadmin: { pageOrigins: new Set<string>(), requestOrigins: new Set<string>() },
-    };
     try {
       const instructorContext = await browser.newContext(contextOptions);
       const sysadminContext = await browser.newContext(contextOptions);
       contexts.push(instructorContext, sysadminContext);
-      observeContextOrigins(
-        instructorContext,
-        origins.instructor.pageOrigins,
-        origins.instructor.requestOrigins,
-      );
-      observeContextOrigins(
-        sysadminContext,
-        origins.sysadmin.pageOrigins,
-        origins.sysadmin.requestOrigins,
-      );
       const instructor = await instructorContext.newPage();
       const sysadmin = await sysadminContext.newPage();
       const protectedStudentDataRequests: string[] = [];
@@ -144,11 +124,7 @@ test.describe("Sysadmin Student-data confirmation on the production PLE stack", 
         await expect(receipt).not.toContainText("Mary Okafor");
       });
     } finally {
-      try {
-        await Promise.all(contexts.map((context) => context.close()));
-      } finally {
-        writeContextOriginReceipt(origins);
-      }
+      await Promise.all(contexts.map((context) => context.close()));
     }
   });
 });

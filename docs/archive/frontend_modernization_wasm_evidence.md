@@ -4,11 +4,12 @@
 
 Retain the eager application provider. The scratch consumer-scoped build removes both bridge
 requests from sign-in and Instructor Library and preserves Draft validation when the bridge loads.
-The client sends a fallback request after a failed download. The production server has no
-matching route. A controller-owned timed Student Attempt comparison would be needed before
-adopting the scoped provider. The Attempt consumer starts its bridge after the Attempt context
-arrives in the scratch build, so the Draft result cannot establish Attempt latency. The production
-candidate keeps the eager provider.
+At modernization acceptance, the client sent a fallback request after a failed download, and the
+production server had no matching route. The follow-up made WebAssembly a
+[startup requirement](../CONTRACTS.md#boundary-invariants) and removed the fallback HTTP calls.
+The scratch build starts the bridge
+after the Student Attempt context arrives, so the Draft result cannot establish Attempt latency.
+A controller-owned timing comparison would be needed before adopting the scoped provider.
 
 ## M17 release bridge and browser parity
 

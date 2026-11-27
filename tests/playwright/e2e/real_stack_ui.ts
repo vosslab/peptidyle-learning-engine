@@ -1,15 +1,7 @@
 // Scenario-neutral visible UI helpers for real production-stack scenarios.
-import { writeFileSync } from "node:fs";
-
 import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import type { BrowserScenarioInputV1 } from "../browser_suite_live_config";
-import { liveDemoOriginReceiptPathFromEnvironment } from "../browser_suite_live_config";
-
-export interface ObservedOrigins {
-  readonly pageOrigins: Set<string>;
-  readonly requestOrigins: Set<string>;
-}
 
 export function relativeIsoDate(offsetDays: number): string {
   const date = new Date();
@@ -26,59 +18,6 @@ export function configureContextAndPage(
   context.setDefaultNavigationTimeout(timeoutMs);
   page.setDefaultTimeout(timeoutMs);
   page.setDefaultNavigationTimeout(timeoutMs);
-}
-
-export function expectObservedOrigin(origins: ObservedOrigins, expectedOrigin: string): void {
-  expect([...origins.pageOrigins].sort()).toEqual([expectedOrigin]);
-  expect([...origins.requestOrigins].sort()).toEqual([expectedOrigin]);
-}
-
-export function writeOriginReceipt(pageOrigins: Set<string>, requestOrigins: Set<string>): void {
-  const value = {
-    pageOrigins: [...pageOrigins].sort(),
-    requestOrigins: [...requestOrigins].sort(),
-    contexts: null,
-  };
-  writeOriginReceiptValue(value);
-}
-
-export function writeContextOriginReceipt(
-  contexts: Readonly<Record<string, ObservedOrigins>>,
-): void {
-  for (const name of Object.keys(contexts)) {
-    if (!/^[a-z][a-z0-9_]{0,31}$/u.test(name)) {
-      throw new Error(`origin receipt context name is outside the canonical contract: ${name}`);
-    }
-  }
-  const pageOrigins = new Set<string>();
-  const requestOrigins = new Set<string>();
-  for (const origins of Object.values(contexts)) {
-    for (const origin of origins.pageOrigins) pageOrigins.add(origin);
-    for (const origin of origins.requestOrigins) requestOrigins.add(origin);
-  }
-  const contextValues = Object.fromEntries(
-    Object.entries(contexts).map(([name, origins]) => [
-      name,
-      {
-        pageOrigins: [...origins.pageOrigins].sort(),
-        requestOrigins: [...origins.requestOrigins].sort(),
-      },
-    ]),
-  );
-  const value = {
-    pageOrigins: [...pageOrigins].sort(),
-    requestOrigins: [...requestOrigins].sort(),
-    contexts: contextValues,
-  };
-  writeOriginReceiptValue(value);
-}
-
-function writeOriginReceiptValue(value: object): void {
-  writeFileSync(liveDemoOriginReceiptPathFromEnvironment(process.env), JSON.stringify(value), {
-    encoding: "ascii",
-    flag: "wx",
-    mode: 0o600,
-  });
 }
 
 export async function chooseSeededIdentity(page: Page, name: RegExp): Promise<void> {
@@ -164,28 +103,6 @@ export async function signOutVisible(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Profile", exact: true }).click();
   await page.getByRole("menuitem", { name: "Sign Out", exact: true }).click();
   await expect(page.getByRole("main", { name: "Learning content", exact: true })).toBeVisible();
-}
-
-export function observeContextOrigins(
-  context: BrowserContext,
-  pageOrigins: Set<string>,
-  requestOrigins: Set<string>,
-): void {
-  const record = (value: string, target: Set<string>): void => {
-    if (value !== "about:blank") target.add(new URL(value).origin);
-  };
-  context.on("request", (request) => record(request.url(), requestOrigins));
-  const observedPages = new Set<Page>();
-  const observePage = (page: Page): void => {
-    if (observedPages.has(page)) return;
-    observedPages.add(page);
-    record(page.mainFrame().url(), pageOrigins);
-    page.on("framenavigated", (frame) => {
-      if (frame === page.mainFrame()) record(frame.url(), pageOrigins);
-    });
-  };
-  for (const page of context.pages()) observePage(page);
-  context.on("page", observePage);
 }
 
 export function requireScenarioInput(

@@ -12,6 +12,12 @@
 
 ### Fixes and Maintenance
 
+- Removed the unused browser receipt writer, parser, and scenario metadata. Shortened the
+  browser route checks while retaining role boundaries, keyboard entry, Back and Forward,
+  encoded ID rejection, WeBWorK choice order after reload, and Wasm startup failure.
+- Made browser WebAssembly a startup requirement. A load failure shows a reload action before
+  session or route code mounts. Removed the unused server fallback API calls.
+- Repaired seven historical screenshot links by pointing to the revision that contains the images.
 - Updated shared test discovery to check that tracked paths exist before content checks run.
   Unstaged file moves and deletions no longer interrupt pytest collection.
 - Completed local Solid 2 and Oxlint acceptance on the existing macOS Podman machine.

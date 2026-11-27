@@ -57,7 +57,6 @@ def environment_for(
 		if namespace is None else namespace
 	)
 	input_path = private / ("browser-" + namespace + ".json")
-	origin_path = private / ("origin-" + namespace + ".json")
 	value: dict[str, object] = {
 		"schemaVersion": 2,
 		"scenarioId": contract.scenario_id,
@@ -67,8 +66,6 @@ def environment_for(
 		"baselineReads": list(contract.baseline_reads),
 		"visibleObservation": contract.visible_observation,
 	}
-	if contract.service_receipt is not None:
-		value["serviceReceipt"] = contract.service_receipt
 	if temporary_spec_path is not None:
 		value["temporarySpecPath"] = temporary_spec_path
 	write_private(input_path, json.dumps(value, separators=(",", ":"), ensure_ascii=True))
@@ -77,7 +74,6 @@ def environment_for(
 		"NODE_EXTRA_CA_CERTS": str(private / "gateway-root.crt"),
 		"PLE_LIVE_DEMO_BROWSER_REQUIRED": "1",
 		"PLE_LIVE_DEMO_BROWSER_INPUT_FILE": str(input_path),
-		"PLE_LIVE_DEMO_BROWSER_ORIGIN_RECEIPT_FILE": str(origin_path),
 	})
 	if "morgan_sysadmin" in contract.personas:
 		setup_uri = local_stack_control.local_totp_authenticator.write_authenticator_setup_uri(

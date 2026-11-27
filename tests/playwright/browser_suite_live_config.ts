@@ -10,12 +10,10 @@ export interface BrowserScenarioInputV1 {
   readonly personas: readonly string[];
   readonly baselineReads: readonly string[];
   readonly visibleObservation: string;
-  readonly serviceReceipt?: string;
   readonly temporarySpecPath?: string;
 }
 type Value = Record<string, unknown>;
 const ID = /^[a-z][a-z0-9_]{0,95}$/u;
-const SERVICE_RECEIPTS = new Set(["renderer_delivery", "worker_completion"]);
 const INPUT_MAXIMUM_BYTES = 16_384;
 
 function required(env: Environment, key: string): string {
@@ -89,7 +87,6 @@ function parse(contents: string): BrowserScenarioInputV1 {
     "schemaVersion",
     "visibleObservation",
   ];
-  if (input.serviceReceipt !== undefined) expected.push("serviceReceipt");
   if (input.temporarySpecPath !== undefined) expected.push("temporarySpecPath");
   if (
     Object.keys(input).sort().join(",") !== expected.sort().join(",") ||
@@ -103,9 +100,7 @@ function parse(contents: string): BrowserScenarioInputV1 {
     !visibleObservation(input.visibleObservation) ||
     (input.temporarySpecPath !== undefined &&
       (!temporarySpecPath(input.temporarySpecPath) || input.scenarioId !== "temporary_browser")) ||
-    (input.scenarioId === "temporary_browser" && input.temporarySpecPath === undefined) ||
-    (input.serviceReceipt !== undefined &&
-      (typeof input.serviceReceipt !== "string" || !SERVICE_RECEIPTS.has(input.serviceReceipt)))
+    (input.scenarioId === "temporary_browser" && input.temporarySpecPath === undefined)
   )
     throw new Error("browser-suite input has an invalid shape");
   const result: BrowserScenarioInputV1 = {
@@ -116,7 +111,6 @@ function parse(contents: string): BrowserScenarioInputV1 {
     personas: input.personas,
     baselineReads: input.baselineReads,
     visibleObservation: input.visibleObservation,
-    ...(input.serviceReceipt === undefined ? {} : { serviceReceipt: input.serviceReceipt }),
     ...(input.temporarySpecPath === undefined
       ? {}
       : { temporarySpecPath: input.temporarySpecPath }),
@@ -136,10 +130,4 @@ export function liveDemoInputsFromEnvironment(
   const path = required(env, "PLE_LIVE_DEMO_BROWSER_INPUT_FILE");
   inspectFile(path);
   return parse(read(path));
-}
-export function liveDemoOriginReceiptPathFromEnvironment(env: Environment): string {
-  const path = required(env, "PLE_LIVE_DEMO_BROWSER_ORIGIN_RECEIPT_FILE");
-  if (!path.startsWith("/"))
-    throw new Error("browser-suite origin receipt must use an absolute private path");
-  return path;
 }

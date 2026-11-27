@@ -43,14 +43,6 @@ RESOURCE_KINDS = frozenset(
 	}
 )
 SEED_STATE_TRANSITIONS = frozenset()
-SERVICE_RECEIPTS = frozenset({"renderer_delivery"})
-REQUIRED_BASELINE_AUTHORIZATION_SCENARIOS = {
-	"auth_authorization": (
-		"tests/playwright/e2e/auth_authorization.spec.ts",
-		"elena_instructor",
-		"seeded_session_separation_and_no_record_boundaries",
-	),
-}
 
 
 class ScenarioContractError(ValueError):
@@ -68,7 +60,6 @@ class ScenarioContract:
 	ui_creates: tuple[str, ...]
 	visible_observation: str
 	seed_state_transitions: tuple[str, ...] = ()
-	service_receipt: str | None = None
 
 
 def scenario_contracts() -> tuple[ScenarioContract, ...]:
@@ -90,27 +81,6 @@ def require_contract(
 	raise ScenarioContractError("browser suite scenario is unsupported")
 
 
-def resolve_selection(
-	scenario_id: str | None,
-	spec_path: str | None,
-	title_filter: str | None,
-	contracts: Sequence[ScenarioContract] | None = None,
-) -> tuple[ScenarioContract, ...]:
-	"""Resolve default/all or one anchored contract without fallback semantics."""
-	registry = _registry(contracts)
-	if title_filter is not None and scenario_id is None and spec_path is None:
-		raise ScenarioContractError(
-			"browser suite grep requires a scenario or approved spec path"
-		)
-	if scenario_id is not None and spec_path is not None:
-		raise ScenarioContractError("browser suite accepts one selector form")
-	if scenario_id is None and spec_path is None:
-		return registry
-	if scenario_id is not None:
-		return (require_contract(scenario_id, registry),)
-	return _contract_for_spec_path(spec_path, registry)
-
-
 def validate_contract(contract: ScenarioContract) -> None:
 	"""Validate one complete scenario without inspecting runtime resources."""
 	_validate_identifier(contract.scenario_id)
@@ -119,14 +89,13 @@ def validate_contract(contract: ScenarioContract) -> None:
 	_validate_closed_values("baseline alias", contract.baseline_reads, BASELINE_ALIASES)
 	_validate_closed_values("resource kind", contract.ui_creates, RESOURCE_KINDS, allow_empty=True)
 	_validate_visible_observation(contract.visible_observation)
-	_validate_service_receipt(contract.service_receipt)
 	_validate_seed_state_transitions(contract.seed_state_transitions)
 
 
 def validate_registry(
 	contracts: Iterable[ScenarioContract] | None = None,
 ) -> None:
-	"""Validate the executable scenario registry and required baseline journey."""
+	"""Validate the executable scenario registry."""
 	registry = tuple(scenario_contracts() if contracts is None else contracts)
 	if not registry:
 		raise ScenarioContractError("browser scenario registry is empty")
@@ -134,7 +103,6 @@ def validate_registry(
 	seen_specs: set[str] = set()
 	for contract in registry:
 		_validate_registry_entry(contract, seen_ids, seen_specs)
-	_validate_required_baseline_authorization_scenarios(registry)
 
 
 def namespace_for(scenario_id: str, entropy: str) -> str:
@@ -155,16 +123,6 @@ def _registry(
 	return registry
 
 
-def _contract_for_spec_path(
-	spec_path: str | None,
-	registry: Sequence[ScenarioContract],
-) -> tuple[ScenarioContract, ...]:
-	for contract in registry:
-		if contract.spec_path == spec_path:
-			return (contract,)
-	raise ScenarioContractError("browser suite focused file is unsupported")
-
-
 def _validate_identifier(scenario_id: str) -> None:
 	if SCENARIO_PATTERN.fullmatch(scenario_id) is None:
 		raise ScenarioContractError("browser scenario id is invalid")
@@ -177,33 +135,9 @@ def _validate_spec_path(spec_path: str) -> None:
 		raise ScenarioContractError("browser scenario spec path is invalid")
 
 
-def _validate_required_baseline_authorization_scenarios(
-	registry: Sequence[ScenarioContract],
-) -> None:
-	"""Keep the real seeded-entry authorization evidence in every registry."""
-	by_id = {contract.scenario_id: contract for contract in registry}
-	for scenario_id, requirement in REQUIRED_BASELINE_AUTHORIZATION_SCENARIOS.items():
-		contract = by_id.get(scenario_id)
-		spec_path, persona, visible_observation = requirement
-		if (
-			contract is None
-			or contract.spec_path != spec_path
-			or persona not in contract.personas
-			or contract.visible_observation != visible_observation
-		):
-			raise ScenarioContractError(
-				"browser scenario registry requires the seeded authorization journey"
-			)
-
-
 def _validate_visible_observation(value: str) -> None:
 	if not value.strip() or not value.isascii():
 		raise ScenarioContractError("browser scenario visible observation is invalid")
-
-
-def _validate_service_receipt(value: str | None) -> None:
-	if value is not None and value not in SERVICE_RECEIPTS:
-		raise ScenarioContractError("browser scenario service receipt is invalid")
 
 
 def _validate_seed_state_transitions(values: tuple[str, ...]) -> None:

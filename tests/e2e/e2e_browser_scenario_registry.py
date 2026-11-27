@@ -18,7 +18,6 @@ def contracts() -> tuple[ScenarioContract, ...]:
 				baseline_reads=("seeded_accounts", "base_course"),
 				ui_creates=("assessment", "response"),
 				visible_observation="student_preserves_backend_and_native_work_before_navigation_and_review",
-				service_receipt="renderer_delivery",
 			),
 		)
 	)

@@ -1,29 +1,20 @@
-// context.tsx - application-owned WASM startup, fallback, and consumer context.
+// context.tsx - required WebAssembly startup and consumer context.
 
 import type { JSX } from "@solidjs/web";
 import { createContext, createMemo, Loading, Show, useContext } from "solid-js";
 
-import {
-  loadWasmFacade,
-  type CapabilityValidator,
-  type FormatValidator,
-  type TimerEvaluator,
-  type WasmFacade,
-} from "./index";
+import { log } from "../log";
+import { loadWasmFacade, type WasmFacade } from "./index";
 
 const WasmFacadeContext = createContext<WasmFacade>();
 
-export interface WasmRuntimeProviderProps {
-  readonly formatFallback: FormatValidator;
-  readonly timerFallback: TimerEvaluator;
-  readonly capabilityFallback: CapabilityValidator;
-  readonly children: JSX.Element;
-}
-
-/** Initializes one shared module before any Question Response Control renders. */
-export function WasmRuntimeProvider(props: WasmRuntimeProviderProps): JSX.Element {
+/** Initializes the required browser runtime before mounting the application. */
+export function WasmRuntimeProvider(props: { readonly children: JSX.Element }): JSX.Element {
   const facade = createMemo(() =>
-    loadWasmFacade(props.formatFallback, props.timerFallback, props.capabilityFallback),
+    loadWasmFacade().catch(() => {
+      log.error("wasmStartupFailed");
+      return null;
+    }),
   );
 
   return (
@@ -34,39 +25,25 @@ export function WasmRuntimeProvider(props: WasmRuntimeProviderProps): JSX.Elemen
         </main>
       }
     >
-      <Show when={facade()} keyed>
+      <Show
+        when={facade()}
+        keyed
+        fallback={
+          <main class="startup">
+            <h1>Peptidyle could not start</h1>
+            <p role="alert">WebAssembly could not load. Reload the page to try again.</p>
+            <button type="button" onClick={() => window.location.reload()}>
+              Reload page
+            </button>
+          </main>
+        }
+      >
         {(readyFacade) => (
-          <WasmFacadeContext value={readyFacade}>
-            <Show
-              when={readyFacade.mode === "wasm"}
-              fallback={
-                <div
-                  class="degraded-banner"
-                  role="status"
-                  aria-label="Response tools runtime: server fallback"
-                  data-runtime-mode="serverFallback"
-                >
-                  Some instant checks will use the server and may take a little longer. You can keep
-                  working normally.
-                </div>
-              }
-            >
-              <span hidden aria-hidden="true" data-runtime-mode="wasm" />
-            </Show>
-            {props.children}
-          </WasmFacadeContext>
+          <WasmFacadeContext value={readyFacade}>{props.children}</WasmFacadeContext>
         )}
       </Show>
     </Loading>
   );
-}
-
-/** Supplies an already installed facade. The browser entry uses WasmRuntimeProvider instead. */
-export function InstalledWasmFacadeProvider(props: {
-  readonly facade: WasmFacade;
-  readonly children: JSX.Element;
-}): JSX.Element {
-  return <WasmFacadeContext value={props.facade}>{props.children}</WasmFacadeContext>;
 }
 
 /** Reads the app-owned key-free domain-tools facade. */

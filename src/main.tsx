@@ -44,21 +44,17 @@ const Router = createRouter({
 
 render(
   () => (
-    <ApplicationApiProvider applicationApi={applicationApi}>
-      <SessionProvider
-        getSession={apiClient.getSession}
-        logout={apiClient.logout}
-        advanceSessionBoundary={sessionBoundary.advance}
-      >
-        <WasmRuntimeProvider
-          formatFallback={apiClient.validateResponseFormatOnServer}
-          timerFallback={apiClient.questionAttemptTimingDecisionOnServer}
-          capabilityFallback={apiClient.validateAssessmentConfigOnServer}
+    <WasmRuntimeProvider>
+      <ApplicationApiProvider applicationApi={applicationApi}>
+        <SessionProvider
+          getSession={apiClient.getSession}
+          logout={apiClient.logout}
+          advanceSessionBoundary={sessionBoundary.advance}
         >
           <Router>{App}</Router>
-        </WasmRuntimeProvider>
-      </SessionProvider>
-    </ApplicationApiProvider>
+        </SessionProvider>
+      </ApplicationApiProvider>
+    </WasmRuntimeProvider>
   ),
   mountPoint,
 );

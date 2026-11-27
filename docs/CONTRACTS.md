@@ -529,6 +529,9 @@ not a runtime API or another contract owner.
 
 ## Boundary invariants
 
+The [browser startup gate](../src/wasm/context.tsx) requires WebAssembly before mounting the
+session and application routes. A load or initialization failure stops startup and offers a reload.
+
 - Rust and PostgreSQL own domain truth; browser code decodes and renders the
   authorized, answer-free projection it receives.
 - Question and Blueprint provenance always uses an exact Revision
