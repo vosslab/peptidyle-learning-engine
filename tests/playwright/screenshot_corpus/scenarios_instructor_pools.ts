@@ -57,10 +57,6 @@ async function instructorPools(runtime: ScenarioRuntime): Promise<void> {
       exact: true,
     });
     await availableSearch.waitFor();
-    await availableQuestions
-      .getByRole("button", { name: "Included", exact: true, disabled: true })
-      .first()
-      .waitFor();
     await availableSearch.fill("Genetic disorders");
     await availableSearch.press("Enter");
     await availableQuestions

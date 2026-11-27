@@ -26,22 +26,22 @@ import {
 } from "@playwright/test";
 
 import { configuredLiveDemoInputs } from "../../../playwright.config";
-import { decodeLibraryObjectSearchPage } from "../../../src/api/decoders/question_library";
-import type { QuestionSummary } from "../../../generated/api/QuestionSummary";
 import {
   chooseSeededIdentityAtSignIn,
   configureContextAndPage,
   courseChoice,
   observeContextOrigins,
-  relativeIsoDate,
   writeOriginReceipt,
 } from "./real_stack_ui";
-import { followCaptureLink, openStudentCourse } from "../screenshot_corpus/visible_workflows";
+import {
+  findCurrentBpwQuestion,
+  followCaptureLink,
+  openStudentCourse,
+} from "../screenshot_corpus/visible_workflows";
 
 const COURSE = "Biochemistry";
 // A failed --running rerun retains the prior disposable database.
 const TITLE = `Student work preservation browser check ${Date.now().toString()}`;
-const WEBWORK_SOURCE = "/site_docs/genetics/topic01/downloads/genetic_disorders-which_one.pgml";
 const FIB = `${TITLE} native FiB`;
 
 async function publishFib(page: Page): Promise<void> {
@@ -91,89 +91,34 @@ async function instructor(page: Page): Promise<void> {
   await available
     .getByRole("combobox", { name: "Question membership", exact: true })
     .selectOption("all");
-  await available.getByLabel("Search published Assessment content", { exact: true }).fill("");
+  const webwork = await findCurrentBpwQuestion(page, {
+    backend: "webwork",
+    questionType: "multipleChoice",
+    questionFormat: "webworkPgml",
+  });
+  const webworkSearchText = `"${webwork.metadata.questionTitle}"`;
+  await available
+    .getByLabel("Search published Assessment content", { exact: true })
+    .fill(webworkSearchText);
   const webworkSearchLoaded = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
       url.origin === new URL(page.url()).origin &&
       url.pathname === "/api/library-objects/search" &&
-      !url.searchParams.has("text") &&
+      url.searchParams.get("text") === webworkSearchText &&
       url.searchParams.get("questions") === "all"
     );
   });
   await available.getByRole("button", { name: "Search", exact: true }).click();
   const response = await webworkSearchLoaded;
   if (!response.ok()) throw new Error(`Question search failed: HTTP ${response.status()}`);
-  let search = decodeLibraryObjectSearchPage(await response.json());
-  const firstWidePage = page.waitForResponse((nextResponse) => {
-    const url = new URL(nextResponse.url());
-    return (
-      url.origin === new URL(page.url()).origin &&
-      url.pathname === "/api/library-objects/search" &&
-      url.searchParams.get("questions") === "all" &&
-      url.searchParams.get("page_size") === "250" &&
-      url.searchParams.get("page_number") === "1"
-    );
-  });
-  const options = available.locator("details.data-sheet-controls__options");
-  const openedOptions = !(await options.evaluate(
-    (element) => (element as HTMLDetailsElement).open,
-  ));
-  if (openedOptions) await options.locator(":scope > summary").click();
-  await available.getByLabel("Records per page", { exact: true }).selectOption("250");
-  if (openedOptions) await options.locator(":scope > summary").click();
-  const matches: QuestionSummary[] = [];
-  const collectMatches = (): void => {
-    matches.push(
-      ...search.items
-        .flatMap((item) => (item.kind === "question" ? [item.question.summary] : []))
-        .filter(
-          (summary) =>
-            summary.metadata.questionCitation?.includes(WEBWORK_SOURCE) === true &&
-            summary.backend === "webwork" &&
-            summary.questionFormat === "webworkPgml" &&
-            summary.questionType === "multipleChoice" &&
-            summary.availability.availability === "available",
-        ),
-    );
-  };
-  const wideResponse = await firstWidePage;
-  if (!wideResponse.ok()) throw new Error(`Question search failed: HTTP ${wideResponse.status()}`);
-  search = decodeLibraryObjectSearchPage(await wideResponse.json());
-  collectMatches();
-  while (
-    matches.length === 0 &&
-    search.pageNumber < Math.ceil(search.totalCount / search.pageSize)
-  ) {
-    const nextPageNumber = search.pageNumber + 1;
-    const nextPage = page.waitForResponse((nextResponse) => {
-      const url = new URL(nextResponse.url());
-      return (
-        url.origin === new URL(page.url()).origin &&
-        url.pathname === "/api/library-objects/search" &&
-        url.searchParams.get("questions") === "all" &&
-        url.searchParams.get("page_size") === "250" &&
-        url.searchParams.get("page_number") === String(nextPageNumber)
-      );
-    });
-    await available.getByRole("button", { name: "Next", exact: true }).click();
-    const nextResponse = await nextPage;
-    if (!nextResponse.ok())
-      throw new Error(`Question search failed: HTTP ${nextResponse.status()}`);
-    search = decodeLibraryObjectSearchPage(await nextResponse.json());
-    collectMatches();
-  }
-  // Source citation identifies the fixture; its mutable display title is not a search condition.
-  expect(
-    matches.length,
-    `At least one available WeBWorK radio fixture from ${WEBWORK_SOURCE}`,
-  ).toBeGreaterThan(0);
-  const webwork = matches[0]!;
   const webworkRow = available.locator(`[data-record-id="${webwork.questionId}"]`);
   await webworkRow.waitFor();
   await webworkRow.getByRole("button", { name: "Add", exact: true }).click();
 
-  await available.getByLabel("Search published Assessment content", { exact: true }).fill(FIB);
+  await available
+    .getByLabel("Search published Assessment content", { exact: true })
+    .fill(`"${FIB}"`);
   await available.getByRole("button", { name: "Search", exact: true }).click();
   const fibRow = available
     .locator("[data-record-id]")
@@ -194,14 +139,15 @@ async function instructor(page: Page): Promise<void> {
   await page
     .getByRole("combobox", { name: "Correct answer", exact: true })
     .selectOption("after_submit");
-  await page.getByRole("combobox", { name: "Hints", exact: true }).selectOption("never");
-  await page.getByRole("combobox", { name: "Worked Solutions", exact: true }).selectOption("never");
+  await page.getByRole("combobox", { name: /^Hints\b/u }).selectOption("never");
+  await page.getByRole("combobox", { name: /^Worked Solutions\b/u }).selectOption("never");
   const randomizedOrder = page.getByLabel("Randomize question order", { exact: true });
   if (await randomizedOrder.isChecked()) await randomizedOrder.uncheck();
+  // Use the same in-term deadline as the seeded Live Demo assessment journeys.
   await page
     .getByRole("group", { name: "Due date and time", exact: true })
     .locator('input[type="date"]')
-    .fill(relativeIsoDate(30));
+    .fill("2026-12-01");
   await page.getByLabel("Due time", { exact: true }).fill("12:00");
   await page.getByText("Saved", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Check release readiness", exact: true }).click();
@@ -259,33 +205,15 @@ test.describe("Student work on the production PLE stack", () => {
     observeContextOrigins(page.context(), pageOrigins, requestOrigins);
     try {
       await instructor(page);
-      // Hold one frame resource so the form is visible before its load/READY event.
-      let releaseFrameLoad = (): void => {};
-      const frameLoad = new Promise<void>((resolve) => {
-        releaseFrameLoad = resolve;
-      });
-      let markFrameResourceRequested = (): void => {};
-      const frameResourceRequested = new Promise<void>((resolve) => {
-        markFrameResourceRequested = resolve;
-      });
-      const imagePath = "/student-work-frame-readiness.svg";
-      await page.route(`**${imagePath}`, async (route) => {
-        markFrameResourceRequested();
-        await frameLoad;
-        await route.fulfill({
-          contentType: "image/svg+xml",
-          body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
-        });
-      });
+      // Delay the real bridge while preserving the frame response's network address space.
+      const bridgeRequested = Promise.withResolvers<void>();
+      const bridgeRelease = Promise.withResolvers<void>();
       await page.route(
-        "**/questions/1/document",
+        new URL("/ple_bridge.js", page.url()).href,
         async (route) => {
-          const result = await route.fetch();
-          const body = (await result.text()).replace(
-            "</body>",
-            `<img src="${imagePath}" alt="" hidden></body>`,
-          );
-          await route.fulfill({ response: result, body });
+          bridgeRequested.resolve();
+          await bridgeRelease.promise;
+          await route.continue();
         },
         { times: 1 },
       );
@@ -294,9 +222,9 @@ test.describe("Student work on the production PLE stack", () => {
       const radio = backend.locator('input[type="radio"]').first();
       await backend.locator("form").first().waitFor();
       await radio.waitFor();
-      await frameResourceRequested;
+      await bridgeRequested.promise;
       await page.getByRole("button", { name: /^Question 2:/u }).click();
-      releaseFrameLoad();
+      bridgeRelease.resolve();
       await page.getByText("Question 2 of 2", { exact: true }).waitFor();
       await expect(page.getByText("· 0 saved", { exact: true })).toBeVisible();
       await page.getByLabel("Short written response", { exact: true }).waitFor();

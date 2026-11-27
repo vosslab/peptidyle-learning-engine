@@ -14,7 +14,9 @@ import {
   attemptQuestionCount,
   waitForAttemptPosition,
   ASSIGNMENT_TITLE,
+  ASSESSMENT_TYPE_LABEL,
   choosePersona,
+  courseworkRow,
   openAllStudentCoursework,
   openStudentAssignment,
   openStudentCourse,
@@ -49,10 +51,10 @@ async function waitForCourseProgress(page: Page): Promise<void> {
   await page.locator(".student-course-progress__completion").waitFor();
 }
 
-async function progressAssessmentInList(page: Page): Promise<Locator> {
+async function progressAssessmentCard(page: Page): Promise<Locator> {
   await page
     .getByRole("group", { name: "Record display", exact: true })
-    .getByRole("button", { name: "List", exact: true })
+    .getByRole("button", { name: "Cards", exact: true })
     .click();
   const assessment = page
     .getByRole("list", { name: "Coursework progress", exact: true })
@@ -225,7 +227,7 @@ async function studentProgressAndStats(runtime: ScenarioRuntime): Promise<void> 
       await choosePersona(page, "Mary Okafor");
       await openCourseProgress(page);
       await waitForCourseProgress(page);
-      const completedAssessment = await progressAssessmentInList(page);
+      const completedAssessment = await progressAssessmentCard(page);
       await completedAssessment.getByText(/\d+ Attempts? \* \d+ submitted/u).waitFor();
       await completedAssessment.getByText(/^Latest Attempt(?: \d+)? submitted$/u).waitFor();
       await completedAssessment
@@ -243,7 +245,7 @@ async function studentProgressAndStats(runtime: ScenarioRuntime): Promise<void> 
       await page.getByRole("link", { name: "Completed", exact: true }).click();
       await page.locator('[data-route-surface="studentCompleted"]').waitFor();
       await waitForCourseworkSections(page);
-      await page.locator(".record-list__row").first().waitFor();
+      await courseworkRow(page).waitFor();
       await captureCheckpoint(runtime, `course_completed_${viewport}`, session);
 
       await tabs.getByRole("link", { name: "Courses", exact: true }).click();
@@ -252,14 +254,9 @@ async function studentProgressAndStats(runtime: ScenarioRuntime): Promise<void> 
       await tabs.getByRole("link", { name: "Grades", exact: true }).click();
       await page.getByRole("link", { name: "Response Stats", exact: true }).click();
       await page.locator('[data-route-surface="studentResponseStats"]').waitFor();
-      await waitForCourseSections(
-        page,
-        ".student-course-response-stats",
-        ".record-collection__state--loading",
-      );
       await page
-        .getByRole("list", { name: /Question outcomes$/u })
-        .getByRole("listitem")
+        .getByRole("table", { name: "Response Stats across Courses", exact: true })
+        .locator("tr[data-record-id]")
         .first()
         .waitFor();
       await captureCheckpoint(runtime, `response_stats_${viewport}`, session);
@@ -269,12 +266,8 @@ async function studentProgressAndStats(runtime: ScenarioRuntime): Promise<void> 
   }
 }
 
-async function captureAttemptHistoryAndFeedback(
-  runtime: ScenarioRuntime,
-  viewport: "laptop" | "tablet" | "phone" | "square",
-  seedHistory: boolean,
-): Promise<void> {
-  const session = await runtime.open(`course_attempt_history_${viewport}`);
+async function seedCourseAttemptHistory(runtime: ScenarioRuntime): Promise<void> {
+  const session = await runtime.open("course_attempt_history_laptop");
   try {
     const page = session.page;
     await choosePersona(page, "Mary Okafor");
@@ -283,7 +276,7 @@ async function captureAttemptHistoryAndFeedback(
     let submittedAttemptCount = await submittedAttemptHistoryForDemoAssessment(page).count();
     for (
       let createdAttemptCount = 0;
-      seedHistory && submittedAttemptCount < 40 && createdAttemptCount < 40;
+      submittedAttemptCount < 40 && createdAttemptCount < 40;
       createdAttemptCount += 1
     ) {
       const previousAttemptCount = submittedAttemptCount;
@@ -297,6 +290,22 @@ async function captureAttemptHistoryAndFeedback(
         );
       }
     }
+  } finally {
+    await runtime.close(session);
+  }
+}
+
+async function captureAttemptHistoryAndFeedback(
+  runtime: ScenarioRuntime,
+  viewport: "laptop" | "tablet" | "phone" | "square",
+): Promise<void> {
+  const session = await runtime.open(`course_attempt_history_${viewport}`);
+  try {
+    const page = session.page;
+    await choosePersona(page, "Mary Okafor");
+    await openStudentCourse(page);
+    await openCourseAttemptHistory(page);
+    let submittedAttemptCount = await submittedAttemptHistoryForDemoAssessment(page).count();
     if (submittedAttemptCount < 40) {
       throw new Error(
         `Expected at least 40 submitted Course Attempts, found ${submittedAttemptCount}.`,
@@ -320,7 +329,7 @@ async function captureAttemptHistoryAndFeedback(
       .click();
     await page.getByRole("link", { name: "Response Stats", exact: true }).click();
     await page.locator('[data-route-surface="studentResponseStats"]').waitFor();
-    await waitForCourseSections(page, ".student-course-response-stats", ".loading-state");
+    await page.getByRole("table", { name: "Response Stats across Courses", exact: true }).waitFor();
     const latestFeedbackResponsePromise = page.waitForResponse((response) => {
       return new URL(response.url()).pathname === "/api/student/latest-feedback";
     });
@@ -389,20 +398,38 @@ async function captureAttemptHistoryAndFeedback(
 
 async function studentAttemptHistory(runtime: ScenarioRuntime): Promise<void> {
   const viewports = ["laptop", "tablet", "phone", "square"] as const;
-  for (const [index, viewport] of viewports.entries()) {
-    await captureAttemptHistoryAndFeedback(runtime, viewport, index === 0);
-  }
+  await seedCourseAttemptHistory(runtime);
+  for (const viewport of viewports) await captureAttemptHistoryAndFeedback(runtime, viewport);
 }
 
 async function studentProgressWithActiveAttempt(runtime: ScenarioRuntime): Promise<void> {
+  const setup = await runtime.open("course_progress_in_progress_laptop");
+  try {
+    const page = setup.page;
+    await choosePersona(page, "Jack Nguyen");
+    await openStudentCourse(page);
+    await openAllStudentCoursework(page);
+    const resume = courseworkRow(page).getByRole("link", {
+      name: `Resume ${ASSESSMENT_TYPE_LABEL}`,
+      exact: true,
+    });
+    if (!(await resume.isVisible())) {
+      await openStudentAssignment(page);
+      await page.getByRole("button", { name: ASSESSMENT_ENTRY_BUTTON }).click();
+      await page.locator('[data-route-surface="assessmentAttempt"]').waitFor();
+      await waitForAttemptPosition(page, 1);
+    }
+  } finally {
+    await runtime.close(setup);
+  }
+
   for (const viewport of ["laptop", "tablet", "phone", "square"] as const) {
     const session = await runtime.open(`course_progress_in_progress_${viewport}`);
     try {
       await choosePersona(session.page, "Jack Nguyen");
       await openCourseProgress(session.page);
-      const activeAssessment = await progressAssessmentInList(session.page);
+      const activeAssessment = await progressAssessmentCard(session.page);
       await activeAssessment.getByText("Latest activity:", { exact: true }).waitFor();
-      await activeAssessment.getByText("In progress", { exact: true }).waitFor();
       await activeAssessment.getByText(/^Latest Attempt(?: \d+)? in progress$/u).waitFor();
       await captureCheckpoint(runtime, `course_progress_in_progress_${viewport}`, session);
     } finally {

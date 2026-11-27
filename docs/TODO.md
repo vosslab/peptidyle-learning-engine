@@ -7,13 +7,6 @@ This list routes genuinely unfinished work. Intended behavior comes from
 [DATABASE_STRUCTURE.md](DATABASE_STRUCTURE.md); release evidence and sequencing
 are in [ROADMAP.md](ROADMAP.md).
 
-## Deferred lint toolchain evaluation
-
-The frontend modernization completed the deferred lint evaluation and adopted typed Oxlint
-alongside TypeScript 7 project checks. Lint evidence and progress on connected Solid 2
-verification are recorded in
-[active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
-
 ## Question-spec implementation follow-up
 
 The approved 29-milestone Question-spec implementation is complete locally. All 35 scoped

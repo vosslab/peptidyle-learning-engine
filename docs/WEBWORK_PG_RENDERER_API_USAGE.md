@@ -199,7 +199,7 @@ PLE owns its document projection, form wrapper, bridge, styles, asset mediation,
 and disclosure policy. WeBWorK renders PG and PGML, supplies the original
 controls, and evaluates responses. PLE calls the standard renderer API over its
 private service network. The renderer repository remains independently usable.
-See the [cutover ledger](active_plans/active/frontend_modernization_status.md#stock-renderer-cutover-ledger)
+See the [cutover ledger](archive/frontend_modernization_status.md#stock-renderer-cutover-ledger)
 for connected acceptance evidence.
 
 Upstream renderer revision

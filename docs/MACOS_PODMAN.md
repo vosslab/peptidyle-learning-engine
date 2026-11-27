@@ -6,12 +6,12 @@ virtual machine it manages for you. Everything in
 
 ## Install
 
-Install Podman, then create the machine with enough resources for the first Rust
-build. On Apple Silicon, this explicit rootful configuration uses Apple's native
-hypervisor and makes `/Users` available inside the VM:
+Run `brew bundle` from the PLE checkout to install Podman and its Compose
+provider. For a first setup on Apple Silicon, this rootful configuration uses
+Apple's native hypervisor and makes `/Users` available inside the VM:
 
 ```bash
-brew install podman
+brew bundle
 podman machine init \
   --provider applehv \
   --rootful \

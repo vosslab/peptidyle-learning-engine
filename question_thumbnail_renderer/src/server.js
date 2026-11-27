@@ -9,7 +9,7 @@ import {
   parseOrigin,
   parsePositiveInteger,
   RequestError,
-  safeRendererAssetPath,
+  safeCaptureAssetPath,
   validatePayload,
 } from "./contracts.js";
 import { createCaptureLifecycle } from "./capture_lifecycle.js";
@@ -284,7 +284,7 @@ async function performCapture({ html, contentSecurityPolicy }, signal) {
           await packaged;
           return;
         }
-        if (safeRendererAssetPath(requestUrl.pathname)) {
+        if (safeCaptureAssetPath(requestUrl.pathname)) {
           try {
             // ASVS 15.3.2: fetch the fixed proxy target and reject redirects.
             const assetResponse = await route.fetch({

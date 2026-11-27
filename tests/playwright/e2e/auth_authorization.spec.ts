@@ -116,13 +116,17 @@ test("authentication and authorization: seeded sessions and role-owned boundarie
 
       await maryCourse.goto(`/Student/courses/${courseId}`);
       await expect(maryCourse.locator('[data-route-surface="routeAccessDenied"]')).toBeVisible();
-      for (const segment of [`%43${courseId.slice(1)}`, "%ZZ", "CI%2F7K3M2QAZ"]) {
+      for (const segment of [`%43${courseId.slice(1)}`, "CI%2F7K3M2QAZ"]) {
         await maryCourse.goto(`/student/courses/${segment}`);
         await expect(
           maryCourse.getByRole("heading", { name: "Assigned work unavailable" }),
         ).toBeVisible();
         await expect(courseLink).toHaveCount(0);
       }
+      // The HTTPS gateway rejects invalid URL escaping before the SPA can render.
+      const malformed = await maryCourse.goto("/student/courses/%ZZ");
+      expect(malformed?.status()).toBe(400);
+      await expect(courseLink).toHaveCount(0);
       for (const pathname of [
         "/missing%2Fcourse%23",
         "/missing//path",

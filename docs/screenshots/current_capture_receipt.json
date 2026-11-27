@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "manifestSha256": "8309a99ad17dc5b81ef3c6ff4268b9e943195adb21a308a91481a356b697128f",
+  "manifestSha256": "309e92ea3edd9174d3235c4102fd87be32fdbe858f087cba0b3792c3cba907e3",
   "paths": [
     "instructor/courses-active-course_assignment_workspace.webp",
     "instructor/courses-active-course_list.webp",
@@ -15,6 +15,7 @@
     "instructor/courses-blueprint-question-picker.webp",
     "instructor/courses-gradebook-gradebook.webp",
     "instructor/courses-inactive-inactive_courses_list.webp",
+    "instructor/courses-proposals-overview.webp",
     "instructor/courses-search-filtered_results.webp",
     "instructor/courses-students-course_roster_active.webp",
     "instructor/courses-students-course_roster_pending_invitation.webp",
@@ -25,17 +26,13 @@
     "instructor/questions-browse-library_browse.webp",
     "instructor/questions-browse-pool_detail.webp",
     "instructor/questions-browse-published_question_detail.webp",
-    "instructor/questions-browse-webwork_chi_square.webp",
-    "instructor/questions-browse-webwork_chromosome_shapes.webp",
-    "instructor/questions-browse-webwork_dna_structure.webp",
     "instructor/questions-browse-webwork_generated_example.webp",
-    "instructor/questions-browse-webwork_hla_genotype.webp",
-    "instructor/questions-browse-webwork_meiosis_prophase.webp",
-    "instructor/questions-browse-webwork_monohybrid_matching.webp",
-    "instructor/questions-browse-webwork_x_linked_counts.webp",
+    "instructor/questions-browse-webwork_pg_multiple_choice.webp",
+    "instructor/questions-browse-webwork_pgml_matching.webp",
     "instructor/questions-drafts-draft_list.webp",
     "instructor/questions-drafts-publication_review.webp",
     "instructor/questions-drafts-saved_editor.webp",
+    "instructor/questions-pools-default.webp",
     "instructor/questions-search-all_questions.webp",
     "instructor/questions-search-compact.webp",
     "instructor/questions-search-library_default.webp",
@@ -266,1799 +263,1778 @@
       "path": "instructor/courses-active-course_assignment_workspace.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "beb38abf3b2a4036e81c0be2983c497c2a51fdce554bc1f5315355231d50ae0f"
+      "sha256": "64861022e1afde32870b8f75efdc87e6e790a7cf58173408b0cd1405c4d0e9ca"
     },
     {
       "id": "instructor_course_list",
       "path": "instructor/courses-active-course_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "6923fc157a16ba84c2bd8331067fcbd9ebdad52f2baa3574763e02d91c0ee854"
+      "sha256": "20d27a84ec3d6d6e41dbfdd7339d3f0bfebc8e5542b7e450dd72008ea1624b17"
     },
     {
       "id": "instructor_assignment_creation",
       "path": "instructor/courses-assessments-assignment_creation.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "438590e4d58a5abfe7ebdb56a33f4ed31ca23c0958c96713b507ab4fa3badf31"
+      "sha256": "c77524875c80ddc339461a84c4199225f64306c40a82ca2977eec8a5d7fcd5dd"
     },
     {
       "id": "instructor_assignment_delivery_check",
       "path": "instructor/courses-assessments-assignment_delivery_check.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "ed58e229013e8623aa8a60a68f35113c91400b2797f4886dbe3c6407999c4324"
+      "sha256": "6ef1ad3fb1a41b3a6456e30d95edef72f01c1925140c5e7ae926549f0a66cf13"
     },
     {
       "id": "instructor_assignment_policies_released",
       "path": "instructor/courses-assessments-assignment_policies_released.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c9418e17f1cffabd1b74bf01279d1191e2b73339c2092eb8f5043e9d929d2603"
+      "sha256": "35972a38bda1eeaf4d71cdf12ae4ce095209016cac00552e864314797bfbfc84"
     },
     {
       "id": "instructor_assignment_questions_draft",
       "path": "instructor/courses-assessments-assignment_questions_draft.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "0cc8e3d61129dbeaa0df2b760245efa830d6804e7a8215cd3726106d59313cf1"
+      "sha256": "e9f3c4a1cfc7b45abc31738e603249b791f2720e2b1858c758e479091d5b18b9"
     },
     {
       "id": "instructor_assessment_content_picker_laptop",
       "path": "instructor/courses-assessments-content-picker.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "62eca17aa451234a70e157455fb9de013d03177bfdee40ac9ea4477016fb9943"
+      "sha256": "d009934982f09b23a2ff818d12f543ddf2713c07d7ae0ef106c0d0c575568069"
     },
     {
       "id": "instructor_blueprint_detail",
       "path": "instructor/courses-blueprint-blueprint_detail.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "009e9bdd815c3c9873118d647ceb1628b46857a1caaf7e9b995430eaee722c06"
+      "sha256": "4e6015d895aa7d29f0f26fb98d91e2c94b84196df4b4e9a99dd99a595ca63f34"
     },
     {
       "id": "instructor_blueprint_list",
       "path": "instructor/courses-blueprint-blueprint_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "fc0732b9fef08b20bcb75d17f67cfc2bb7665ad8a16d158eca0a2b00ac914de7"
+      "sha256": "40f1d56dc796ac94d5ae48a02c45243ebb84c2ef8c68a3c83eb9af14923a2a77"
     },
     {
       "id": "instructor_blueprint_question_picker",
       "path": "instructor/courses-blueprint-blueprint_question_picker.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9ab087f5e145f9748d69c28f08b15df799855706c0f68afae6c2737d4dda645f"
+      "sha256": "38f3d77bc21f36e4b6c4a1641a3038f824277bf92b05dc84b56a4c16b8d9949f"
     },
     {
       "id": "instructor_blueprint_question_picker_laptop",
       "path": "instructor/courses-blueprint-question-picker.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9ab087f5e145f9748d69c28f08b15df799855706c0f68afae6c2737d4dda645f"
+      "sha256": "3107254aa0e011daf2d88842bea619fa7db5c1a91769956a9b0d57af9c396220"
     },
     {
       "id": "instructor_gradebook",
       "path": "instructor/courses-gradebook-gradebook.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "67ee2be4227ec66d776cfb71694631d4e4384ff7ea2ac65b277c5d8a0d22b38a"
+      "sha256": "796cd9b0ff7b40b5304c18aa2df4a75a90491b6ec7b2b0b6825c4728391639f8"
     },
     {
       "id": "instructor_inactive_courses_list",
       "path": "instructor/courses-inactive-inactive_courses_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9e78b836b084a28b0c33c06586a5ac99dc674651adaea1bfa6d9dbfbbb6d3d07"
+      "sha256": "109d5c02b4483804e87242aea045a870440e422949ae5c56834d5819a6e4c9f3"
+    },
+    {
+      "id": "instructor_change_proposals_overview",
+      "path": "instructor/courses-proposals-overview.webp",
+      "width": 1280,
+      "height": 800,
+      "sha256": "2f673c0a3779bc020b103c556a00b45ac20d801a6b32cdc9fb63ba67e58a8727"
     },
     {
       "id": "instructor_filtered_results",
       "path": "instructor/courses-search-filtered_results.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "428703ffcaf764d75868366cdfc1208c4492b0b8252565c769eb14ab410e2f03"
+      "sha256": "65e993f09acba7bb6f639a1ef4584e784c51e47289d64d267d5208b7b0f03bdd"
     },
     {
       "id": "instructor_course_roster_active",
       "path": "instructor/courses-students-course_roster_active.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "7ece0035c59b72eb4b0b68044fd0881be9720b465ac051af04fa0885975819c3"
+      "sha256": "f739f2e6a156f59ad45b97f2b4483b437aeb157d81bafe632fd44a8e05743a64"
     },
     {
       "id": "instructor_course_roster_pending_invitation",
       "path": "instructor/courses-students-course_roster_pending_invitation.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "29e410d9a226a4d3a4a0dc88faec60e870d79cc14e8428080d65780f129dad8c"
+      "sha256": "78ebae194d5b9085a62c6e5c5ff74cb4db1e5cadcfd80915cb9a7a54592b1e27"
     },
     {
       "id": "instructor_assignments_due_soon_empty",
       "path": "instructor/product-assessments-due-assignments_due_soon_empty.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "892e548a4be102376a15a0fd551645fc779eaa65c1681cbe90b6f26c01342edf"
+      "sha256": "48e0e3d11adcc2d2c205878232aab2919538e56e8d61cadd99adff5c36c38458"
     },
     {
       "id": "instructor_template_editor",
       "path": "instructor/product-assessments-templates-template_editor.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "8f3b42e0ec39549fca48c9cdde517f2489e40c9ba0fcc5d1c88dcf83065138f7"
+      "sha256": "7de96e346078d0a8675d8e1590dca5ac9fbb78a576f2899c9d958d70b699d7c6"
     },
     {
       "id": "instructor_profile_preferences",
       "path": "instructor/profile_preferences.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c4f2d2bce9ca63b879b9323bcba4016f536f180b63d0728177d371e22dbe597a"
+      "sha256": "031ce0163ae2a1a5063b84cc8630f956cecf98dd0884cee47ef2f94b8b4f27d5"
     },
     {
       "id": "instructor_public_profile",
       "path": "instructor/public_profile.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9e6d2d43217e93d33d75c2751edf4693582c1ce520d56d5284ffa943e2197b11"
+      "sha256": "4b02d8bef16811edc25f2a36735148d2a0f948ee2660d474db5c54dd55a38c0d"
     },
     {
       "id": "instructor_library_browse",
       "path": "instructor/questions-browse-library_browse.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "be879f93a54a9bf213b7d2bcda257f1f3d825fad6b973f3b2c9b5e7272ae92ad"
+      "sha256": "0ff8d59c50f1405b4f4bfdbccd02cbaec193b1a1ea3745f51c9712e53f5164fe"
     },
     {
       "id": "instructor_library_pool_detail",
       "path": "instructor/questions-browse-pool_detail.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "ef190945c21700242e2cf596ffec322098fc6a4ac9adf68fc20b69ccb9bc8f90"
+      "sha256": "262ffadae0e4c6fc8885b2b53f168a72e5e410f831833292faadfd31dadbfb8e"
     },
     {
       "id": "instructor_published_question_detail",
       "path": "instructor/questions-browse-published_question_detail.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "f1acb2e51c710f97c5c28d0c88cd63c3f0f3309958e7fd7e46adbc705b327c23"
-    },
-    {
-      "id": "instructor_webwork_chi_square",
-      "path": "instructor/questions-browse-webwork_chi_square.webp",
-      "width": 1280,
-      "height": 800,
-      "sha256": "4659e8154a06394968f78336aacb333b769397aa9bc90daaef05cc3cf03c54c0"
-    },
-    {
-      "id": "instructor_webwork_chromosome_shapes",
-      "path": "instructor/questions-browse-webwork_chromosome_shapes.webp",
-      "width": 1280,
-      "height": 800,
-      "sha256": "4595e8e4f445b8ce9073a09c2416ccafcad44c9b2e240d11bcfb03f8a180990e"
-    },
-    {
-      "id": "instructor_webwork_dna_structure",
-      "path": "instructor/questions-browse-webwork_dna_structure.webp",
-      "width": 1280,
-      "height": 800,
-      "sha256": "3597723053840f7f73982ed36636192b160066512c847eeb0ca3fb893cc13b50"
+      "sha256": "e56bc674a230247400699705f49a4d3b94f23ff979685629b020470ecded6b2d"
     },
     {
       "id": "instructor_webwork_generated_example",
       "path": "instructor/questions-browse-webwork_generated_example.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b28e05726f1b3ee266396c7500d2a475488847aef5a8a4012f02cf08e5d81485"
+      "sha256": "1b003c503398d38f36d5ccd28f9121c91d4150d57fe90db028831fe01a80689f"
     },
     {
-      "id": "instructor_webwork_hla_genotype",
-      "path": "instructor/questions-browse-webwork_hla_genotype.webp",
+      "id": "instructor_webwork_pg_multiple_choice",
+      "path": "instructor/questions-browse-webwork_pg_multiple_choice.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "0789b30675dc938a953a832ba72ed59ed0679918f45713adf69840d42061a05f"
+      "sha256": "b74b9091e4ad2d204af81fbb3ea8cc28eb551adf741c91c65b08a16f27ac394d"
     },
     {
-      "id": "instructor_webwork_meiosis_prophase",
-      "path": "instructor/questions-browse-webwork_meiosis_prophase.webp",
+      "id": "instructor_webwork_pgml_matching",
+      "path": "instructor/questions-browse-webwork_pgml_matching.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9af7e83f43a835fdaa8c146c6fb5cd452566e9cca8e6ad96bee109d21c15e6fe"
-    },
-    {
-      "id": "instructor_webwork_monohybrid_matching",
-      "path": "instructor/questions-browse-webwork_monohybrid_matching.webp",
-      "width": 1280,
-      "height": 800,
-      "sha256": "ed24d1518ac539452c1932b9e150d6cd9e1149c69f7fb7a77b4dcf1996ca9a78"
-    },
-    {
-      "id": "instructor_webwork_x_linked_counts",
-      "path": "instructor/questions-browse-webwork_x_linked_counts.webp",
-      "width": 1280,
-      "height": 800,
-      "sha256": "032444acfc040d6f0a69d092932f1b9061d947350ac7c15483424347f4b100da"
+      "sha256": "90c3756a4483180f3bada85418c8e699fa4c8afa88ee6e3385b0a55481e0fec7"
     },
     {
       "id": "instructor_draft_list",
       "path": "instructor/questions-drafts-draft_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "1672ad5ecc0806589340913d19554b0ebe360d8cd6f5e3b65faa4bf860bf5307"
+      "sha256": "318a398398dc70e46c748f38dbe4c3e43d4befa91075f055366ecb4e4b297882"
     },
     {
       "id": "instructor_publication_review",
       "path": "instructor/questions-drafts-publication_review.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b82bfe1be87452d40c0f67e98b1bb8af95de70be913d3005a9ee8bc23c1676ca"
+      "sha256": "581ba851c1502d0dd9e9e6f4f25d2b12fc28d5fb94e753ee4966b6f6ab66c5db"
     },
     {
       "id": "instructor_saved_editor",
       "path": "instructor/questions-drafts-saved_editor.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "047e10d3b34440eed2c69423867e77a7a7457df0a5c6f3b3fdfe77a5f8605b70"
+      "sha256": "b18a32f0d2fe996e2877f92a38ef833ec7e4bf0e23a326fe8e98be1c71cb6909"
+    },
+    {
+      "id": "instructor_my_pools_default",
+      "path": "instructor/questions-pools-default.webp",
+      "width": 1280,
+      "height": 800,
+      "sha256": "d46241ca9939f7f3c31e0871d14ad88accf1a15f0e173671b1bfe46c0f7768f6"
     },
     {
       "id": "instructor_library_all_questions",
       "path": "instructor/questions-search-all_questions.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "d8470781b204997e2180d020c56f9c198ce24a92751eb2d01a826fd71a012d19"
+      "sha256": "ee76e1ede1d8f7e393cab5471d84910704ca5eeb531e3a72b5945fde1ad4798b"
     },
     {
       "id": "instructor_library_compact",
       "path": "instructor/questions-search-compact.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "61af60842e546d3c9da3b3d3a65b5070649b84065c6cba821fb8d6084ffa7fb7"
+      "sha256": "4329f36d652eb535b99fea79791e688c492aac1f8f8ab56a58d197b329e3cda7"
     },
     {
       "id": "instructor_library_default",
       "path": "instructor/questions-search-library_default.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "12e9217d8b7e61655a09f38e4ad337674bcc88280c21bac24d76febeafb007b7"
+      "sha256": "154d43ee439a31770b87e39c341aec6191a259d762781696d2cbd406ec08ed9d"
     },
     {
       "id": "instructor_library_filtered",
       "path": "instructor/questions-search-library_filtered.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "433047367e0433c03f555f2b51ee738281b0c6c9c389cf461a74c21c746112e4"
+      "sha256": "d96e85a94ea49d135154eea956fe161d69b588f29a148f6f9177869790251dd1"
     },
     {
       "id": "instructor_library_list",
       "path": "instructor/questions-search-list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c202e6a1d4eb48bc8daccbdcd18217e1e10a90e21a7e5dd3b7d8ea8a83548199"
+      "sha256": "5588f43c79415937736e074d4153bddaa867576f62c90dfb33ea424897a0accc"
     },
     {
       "id": "instructor_library_mixed_results",
       "path": "instructor/questions-search-mixed_results.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3980d47564cbac2e306ea63f28e208ccbc5f15780b8189efb6b374a47dc454d6"
+      "sha256": "9e7696b605c8178fb876d7c50740f0cbf5e14272c472ce71f49a31a64f066df4"
     },
     {
       "id": "instructor_pool_creation_review",
       "path": "instructor/questions-search-pool_creation_review.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9be07ca854401cd518ddf50c2ac320eae8627a8165964daff500fe4d6c528edf"
+      "sha256": "ddb2f65ff08cb2bac9b9da6ac8e9a895bca4d4afef16f0ed7d36ad284c3ac7ce"
     },
     {
       "id": "instructor_library_pools_only",
       "path": "instructor/questions-search-pools_only.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "ca130205d17620913b981cf9710e6ecbe40fa42fdec105f72762db2ab5e1fff1"
+      "sha256": "cb50d5920cd30050da6b7e8fbab4749fa46b3c4e567d8b0154e07e95b8686983"
     },
     {
       "id": "instructor_library_visual",
       "path": "instructor/questions-search-visual.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "343e379794a9b1b6a5eb997da2a9ee18f8d989d6771c2dc1ce44bc1a8f3454c8"
+      "sha256": "9a377edef33325e267edaa000c367a382728a02ee36d09644d2698d0a47456af"
     },
     {
       "id": "instructor_theme_sample_arctic_dark",
       "path": "instructor/theme_sample-arctic-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2fbfb748054a7c6be01cc504f3071979da7c6f1e0bfafde2414a2e24b62fdc31"
+      "sha256": "8e90b1ee78147279e4a71b75ba2f5e47ef9a434c3f376bad95a1214e5f03151e"
     },
     {
       "id": "instructor_theme_sample_arctic_light",
       "path": "instructor/theme_sample-arctic-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "092bf4b01fad28c71a00257713c8167365018ade13d41c42f6f5dddb36725a39"
+      "sha256": "2c957c036757ad3490b84e5e7f199b8849c88ce939716dff367277bb8cf5e0f2"
     },
     {
       "id": "instructor_theme_sample_beach_dark",
       "path": "instructor/theme_sample-beach-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "f9f7a3e93a8550f9af69308723430d3b98bb5574deaa859c70fcc726e9abf465"
+      "sha256": "36c41217061a3805ed0df15c37b7d8d3855ec17eb8ed042c1ba6f023dcbf414b"
     },
     {
       "id": "instructor_theme_sample_beach_light",
       "path": "instructor/theme_sample-beach-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "41d02693ef23a1a3c653217edd5dd698220fe9c1c1a85f0722287a1a095f972b"
+      "sha256": "a22577fe23df6071236d7304f5194bf12be46b6a49f2de3f8a090650712db783"
     },
     {
       "id": "instructor_theme_sample_coral_reef_dark",
       "path": "instructor/theme_sample-coral-reef-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "6a29930c02afd3c2d610931127e3c9b3daa4ea72bc1caefb47e9d9c7195372e1"
+      "sha256": "b0e81e1facbce7fca945c38f711a5cfc119fdb937f0dabe04996aecb108f5b95"
     },
     {
       "id": "instructor_theme_sample_coral_reef_light",
       "path": "instructor/theme_sample-coral-reef-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "a8baaf8f3f61c8912a1de54ec2c68c288e56b74e7c4fca261d88c671a919bb5c"
+      "sha256": "022ce146ce7b790d5ef9d13aaf584627c925c4b9a9739500882e0bd40ee246d0"
     },
     {
       "id": "instructor_theme_sample_desert_dark",
       "path": "instructor/theme_sample-desert-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "26d6478a4e27bf1e7f97c404d51e1624416deb127c42a65c920f5651637aa4e0"
+      "sha256": "f07c8a14979144b1c1fb20323632335a426760d68d6d42a47dbaab9045fc8f30"
     },
     {
       "id": "instructor_theme_sample_desert_light",
       "path": "instructor/theme_sample-desert-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "0e9bc5918d3f79591daeb91194935aa644ed7fb9e17a285ef078f8b3ac18d957"
+      "sha256": "0efdf70964ef3f0e7be6a6cb237900495740c8cd76c6129010f87a76d4d21d72"
     },
     {
       "id": "instructor_theme_sample_forest_dark",
       "path": "instructor/theme_sample-forest-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "f0c69dab31a3726373afbcd9151341a0f232c743b5930464b02c551b1ef78ee0"
+      "sha256": "8ef12a037f0bc39069fe4fc07a4d9938cd0195e779d04b346fbd7373718e3bf9"
     },
     {
       "id": "instructor_theme_sample_forest_light",
       "path": "instructor/theme_sample-forest-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "fb39f775abe902f0ea84a8ac58127e28f0351e1ebc5e65abdbe1e05ddbe986c5"
+      "sha256": "ebde318e425a41b3b59029345ade44acf5a9b10a91340cacf38edf8099ebd0a5"
     },
     {
       "id": "instructor_theme_sample_grass_dark",
       "path": "instructor/theme_sample-grass-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2302c0937d83ba3c855a0167a3c4ef478da2cbe772e5f98709789129be6b86d4"
+      "sha256": "fcb3a189fb4ea2201e025fd852470ac5d799fe8b506348170abddd7ee270a87f"
     },
     {
       "id": "instructor_theme_sample_grass_light",
       "path": "instructor/theme_sample-grass-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5514921b87750ffa59aa8c9738f4a109e1a03fa07743c85f381657eed2e0eb95"
+      "sha256": "e589f5ccccf2347a4888a58b88e63c09f6903610e2dd199ec1b6ff9b648de3db"
     },
     {
       "id": "instructor_theme_sample_magma_dark",
       "path": "instructor/theme_sample-magma-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "d7e17dd619c5f7f2717d63a3e18762ca95d21662768d68106300223d78a436ee"
+      "sha256": "925c9f347918179fa787154347b5b3939d42eb708677ca083019af6017865483"
     },
     {
       "id": "instructor_theme_sample_magma_light",
       "path": "instructor/theme_sample-magma-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "a3ed0c9f20414c1c4012a167ad240516002df476eb4b5fef91d5955f080252e7"
+      "sha256": "35fcbdc15f4239a3a5c8fde509ec45b3c0e075451a569d99ab4b9cebf415c35d"
     },
     {
       "id": "instructor_theme_sample_ocean_dark",
       "path": "instructor/theme_sample-ocean-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "4814226a728860fc32d2f4d1fedd701ffb1c94e32491e1f547b9123a76d7a04c"
+      "sha256": "ad4ddb0a9f7794248c0a4dbc93f0f306f07626948ee05ee144ab1e852c72c661"
     },
     {
       "id": "instructor_theme_sample_ocean_light",
       "path": "instructor/theme_sample-ocean-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "64251e4d683ca4cf88e25aa9d2a3b29d4c7b1228ce743f3f4ddcc7ec89ee4438"
+      "sha256": "d7ce8c40bd4784fb513482da0e48b8da706afe82a7b45546c1acbe0859ef72b7"
     },
     {
       "id": "instructor_theme_sample_salt_marsh_dark",
       "path": "instructor/theme_sample-salt-marsh-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "678ced6466892ddb294ab09f25d1099a2ae542c32f57409f89849e216fb54b1c"
+      "sha256": "80f4e346d7ea018eccf82e5ad467222d99e8d6d37b19d7b8fdf5328e683d40aa"
     },
     {
       "id": "instructor_theme_sample_salt_marsh_light",
       "path": "instructor/theme_sample-salt-marsh-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "e029ebfc69ac3cd5280b0cabb6675213d2bbfaa216edfd07b2544046baf345ac"
+      "sha256": "f68d0e951485b62103ff0ae3202ac0bcde56f49f1cb93984c8102f3f47b2e023"
     },
     {
       "id": "instructor_theme_sample_sea_floor_dark",
       "path": "instructor/theme_sample-sea-floor-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c312baf5cc6246c89019fcdab4cc2c833e5ba863c7906ce8bf09cab8be7e27c1"
+      "sha256": "e167d2e0d566da56a02634ff84cb7e7b3097055f309013591e24e0f10935d184"
     },
     {
       "id": "instructor_theme_sample_sea_floor_light",
       "path": "instructor/theme_sample-sea-floor-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "82a5240dcdd4acc87154cbce1e633fb3b72035e6172e7303f3200bfa56d76cf7"
+      "sha256": "73077a87b9db13743ee981e4f762dbe9dbc59ee90445fe8396081af73b01f5c3"
     },
     {
       "id": "instructor_theme_sample_swamp_dark",
       "path": "instructor/theme_sample-swamp-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "99067da3cb8eb4657e04d2c4eade75e225862e43916c082cbd7bd3c84ee7e2f8"
+      "sha256": "5bb0f8f025b9b11184731e4cbf03453dd5eddce44dad3048c24116d582367920"
     },
     {
       "id": "instructor_theme_sample_swamp_light",
       "path": "instructor/theme_sample-swamp-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "233e980fa24d5dc6a5fb39375c11aafa8265ca555483b3ca94c85669b5703497"
+      "sha256": "a271a1b684680ad6c270e3ccfb0788edef22f22ee3e2baf7d36eecca7db9a2ad"
     },
     {
       "id": "instructor_theme_sample_tropical_dark",
       "path": "instructor/theme_sample-tropical-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b65af37cea4e50fed8e6b68e1ed9b36faf6b328459caecf28b735ed33798a602"
+      "sha256": "885ddfaeb8a7f77afee94e71baba45683e6208a2ab6e1ef4d20a1899650cb940"
     },
     {
       "id": "instructor_theme_sample_tropical_light",
       "path": "instructor/theme_sample-tropical-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "6136d5b250386d0e40591f540d1f584f984896f75af6fcc292e9a5b718d6610e"
+      "sha256": "235d04c6f5c9266fb16cc117e2a8e8e8ad3b3de073994ec53ea125861908665a"
     },
     {
       "id": "instructor_theme_sample_tundra_dark",
       "path": "instructor/theme_sample-tundra-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "256a4fcf74e1f30ec923638298d1fb1d3312370ae3469376bf78e6a79be6bfe8"
+      "sha256": "ede002b7b99cc04ee7018880006fd7674784b695a2bba063abbd0e9ddf38a5ad"
     },
     {
       "id": "instructor_theme_sample_tundra_light",
       "path": "instructor/theme_sample-tundra-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b416b0457ceb6a82977e1ea594a219702aca7601c940b376b88c2d91eb49615f"
+      "sha256": "a2b12fac2a99201f60240f7288c180888e8b9ceb506a250458e21cb63cce60a9"
     },
     {
       "id": "instructor_theme_sample_underground_dark",
       "path": "instructor/theme_sample-underground-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "41d9804385472c76317269847c861bc7daf1362733a55831f0894b3e323abca4"
+      "sha256": "482f9bd2fc4ec63a657af159d64b193b344196602eb514281460c96653b5fc0f"
     },
     {
       "id": "instructor_theme_sample_underground_light",
       "path": "instructor/theme_sample-underground-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "bdb97a28ed0a4909d36959621405d5c7db3d49454dd9438d734b5669072d7cce"
+      "sha256": "5e67e758fc5cea71322dcad961b7491aafeaa7e5e3a7217a08136b8a07aa4b91"
     },
     {
       "id": "instructor_theme_sample_wetland_dark",
       "path": "instructor/theme_sample-wetland-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2cf900f5aae01f543ac7542dab4e8eab109617ed1ed0927e8ae786bb48cd926f"
+      "sha256": "1441a54fa9fb1d92a8e24d275ebd343150ccbe6f93a1b67c6db212ba00d7fa53"
     },
     {
       "id": "instructor_theme_sample_wetland_light",
       "path": "instructor/theme_sample-wetland-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b52e8e72bc1c9afb3a9f956ff4f29e110de1af5b8c47d019c63df0717aacc398"
+      "sha256": "e9bac781bd236b078ff629581702bd47ab03d408a646043afc2ca1956c2cdc83"
     },
     {
       "id": "instructor_personal_theme_library_dark",
       "path": "instructor/theme-personal-library-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5d4f8617e5db04a8a7402bef09cbd460e9f216746601f69c2ed863a5e7561164"
+      "sha256": "006db7640aea4a35c992ca5496d03e985e023232f12104e9d08383a0314877c3"
     },
     {
       "id": "instructor_personal_theme_library_light",
       "path": "instructor/theme-personal-library-light.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "4f827be103ca1d35ae942dfc47aeaba9be868d96b3151b9ac76b4fc21a10b287"
+      "sha256": "ef8f4f6e8b7f312d4ef926d09e1d2a2cdc1706bd1acaf666a1e304efcc2884c0"
     },
     {
       "id": "instructor_personal_theme_question_dark",
       "path": "instructor/theme-personal-question-detail-dark.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3d232e36238450fe40ef47f1af571cd7d955c80c060adbaa8f026ef579cea4f2"
+      "sha256": "6b531ce0d665b75c9b532ab7a7d33120eb3a92e4c4929972bcc5d2b725f90073"
     },
     {
       "id": "public_session_renewal_laptop",
       "path": "public/laptop/session_renewal.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5c449b20e3afefb66c88ad385a93812427bf039e172b3542cd4238c321f702fb"
+      "sha256": "b61acb7a3b03872af5ac245d939af826e2415529aa5f5e1b5463321531da735a"
     },
     {
       "id": "public_sign_in_laptop",
       "path": "public/laptop/sign_in.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2004e855cbda9eecae3a6ce6dc80ee7a0e50bd905ccdbb656323fe4ce0540956"
+      "sha256": "3842b027ccc88e2dc7f64996a2bb20d8e72dc97cc933ebb3e363c9ffc95f83c2"
     },
     {
       "id": "public_sign_in_phone",
       "path": "public/phone/sign_in.webp",
       "width": 393,
       "height": 852,
-      "sha256": "85981bf2169becdb5e468d25681cbc0d028b847d1a680fc8006d4e5cfedf6ccb"
+      "sha256": "198099e527a264d4bd400f3ce0cc4c3dfda0ea21ef360922328b71393d0bbc0f"
     },
     {
       "id": "student_completed_laptop",
       "path": "student/laptop/completed.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c4122bc09d9f9119afa1ccee006e2b4f5c655b9eb84cddab063179fc20ebfc75"
+      "sha256": "2d90177629f35bbb5327b1146ace5c3a19ebdd9b84909ceedf7662415ebd977b"
     },
     {
       "id": "student_course_landing_laptop",
       "path": "student/laptop/course_landing.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "8241565f4eb203a36b067eb5dee165005c8e938f28e8e4b7afc3d9837cb97b98"
+      "sha256": "034bf2269b157b1dec1db672f795356a18bb15916a9576ba7e84c6731bf442ef"
     },
     {
       "id": "student_course_list_laptop",
       "path": "student/laptop/course_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "f0f0d79da7050222fc594c1904e8f370c2b17fe597b8df91ec5fe8f5474a1889"
+      "sha256": "e9dc3c52db0119e1e3cd00156500e4a39e47f13f96ac13833ef1404031aca2e5"
     },
     {
       "id": "student_course_progress_in_progress_laptop",
       "path": "student/laptop/course_progress_unreleased.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3f2fd8e9659228d0159d9f09c768adaa05f40c6b8d8c003ee83f3b5f0977ad3d"
+      "sha256": "410b09745681210de3784f9a581b8e81de22f057dcf99b66f1cb592ad46854c2"
     },
     {
       "id": "student_course_progress_laptop",
       "path": "student/laptop/course_progress.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5214a2c1b65b75f911a88b6a7e4a5993ec671748f75723ffcd7ec4555ef5b297"
+      "sha256": "9e2e05818ac9cbc4921c29dc137fd1de42efc605e97ab8ccf2309086615dda5e"
     },
     {
       "id": "student_assessment_navigation_laptop",
       "path": "student/laptop/coursework-active-assessment_navigation.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "29a744386f9d0143fdddff119d80183b0e9dfaf24c3f125a34533c7a8acb6203"
+      "sha256": "9f98218344ae6f544572df775be5d8c4eeb1e3e294cc358d34f627d8534069c7"
     },
     {
       "id": "student_question_answered_fib_laptop",
       "path": "student/laptop/coursework-active-q_answered_fib.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5f7de9723b317723f3c746d15c7ac2a9993838672b6fb9710a477ddf9b5a7e84"
+      "sha256": "e65a97c1879f73575e30b3f759276c5903563ea53761c9af0d00c79093c6a28c"
     },
     {
       "id": "student_question_answered_hotspot_laptop",
       "path": "student/laptop/coursework-active-q_answered_hotspot.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5f79795c6340443f6ddade9d28582ab485387e510f03ff6beeba91eff985dc80"
+      "sha256": "7920736eeb37b10b5015e7d52baf5d200faefa3a38150f79b9585291990babc3"
     },
     {
       "id": "student_question_answered_ma_laptop",
       "path": "student/laptop/coursework-active-q_answered_ma.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "e2ed23a763eb171859ec871c2e70b770e5975a51532787260cdf1a855df9f151"
+      "sha256": "df368476b03f975df0e3cd6f947e43716c776d50f73e515238f0fc3e43695d24"
     },
     {
       "id": "student_question_answered_match_laptop",
       "path": "student/laptop/coursework-active-q_answered_match.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "86902dd4ae1a2d98bfdb567076cf23c6a164f163e207e009234ddc98c9d2aa98"
+      "sha256": "7fb89ea9bf8683ac05aeadf473aaf8c134e60004813281c7413ef71e82ab858d"
     },
     {
       "id": "student_question_answered_mc_laptop",
       "path": "student/laptop/coursework-active-q_answered_mc.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "f10dc0424517e1ca8ac349dac34145a66673a4effdd16ab89d109e8ee3a900ca"
+      "sha256": "53c32ae9355309ecb3fd1874b8515e177e48b002cf3ae9f2bb6ea5af5dc2129c"
     },
     {
       "id": "student_question_answered_multi_fib_laptop",
       "path": "student/laptop/coursework-active-q_answered_multi_fib.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "a2a8742bfc4757829d4468e30c6b64430806dac1060921411176f685670f7e48"
+      "sha256": "5102596ddfe823a14493b89c1157d2bf5eacd29434040a8a9b2ef8121e5ac0bd"
     },
     {
       "id": "student_question_answered_num_laptop",
       "path": "student/laptop/coursework-active-q_answered_num.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2a8c238e224cd9b277ce9808f9f4cb007a9e075713df7da480211f206ba8b3a8"
+      "sha256": "c9c08e008976416787d5a096ad6ff69792131c40709196f191b46e1a7f092b76"
     },
     {
       "id": "student_question_answered_order_laptop",
       "path": "student/laptop/coursework-active-q_answered_order.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "0604921a43acb086bde7caac2c6846216680646c11c1c9f4e5726274d265d1fc"
+      "sha256": "f25dce55cf15b49ba626d934b599dba12a1e727eb5e2d58b275d168d4cadfc1b"
     },
     {
       "id": "student_question_answered_webwork_laptop",
       "path": "student/laptop/coursework-active-q_answered_webwork.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "d790869ebd438604b4e84eea8e0475bbab55fe7e97b465caa3f794a937eb3c7e"
+      "sha256": "5a795fb21f2595bb7b05faaef9bb5539220911142f09b06850d7eebf022c3731"
     },
     {
       "id": "student_question_unanswered_fib_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_fib.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3085a513cc33ad5880e284da7f6068144930343de57894dc48763b69359a7569"
+      "sha256": "a17de7cc740ddcc62e721a2c99eb0857ae7dd1a0ac0d9d6440c8959c7452b36b"
     },
     {
       "id": "student_question_unanswered_hotspot_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_hotspot.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "ab8dce417f6ef9c5457a9d93aba8136593a3946115504bcac579b3a41aa7f1fa"
+      "sha256": "94859e3055a9c1ea3b301c9d004048d4608c29739ef3007ea6d22738d81cca97"
     },
     {
       "id": "student_question_unanswered_ma_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_ma.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "55683270d1c0897fa03cb0b659b17758a0f1503b6782e02ce18d9e27aea1863b"
+      "sha256": "e394fae8031318482417f88d2a051619c509b27d962267666879683c42ba42e7"
     },
     {
       "id": "student_question_unanswered_match_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_match.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "78a8ae487e65de6b8b6beec7ad8d56c328955076f39a6ba26cd393a2d4800e16"
+      "sha256": "073528248d4dcd87a34bacff065a734fd21a3f0c235125623110e6e974db3450"
     },
     {
       "id": "student_question_unanswered_mc_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_mc.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5edc72dfce67e4dd98c2416ad417361f6320db1e594e1287a85c4f74d85dac4b"
+      "sha256": "98f7cce0500922fc517646bd81ef478f9163f6aae4d4100950aa69aeb860ff33"
     },
     {
       "id": "student_question_unanswered_multi_fib_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_multi_fib.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "e8b0f6a7b4c6da6b0173ebb483545399cb27e6c4bd3b8aec0eb19a60d9f6eb65"
+      "sha256": "029d69b9db8b5ff07a9cc7029ae4742c530bdcee81d1825465b6e2cfaa559f4f"
     },
     {
       "id": "student_question_unanswered_num_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_num.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "a4f6ca513840d7ee72b1b671b36feba4f2dfdd7e81717bd99eca3083b5eb42e5"
+      "sha256": "a222762b1684b58b50f659094cd9606f34f55a1d4c64ee2a2c5d223c0cbc5b6d"
     },
     {
       "id": "student_question_unanswered_order_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_order.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "6aec98a176b5532b42530dce0b58d70078ed48e4f549a5b16d4be461a4556eb5"
+      "sha256": "16615ca696ec78390d38a46470744ab25192ee3b63f47bfe7d6370656adc09a1"
     },
     {
       "id": "student_question_unanswered_webwork_laptop",
       "path": "student/laptop/coursework-active-q_unanswered_webwork.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "4b7d96cd4190cade6b831b502e0032b8bf1ca237ca0ad74d35b25f0b1ae4956e"
+      "sha256": "c380746c945a4062a52fe62ff95e946b6c0a6394661cd194079933c4ceb2038b"
     },
     {
       "id": "student_response_selected_laptop",
       "path": "student/laptop/coursework-active-response_selected.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c4f99f12d907aca3a41c7a6c359d8095e6c7f5f6ebd73155f774b7892efa70f6"
+      "sha256": "9f98218344ae6f544572df775be5d8c4eeb1e3e294cc358d34f627d8534069c7"
     },
     {
       "id": "student_resume_selected_laptop",
       "path": "student/laptop/coursework-active-resume_selected.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "b3c2749b8735f336cbb42daabb072b292026ef045f9b861416587a6bddef88ce"
+      "sha256": "182b3b10ff0890c79e4aa6d61231fb21193e6fe079b761ace0e7c737a8561fd7"
     },
     {
       "id": "student_submitted_laptop",
       "path": "student/laptop/coursework-active-submitted.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "167b27743be7b5a4f7a3e129584a129180911537a05c1b0123de7a1b3c9e2f01"
+      "sha256": "846582104733a4d6344f62f79b8d68d120b66724434d01c90c4c83bea044afe4"
     },
     {
       "id": "student_course_completed_laptop",
       "path": "student/laptop/coursework-completed-course_completed.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "246860609317ac81c4c59313459c157b0836c262a7e6fa1aa702a35b5a4bf7db"
+      "sha256": "c5072c661cb48356c9fd02c186ccb1c944779fa4de8bf3954d13a50fc180ed20"
     },
     {
       "id": "student_course_due_soon_laptop",
       "path": "student/laptop/coursework-due-course_due_soon.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "a66c838a787556a35d0595e6f17e0d9b33713c9a841dced939c917d083915c58"
+      "sha256": "2e28681f8240a476c5a43de8132374441fa2a7fee20affc37e55ca8134cf7bd0"
     },
     {
       "id": "student_overview_history_laptop",
       "path": "student/laptop/coursework-overview-overview_history.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "2ed44e92a87d08eba75f38c1c0ff9d191b2ce5894e55d98300a525480cb71c49"
+      "sha256": "10af6fa3e459ccb043106af197a659715e7bf424e93cde2dd1bc37c457561151"
     },
     {
       "id": "student_selected_history_laptop",
       "path": "student/laptop/coursework-overview-selected_history.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "155070dddfb166dc09fe6eb4679fc7bab83df5b68930e1cf3ccac3d8604e4503"
+      "sha256": "4624496d4804a7aeaace22d01281d8b8164f4c880b5de99e1605cbdaf3d0a480"
     },
     {
       "id": "student_unanswered_laptop",
       "path": "student/laptop/coursework-overview-unanswered.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "aa6e4363ac2f1ca29c696a496ab7e283e9418c2943f192024831874cb96b69b5"
+      "sha256": "2d2da6c3bebaa47b3d46319b867d4188a515dd4746327af51bc6d584d6462eb2"
     },
     {
       "id": "student_denial_laptop",
       "path": "student/laptop/denial.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "aa368afe4f8cde326f02f3b4af676c6a24a0a4a59865e71c6cbfd5a28d9214e7"
+      "sha256": "f6ee8b04700b7e2d3645526047c4f230cd122e3ad803c19fa7bfd220a8ada970"
     },
     {
       "id": "student_latest_feedback_laptop",
       "path": "student/laptop/grades-feedback-latest_feedback.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "03780d2260bd428f44b46105df42c54ac4a07faf54ba90ba4d1385fb65774655"
+      "sha256": "4624496d4804a7aeaace22d01281d8b8164f4c880b5de99e1605cbdaf3d0a480"
     },
     {
       "id": "student_course_attempt_history_laptop",
       "path": "student/laptop/grades-history-course_attempt_history.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "d61d33b347bf0c53dfb35b1e0b89f64a54a03bfc458be4740ebc2469c16ef9c9"
+      "sha256": "b17571c068f0290c79a018ab29fecec22cc25311fde7f401c842d0347598972f"
     },
     {
       "id": "student_scores_laptop",
       "path": "student/laptop/grades-scores-scores.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "192626d721fdba1bd9ad95744b62036e5757783a6c727c7470c5a37c5e8e847b"
+      "sha256": "4f1bef60d8e96eef92c097c7b7430489ce693e02e0f634b256aa59f86834e61f"
     },
     {
       "id": "student_response_stats_laptop",
       "path": "student/laptop/grades-stats-response_stats.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "db225f026eb82a6ebcaebcca4fb863b1b0fd749bab0cf442395cbdb0ff409b87"
+      "sha256": "dc5b319f8f208c9164547e3ffd7d03dea2095ad5a6beb4feba7b4c86495ea454"
     },
     {
       "id": "student_in_progress_laptop",
       "path": "student/laptop/in_progress.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3ccdd68390530bb321caa4ddfcee8bba7c815bd670dbc07f3da4323b5d656759"
+      "sha256": "435b1275886c69bb1d5a703709612b117ac14ad401959e3879d21788b00f49c4"
     },
     {
       "id": "student_invitation_detail_laptop",
       "path": "student/laptop/invitation_detail.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "c92a3ae67328d1e7d4a4b43474e0f1b0c09169e704496fbbee6b9c853a2ea026"
+      "sha256": "6efede8c13bb5bfbca9fd6f30fd1d2344adc3599deb0f411f02e1c1eadcff5b3"
     },
     {
       "id": "student_invitation_index_laptop",
       "path": "student/laptop/invitation_index.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "6afe2cff4f68075470190ef1bc00bcb2e0b772e3b2281c3b830c7f68a00d93d5"
+      "sha256": "7cb1d5047ddbcd3c306a1d7c2a2b5dfc7a2700b1d7250aad739117e222856e6c"
     },
     {
       "id": "student_not_started_laptop",
       "path": "student/laptop/not_started.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "9fa03ff5db83e4f37f4a60835ad1ee3cd9cd6b00e8c3da06d5d67f33cd2a16a5"
+      "sha256": "67397a26d22107458031ccb106929049435eebefdebbabaeb200ffeafc23e97d"
     },
     {
       "id": "student_profile_laptop",
       "path": "student/laptop/profile.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "094b21206351ce72b4a1e3807e20a5bd13580bc59282c2ae82334cb4ea74f07d"
+      "sha256": "30f6f13a13d3fce10826a1e6e85f483ac477994916d6f15bd7be50730a9ae020"
     },
     {
       "id": "student_two_course_list_laptop",
       "path": "student/laptop/two_course_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "1fb120dcc6259a6f1cf97a256e4e11bc20ccb3d7e3176132be42a957f4611c92"
+      "sha256": "54fff589d252376b6809e649ae527e55cf87a9ffa94dbe37a7c7bf391e6bfea4"
     },
     {
       "id": "student_completed_phone",
       "path": "student/phone/completed.webp",
       "width": 393,
       "height": 852,
-      "sha256": "e058eb6486171b4a60f741bd9585caa87d663afba0ace5fa7aac51146803daa4"
+      "sha256": "0a5afc929465278be893536c8c00ebbfd6cba08060851a23de3e992a8b9c6604"
     },
     {
       "id": "student_course_landing_phone",
       "path": "student/phone/course_landing.webp",
       "width": 393,
       "height": 852,
-      "sha256": "d3af52c6bab82b9dcf15d9d3261a78ed64ed09015e4df7c0ee153dad45c8e17d"
+      "sha256": "1a8aacf8c418a7d6a583691e9ae55452ea5e50c17273288403b4dde7f8fa373d"
     },
     {
       "id": "student_course_list_phone",
       "path": "student/phone/course_list.webp",
       "width": 393,
       "height": 852,
-      "sha256": "a2f38acacf510c592081b3de8cb3dc1711031eefda93a765da26b9640a75d4d0"
+      "sha256": "629f5e9278b4375e8d570d42f0fc2a9b73103fe97d309f8759c4c891e4b66fac"
     },
     {
       "id": "student_course_progress_in_progress_phone",
       "path": "student/phone/course_progress_unreleased.webp",
       "width": 393,
       "height": 852,
-      "sha256": "1921fa8cba7dc06b21b96095da5810488d8ea5b172a9f2b9f6349d555337e6ad"
+      "sha256": "e6b28d5770b89b2442162b3d6f04cfb0832bfbe9649f617214aacfe7f635e3e0"
     },
     {
       "id": "student_course_progress_phone",
       "path": "student/phone/course_progress.webp",
       "width": 393,
       "height": 852,
-      "sha256": "9ef841c82dae78125b6dd9a4f089cdaa688bb3cdd7e784cf8beb7fd8b2227b12"
+      "sha256": "f8574d24c89ddce193731c54ec90e43b7308c404d99702650c111dc8458999e7"
     },
     {
       "id": "student_assessment_navigation_phone",
       "path": "student/phone/coursework-active-assessment_navigation.webp",
       "width": 393,
       "height": 852,
-      "sha256": "c39d19d00234ae4bc5f8dd5d68d46394972662f56a213f37ddf4e99514bfa93e"
+      "sha256": "59a8ce510ec8a1a222826df55e5ab1a85379a42beb745a89a916ed6998b0bd08"
     },
     {
       "id": "student_question_answered_fib_phone",
       "path": "student/phone/coursework-active-q_answered_fib.webp",
       "width": 393,
       "height": 852,
-      "sha256": "6298c259f5f0e1f37e32b79f3e4aaab89034c4eecd1835dbe6036d1efa8d3582"
+      "sha256": "5bd5edf8cb6c38589cc7dec98753e7c0fa7256dd0959f66aa042c0ee87faf012"
     },
     {
       "id": "student_question_answered_hotspot_phone",
       "path": "student/phone/coursework-active-q_answered_hotspot.webp",
       "width": 393,
       "height": 852,
-      "sha256": "a971016598cc69c0b05aaf2fc34aff45731c3d497261abc6ca57a3ddd147358a"
+      "sha256": "18aa664336703e15c0cba144352ff0fe882dc02000b5e3d52fdc7a12e273ff18"
     },
     {
       "id": "student_question_answered_ma_phone",
       "path": "student/phone/coursework-active-q_answered_ma.webp",
       "width": 393,
       "height": 852,
-      "sha256": "b4eacdf9b71b39f48a324f96a16668690254a836604385d24d978b1dd370d113"
+      "sha256": "0803b11da93452c1a0be510819f7ca1e6c4e553c7d3b0562b267cdde1361aaa7"
     },
     {
       "id": "student_question_answered_match_phone",
       "path": "student/phone/coursework-active-q_answered_match.webp",
       "width": 393,
       "height": 852,
-      "sha256": "970136888064766889bebc1e975cac8c328cc5dd03bae78bb569a2ee12ff006f"
+      "sha256": "801d77ebb5a0cbd26af2637878112597a6bf33ff19538582c5f3a5a1b9ffc787"
     },
     {
       "id": "student_question_answered_mc_phone",
       "path": "student/phone/coursework-active-q_answered_mc.webp",
       "width": 393,
       "height": 852,
-      "sha256": "a869c81a572f001f9f73875960917609ec31aba5bc8e6f8617b44468a9f78e80"
+      "sha256": "0c04446e8451f2f80f646541b32f8052c0771ff277792c76da98a17f66180ef7"
     },
     {
       "id": "student_question_answered_multi_fib_phone",
       "path": "student/phone/coursework-active-q_answered_multi_fib.webp",
       "width": 393,
       "height": 852,
-      "sha256": "b70dda7d6471f9b96ac4726be0945eb363c02d2c410e2a386931a234d4a7163a"
+      "sha256": "aaf10c58617a2afe5aaef5cffa5a98d1a862857f51fc0c6ed7340dcf94f00e21"
     },
     {
       "id": "student_question_answered_num_phone",
       "path": "student/phone/coursework-active-q_answered_num.webp",
       "width": 393,
       "height": 852,
-      "sha256": "c9aa2f6595f107dab894f78ad1a73ca895b255d247de9adcc12cd27885fdc2fa"
+      "sha256": "a759ed2b5264e45b3c97dd72f0379bb46b483035c97746d4934bc9bfef77c058"
     },
     {
       "id": "student_question_answered_order_phone",
       "path": "student/phone/coursework-active-q_answered_order.webp",
       "width": 393,
       "height": 852,
-      "sha256": "3e64587b9e32576ffaca01be209d546be6207be3578040663f0b596c13fb9fa8"
+      "sha256": "830b20a6a9c9d2e59c3b2177e4fa76e1aa9662b03bf38deebcc37df6146e2202"
     },
     {
       "id": "student_question_answered_webwork_phone",
       "path": "student/phone/coursework-active-q_answered_webwork.webp",
       "width": 393,
       "height": 852,
-      "sha256": "5395250804969e091bd0d9deb891071a2fdeb9eaf5f155f61c1d1a0b3590d9c4"
+      "sha256": "13ef5363adc9d0e486488a4b8829879c8404ecb9deaaba19d998c07a6d9a8984"
     },
     {
       "id": "student_question_unanswered_fib_phone",
       "path": "student/phone/coursework-active-q_unanswered_fib.webp",
       "width": 393,
       "height": 852,
-      "sha256": "35d2f710c2de0e623210314f3387a94109cee5f61f7589f3fef51c92abdbad2e"
+      "sha256": "a3a88e586f25c8b6fa7e4cade3d8e6bf6fc8794360c1bd26e4f1de9413ae4efc"
     },
     {
       "id": "student_question_unanswered_hotspot_phone",
       "path": "student/phone/coursework-active-q_unanswered_hotspot.webp",
       "width": 393,
       "height": 852,
-      "sha256": "bd932f85b5e3b59af43683de480d433d212258c4ac2b1df945b4a38f523d0e0c"
+      "sha256": "26aa9471c3232e56f97a1d3c8e02e86e6f7e8cbbd8f34a8ae30aba6148dc9988"
     },
     {
       "id": "student_question_unanswered_ma_phone",
       "path": "student/phone/coursework-active-q_unanswered_ma.webp",
       "width": 393,
       "height": 852,
-      "sha256": "fe406a5b8c5aebf10c16769772b2412b74679176af1c599e1314f23d344e0082"
+      "sha256": "b1e95872b190c24103b520b7ebd19ddfdbebcae5b305424a4fd36770ca08ef2c"
     },
     {
       "id": "student_question_unanswered_match_phone",
       "path": "student/phone/coursework-active-q_unanswered_match.webp",
       "width": 393,
       "height": 852,
-      "sha256": "29c71fbed5c1862fdf8280d9b832527e2e99dac310bb6be5a1d6a0fee59a8295"
+      "sha256": "c62fc04f630e098f5b8246bd03e73bd117d9573a149999d4f53635b5e0863fc5"
     },
     {
       "id": "student_question_unanswered_mc_phone",
       "path": "student/phone/coursework-active-q_unanswered_mc.webp",
       "width": 393,
       "height": 852,
-      "sha256": "308c814820894c2cc0643b6f64d54589b41be67e4b1730650c533db322116707"
+      "sha256": "159ea4c311c13e497bfb4e8fb7e4d799986ee097609b7e1afb075b8d0d1ece6c"
     },
     {
       "id": "student_question_unanswered_multi_fib_phone",
       "path": "student/phone/coursework-active-q_unanswered_multi_fib.webp",
       "width": 393,
       "height": 852,
-      "sha256": "72e18b68b93bb18b4a4a1c73f6a66ba60b54a84cd78793dbd51ea9ed767f6761"
+      "sha256": "791fbc80f0fe95f9d5a8d0450e13b77c1d2ed175bdcd1b5a3f237e4a50427372"
     },
     {
       "id": "student_question_unanswered_num_phone",
       "path": "student/phone/coursework-active-q_unanswered_num.webp",
       "width": 393,
       "height": 852,
-      "sha256": "02e7f0722de0fb4beb42723e1e470c00dd062aabf1dc1c783099eb9d544126e1"
+      "sha256": "1d75d875c54855810b5c8155289ed7f4e0e4ed42dff26d9286b552936da84b04"
     },
     {
       "id": "student_question_unanswered_order_phone",
       "path": "student/phone/coursework-active-q_unanswered_order.webp",
       "width": 393,
       "height": 852,
-      "sha256": "2f9eaae6f47507c12fcbfa25d486c26479ea3f0b242ea8aa689a70d45d7e29db"
+      "sha256": "97e717b37f706ab19aca1458b26a9269b27feffc2c6022c206c63d57505f0e33"
     },
     {
       "id": "student_question_unanswered_webwork_phone",
       "path": "student/phone/coursework-active-q_unanswered_webwork.webp",
       "width": 393,
       "height": 852,
-      "sha256": "6ad5d99355b4afff29af4b12da52bae501fa6cd4b243854cf8f3cba8e2f80fcf"
+      "sha256": "a1b13a509bc0161517a49e73ab85408a58db13ad128cd3311ad187b7f0389a85"
     },
     {
       "id": "student_response_selected_phone",
       "path": "student/phone/coursework-active-response_selected.webp",
       "width": 393,
       "height": 852,
-      "sha256": "0e5fe7ef78a93a7c97487d90d707cf2722ba9e885b23f3ffe2ee2aaa1d8a6ff6"
+      "sha256": "f292dc750d3bfd6583d468c8a988704cae717a323ef8f9466c5571881ee2af72"
     },
     {
       "id": "student_resume_selected_phone",
       "path": "student/phone/coursework-active-resume_selected.webp",
       "width": 393,
       "height": 852,
-      "sha256": "09a8fece18e596809a6402964fb9f1ea5cf97822e2408d6e15ef96019e2ff466"
+      "sha256": "f6f5a220db28151a688471f168f841efc948a12b65f8229ddbb5917161ceec4e"
     },
     {
       "id": "student_submitted_phone",
       "path": "student/phone/coursework-active-submitted.webp",
       "width": 393,
       "height": 852,
-      "sha256": "39577a2d7e5f289c8f818d4eb46afb6e382d42ab44704dc5a6248ca839da6dc7"
+      "sha256": "08386d6ea8986b63d8c47f455c2b0d5ffac89bc2a61e1cb76549b90c62f2d38b"
     },
     {
       "id": "student_course_completed_phone",
       "path": "student/phone/coursework-completed-course_completed.webp",
       "width": 393,
       "height": 852,
-      "sha256": "d0a0916c8b7214901c34f69f1c4e35172b6bfcdc620194c6e63de46194b36e58"
+      "sha256": "5e1e06040fc45f9ad1a2b9404c6273cc6549aa476f27b6fd6ba45acacf323235"
     },
     {
       "id": "student_course_due_soon_phone",
       "path": "student/phone/coursework-due-course_due_soon.webp",
       "width": 393,
       "height": 852,
-      "sha256": "88ba1b94da45b231ff185e7198ffd57523b408a49697dcf5abf67d94a988b7a7"
+      "sha256": "754c50c24cc970dc3f45fa927c2c4335fa55746af65d00ed60e98ece10edc793"
     },
     {
       "id": "student_overview_history_phone",
       "path": "student/phone/coursework-overview-overview_history.webp",
       "width": 393,
       "height": 852,
-      "sha256": "a39fb5b56c767d5ef40d3e83a3a00baa2fe384542d3fa8b0ce18cb7c37adde68"
+      "sha256": "8681ff380c5563dbf744f9cb94ee425b723bef22731fcb0b27fec4463e30be98"
     },
     {
       "id": "student_selected_history_phone",
       "path": "student/phone/coursework-overview-selected_history.webp",
       "width": 393,
       "height": 852,
-      "sha256": "c681d18cd889b76a3b6e28f52c66536ebf0bad31088436b48b1b96c8a3683808"
+      "sha256": "d0806e7dfa69672d4bb59cee0f48c0e58aa414742e335186ab6d58ead8ee4841"
     },
     {
       "id": "student_unanswered_phone",
       "path": "student/phone/coursework-overview-unanswered.webp",
       "width": 393,
       "height": 852,
-      "sha256": "4a418c9643f437d5d70818e89a1489754a7543bb18830861ba35cf55658d782c"
+      "sha256": "cbd69d72bca2eac0d2f0d7515543151d640b9f8b8ecc136cfdc303b913af462a"
     },
     {
       "id": "student_denial_phone",
       "path": "student/phone/denial.webp",
       "width": 393,
       "height": 852,
-      "sha256": "90bc239b06b5400b49ca63d4a5f3ffee1564f295ed5c30733696d4cf2f5caf2b"
+      "sha256": "560a6f8ce13cde62a53f2a14b81623795bf3f03f99198483a5c32aa5f66bf412"
     },
     {
       "id": "student_latest_feedback_phone",
       "path": "student/phone/grades-feedback-latest_feedback.webp",
       "width": 393,
       "height": 852,
-      "sha256": "ec9398ec90f81d6429f9db3d93bcdb1d6591ba2c5a53a3aa90babc679ae6abc4"
+      "sha256": "30e10cb7f5adfef5c298a0caa2d24719f3c655da843fa095e286a019a8bc45ee"
     },
     {
       "id": "student_course_attempt_history_phone",
       "path": "student/phone/grades-history-course_attempt_history.webp",
       "width": 393,
       "height": 852,
-      "sha256": "7d159725938c71ab84ecac85fc1de0137d45400d5c3701321e5d666cf838e039"
+      "sha256": "9779afdc0f098010a46034c232220f8631e517582b3ba5ef6a4536f8017f6195"
     },
     {
       "id": "student_scores_phone",
       "path": "student/phone/grades-scores-scores.webp",
       "width": 393,
       "height": 852,
-      "sha256": "4f85b2e493b4d3eeec088b0fdc981e90a4646ff62508adc15eb84ac5bded2b9f"
+      "sha256": "83f4c5127b629b066dbc1c3d42a5e145d9f6e00990e746bd140be70c6316f6c9"
     },
     {
       "id": "student_response_stats_phone",
       "path": "student/phone/grades-stats-response_stats.webp",
       "width": 393,
       "height": 852,
-      "sha256": "710e5df55d148287cc534c196ceb9a7432831fa1e123129e273a20fe555b1184"
+      "sha256": "8315fb00b008d3a79a8f4efb4f8833b59991b96a379e8e9cec7838e109fe54ff"
     },
     {
       "id": "student_in_progress_phone",
       "path": "student/phone/in_progress.webp",
       "width": 393,
       "height": 852,
-      "sha256": "21cff08e994bfe27474e7ce64e0aeb34e11315441c383b90546aed151ef7ecf4"
+      "sha256": "52d6536d7961fa42ac97d37a326d0b3ba4d367f929389de03f5a26a345a48560"
     },
     {
       "id": "student_invitation_detail_phone",
       "path": "student/phone/invitation_detail.webp",
       "width": 393,
       "height": 852,
-      "sha256": "522c13df81825721021b4c574d6cf7bfd38310ba6efd3639540c524670f1825b"
+      "sha256": "1306ba7318ea71da1989b09a895cfb147ff13fcc3eed19a074d9d726bf78d209"
     },
     {
       "id": "student_invitation_index_phone",
       "path": "student/phone/invitation_index.webp",
       "width": 393,
       "height": 852,
-      "sha256": "d0fd7d43313fcdd4c6841a984e9f1589899b5325531f715b04efbe91c5eb60ea"
+      "sha256": "a44cd7adf4d964a111ee3a42a4d76b7a9cb874e98ee05bce0bf7fbf0afa6c282"
     },
     {
       "id": "student_not_started_phone",
       "path": "student/phone/not_started.webp",
       "width": 393,
       "height": 852,
-      "sha256": "5ed11509860945e1e6c792f2a60ef2ab83dd1a113b7594c5539dd45405c1bb89"
+      "sha256": "c3662ca7ada0a4f6f55ae4c49c3718830b0606568c0e8aef7b1631db7ccad9a5"
     },
     {
       "id": "student_profile_phone",
       "path": "student/phone/profile.webp",
       "width": 393,
       "height": 852,
-      "sha256": "a58686ca2e05c4a22f430d44012c2b7fa52d76ebd31a46864f394e388b97a2c3"
+      "sha256": "83521f79cf31356a3a0fc95a86183cc1cec73106ef3249c8af5dc5151ae3e39a"
     },
     {
       "id": "student_two_course_list_phone",
       "path": "student/phone/two_course_list.webp",
       "width": 393,
       "height": 852,
-      "sha256": "b7584f4d2d902245badd79d08616cb68bf510900178cf34181d62cc54897795b"
+      "sha256": "fa828b55a521d58bd40993cbcf30d0e3c3b6c7e5f8775c80eefd7efe9658173f"
     },
     {
       "id": "student_completed_square",
       "path": "student/square/completed.webp",
       "width": 800,
       "height": 800,
-      "sha256": "afd0578c4196770437d3d41ad93378245ce9a26553e4f0946fb685f71a7da7be"
+      "sha256": "7c53576036efdc004cc7aeb9e331ed20c5f9579babb5c74cc0542eeb6e187464"
     },
     {
       "id": "student_course_landing_square",
       "path": "student/square/course_landing.webp",
       "width": 800,
       "height": 800,
-      "sha256": "f5d74a5e17ecc1005510f412366a2f9384b629e645f7f91227c7bc25d736ddea"
+      "sha256": "bf3e8b3fbfb67892e33b9074e82aab56664980b89f7afd4206d5762ff9568188"
     },
     {
       "id": "student_course_list_square",
       "path": "student/square/course_list.webp",
       "width": 800,
       "height": 800,
-      "sha256": "b2125025ebb50a6f79f6e20a05955586e7158707dacf2dc127a9690df8d7c114"
+      "sha256": "974bee9e1feaf57fb61c457d891d1c234129d95cab8dfce42d817d81bddf57cb"
     },
     {
       "id": "student_course_progress_in_progress_square",
       "path": "student/square/course_progress_unreleased.webp",
       "width": 800,
       "height": 800,
-      "sha256": "6458dd3ee8bbb314ad9065f7f948b69e3873feb1667c64a3992b05059d6e36f1"
+      "sha256": "230cbea9602e7c7ddd1b4b5fe9a88748962772ffa8296f8bb009599366c2ae89"
     },
     {
       "id": "student_course_progress_square",
       "path": "student/square/course_progress.webp",
       "width": 800,
       "height": 800,
-      "sha256": "43c57ec5875f6cb9e0e4d60dd5ead797d010bb77e9d88e81c3ec949bdf4e37ad"
+      "sha256": "b8fffd12ee92d3282ca35ffe167e483792c5bc37cbacc81045a79ffab78cf399"
     },
     {
       "id": "student_assessment_navigation_square",
       "path": "student/square/coursework-active-assessment_navigation.webp",
       "width": 800,
       "height": 800,
-      "sha256": "0c206fa792c8acafa37655105daf78e3c204374abe1f49ef2752d73d2596a1e0"
+      "sha256": "72aa189992b961626e8afccd80cf9810bdad7ab28303df7adba676cc21455c0f"
     },
     {
       "id": "student_question_answered_fib_square",
       "path": "student/square/coursework-active-q_answered_fib.webp",
       "width": 800,
       "height": 800,
-      "sha256": "9553ddf503817c785d05461d12746fb56bccf0acb39828a99c6525a201caec30"
+      "sha256": "57dc1ab087f7cc380fa58198e2ab12386aa0171d36572f0e3bd94436ebc8c075"
     },
     {
       "id": "student_question_answered_hotspot_square",
       "path": "student/square/coursework-active-q_answered_hotspot.webp",
       "width": 800,
       "height": 800,
-      "sha256": "e929ac6379d1fdbf591c9012c6cc6576eab7e1e6063a1cec4f97424b0c26b482"
+      "sha256": "cfda32e7b84a68ca038d7430cbe328b331f5c85f83d80ac4aa88b6daad5817b4"
     },
     {
       "id": "student_question_answered_ma_square",
       "path": "student/square/coursework-active-q_answered_ma.webp",
       "width": 800,
       "height": 800,
-      "sha256": "e4101afb4ddca469ddcad0a1d4a23625eb6a80998446b51d47999ffcea1c031d"
+      "sha256": "72a486a59e312ae83a42f73130833978b0d32edbe97132d5bf9686b4255da7a9"
     },
     {
       "id": "student_question_answered_match_square",
       "path": "student/square/coursework-active-q_answered_match.webp",
       "width": 800,
       "height": 800,
-      "sha256": "027b983fc23319798fbf55b1f2b5b300ab33c82e42be6f66781d3a524cf021ee"
+      "sha256": "bce81a6cc5c77b4d79122e5193116c2ec7879be1c94db3d90ddffa121c2fb174"
     },
     {
       "id": "student_question_answered_mc_square",
       "path": "student/square/coursework-active-q_answered_mc.webp",
       "width": 800,
       "height": 800,
-      "sha256": "4f453d1c6b19c43f320bea02691fffc2f95e03a0b5d718ed6354ee6382905e14"
+      "sha256": "74e441acd3b171cef016605da6f810243cc880a66c8b7cb8cd2a7d425bff4bcf"
     },
     {
       "id": "student_question_answered_multi_fib_square",
       "path": "student/square/coursework-active-q_answered_multi_fib.webp",
       "width": 800,
       "height": 800,
-      "sha256": "d8321b0347a21a01d7c44948fbca360fae9923814cf7fadb2cde69c2ed7c9ad6"
+      "sha256": "42d126d1be9296ee1165c512d82b30359871a931d243c22b150f5276ebbdac53"
     },
     {
       "id": "student_question_answered_num_square",
       "path": "student/square/coursework-active-q_answered_num.webp",
       "width": 800,
       "height": 800,
-      "sha256": "c56e7db838bbf3a006374e57e02be89f3062c177a078c574667a322320b3b591"
+      "sha256": "efbe612ed290169758365759986f45d876ebebbaadb57e198287ea978577bbe0"
     },
     {
       "id": "student_question_answered_order_square",
       "path": "student/square/coursework-active-q_answered_order.webp",
       "width": 800,
       "height": 800,
-      "sha256": "d3e41f3d08cc021fe4243f7e61b4d690477d94ff827e2a189135340f3ede4a16"
+      "sha256": "a884379bb72e287268584dcfb20ddc909a9ce53fa7d128cce71d0ccfd9addc09"
     },
     {
       "id": "student_question_answered_webwork_square",
       "path": "student/square/coursework-active-q_answered_webwork.webp",
       "width": 800,
       "height": 800,
-      "sha256": "f0a205c1cb2690b056e68e5357be2150e547ed093f33afefef4df278b53c21fa"
+      "sha256": "82d042399574f21a124c9805ea85c2b08e6fcc8fc5e68bd6804d68a3843c6565"
     },
     {
       "id": "student_question_unanswered_fib_square",
       "path": "student/square/coursework-active-q_unanswered_fib.webp",
       "width": 800,
       "height": 800,
-      "sha256": "4decca17008bbb7b6265511231d53cbb807ea5efe62aab499f1665b28134d6ac"
+      "sha256": "350be04757c4bc60d461d1d53c98728873d0b3e023cd29b07316cf7ac769ab1b"
     },
     {
       "id": "student_question_unanswered_hotspot_square",
       "path": "student/square/coursework-active-q_unanswered_hotspot.webp",
       "width": 800,
       "height": 800,
-      "sha256": "109329708d2f9d47db443a71cbb71d626fe9d05d882bfcf8fa9e7f4c167743d9"
+      "sha256": "d6df8b92b890358afc88de359d2f8e67776a6e78685cf8a46a83aa8467dc6c9f"
     },
     {
       "id": "student_question_unanswered_ma_square",
       "path": "student/square/coursework-active-q_unanswered_ma.webp",
       "width": 800,
       "height": 800,
-      "sha256": "612f26d4dd1d15b041cf876b5e1b8989ff3a84251d1dbc5be1cbd36f242ec8f2"
+      "sha256": "20349c325296b58d016fc8a2207f5e3c1aa22530a49131132f816b022e4b241f"
     },
     {
       "id": "student_question_unanswered_match_square",
       "path": "student/square/coursework-active-q_unanswered_match.webp",
       "width": 800,
       "height": 800,
-      "sha256": "41eb44ba0401e5cbed24d8e4b9506a3781ed44c54ffd5173be39c0d495bfdd59"
+      "sha256": "0e63ad14c2d85d379c9b36828d1ad8d50498941cc4fcc1ae9541214f5e459d94"
     },
     {
       "id": "student_question_unanswered_mc_square",
       "path": "student/square/coursework-active-q_unanswered_mc.webp",
       "width": 800,
       "height": 800,
-      "sha256": "82b642e9713882170ac6c18139a23e0d725474e80e9816f62ccfbae8fa097c44"
+      "sha256": "6cf2a03d871ddafecaf29ab7484456f5473473b1b565abce3254b7f6f46afd70"
     },
     {
       "id": "student_question_unanswered_multi_fib_square",
       "path": "student/square/coursework-active-q_unanswered_multi_fib.webp",
       "width": 800,
       "height": 800,
-      "sha256": "4c232e78de07718c7ae90e16d75cb4bd536b8aaffd221983d38a962ec94cf642"
+      "sha256": "1b3dedc9e469a64317dc43d2fce60253a008f398561e518820f3a2981d5533e5"
     },
     {
       "id": "student_question_unanswered_num_square",
       "path": "student/square/coursework-active-q_unanswered_num.webp",
       "width": 800,
       "height": 800,
-      "sha256": "6b9fc558047b16f8aa902c57b88bb5f8b52c6c8ca120012cc3aad147ad32d2e3"
+      "sha256": "7c38021dcf5c238bd46e31762d0a54e1198f131846200a74839ffda411c67041"
     },
     {
       "id": "student_question_unanswered_order_square",
       "path": "student/square/coursework-active-q_unanswered_order.webp",
       "width": 800,
       "height": 800,
-      "sha256": "fcd6b070b2ca9435cd5d24c54619c40dd720d50ee1b839e7ebdaa13243c1cc87"
+      "sha256": "7cb89c44da2ef69fdfd36b685db2e5b31e4bb61f6fe8b3850a8b4dfae2dee7ab"
     },
     {
       "id": "student_question_unanswered_webwork_square",
       "path": "student/square/coursework-active-q_unanswered_webwork.webp",
       "width": 800,
       "height": 800,
-      "sha256": "a8be900b49034f7a86868f11cef1146ac7b28654ea354bb3d54cfa80c5c9e3b4"
+      "sha256": "799438306ac9a6485789c3683ad88923996dae2c80e0f1b70e82fbc955118fc8"
     },
     {
       "id": "student_response_selected_square",
       "path": "student/square/coursework-active-response_selected.webp",
       "width": 800,
       "height": 800,
-      "sha256": "d11860064a7617d4d88c3d1010f4552846bd41dda55943fb0f4416f0fde5eac3"
+      "sha256": "72aa189992b961626e8afccd80cf9810bdad7ab28303df7adba676cc21455c0f"
     },
     {
       "id": "student_resume_selected_square",
       "path": "student/square/coursework-active-resume_selected.webp",
       "width": 800,
       "height": 800,
-      "sha256": "360acea3ac7cb4eec726f843f92dc9c61481909c85a410475cc7f7e0763036e1"
+      "sha256": "e141e4a3d5a42f9d6175802c5eb681cf8f7b3d7723d198dc7f758fe575e7ea83"
     },
     {
       "id": "student_submitted_square",
       "path": "student/square/coursework-active-submitted.webp",
       "width": 800,
       "height": 800,
-      "sha256": "721cadf4b6c29d8ab6579eb67bb2f6761664a072c85e3147e97fdd502c5cf3f2"
+      "sha256": "a3db74d3524919e946f91ae6f8e66b357a293a02d873ade475bd568aa69e6e44"
     },
     {
       "id": "student_course_completed_square",
       "path": "student/square/coursework-completed-course_completed.webp",
       "width": 800,
       "height": 800,
-      "sha256": "735f42d0ae9c3c39d299f51e955693f55ca165a1a9b4871d22c04f967752e4fd"
+      "sha256": "6aee10c3a5effe80c82c6b78674cfcdd2e9a4c1c0995db03aa55135282e03791"
     },
     {
       "id": "student_course_due_soon_square",
       "path": "student/square/coursework-due-course_due_soon.webp",
       "width": 800,
       "height": 800,
-      "sha256": "bff7a2eb5b662c1bc1efd1beae416a6be299900428d7bf7d26c4fe8a106a131c"
+      "sha256": "30943bba14a2c530b5db550f0287d96f4b3c40d5859179f4423f816332fe1ffd"
     },
     {
       "id": "student_overview_history_square",
       "path": "student/square/coursework-overview-overview_history.webp",
       "width": 800,
       "height": 800,
-      "sha256": "3f35a10189a6fa9a53b26b2a527d49282859a5fa92b587594fb49862b68ea068"
+      "sha256": "dcaf445c25d693b3b8ca01fdaeb0d9e54f3aadf5d1b2ee21a9cd58d1acf2ff0c"
     },
     {
       "id": "student_selected_history_square",
       "path": "student/square/coursework-overview-selected_history.webp",
       "width": 800,
       "height": 800,
-      "sha256": "91dbe8b9bda31b3e47404efc718842dba81427920faf6c9941ce8a1488d0b214"
+      "sha256": "00a5af57a78fc762ce072192426caad3656e4fe0a00970bc9a722949ccf5a5ef"
     },
     {
       "id": "student_unanswered_square",
       "path": "student/square/coursework-overview-unanswered.webp",
       "width": 800,
       "height": 800,
-      "sha256": "bef7f12974fe2de63b1c23b8ec4a4552669d7ed07973ff358525d800fff00060"
+      "sha256": "cb43687ddb0aeb5d593a83a7180859f883d0458e51bc9a30dc40055f74ee5355"
     },
     {
       "id": "student_denial_square",
       "path": "student/square/denial.webp",
       "width": 800,
       "height": 800,
-      "sha256": "2c0fe5ccf5bf0bfd922b3d5a5f98ca67837198597cbd03697941151b0d339082"
+      "sha256": "e34dd1cdd66ec9c4ea18e298c0c8f53100c109a6692523cd065c9ce9f6819038"
     },
     {
       "id": "student_latest_feedback_square",
       "path": "student/square/grades-feedback-latest_feedback.webp",
       "width": 800,
       "height": 800,
-      "sha256": "2d6e4c1c98716fc3a88d985702649bfa8f32db088749b9493e53527108269def"
+      "sha256": "00a5af57a78fc762ce072192426caad3656e4fe0a00970bc9a722949ccf5a5ef"
     },
     {
       "id": "student_course_attempt_history_square",
       "path": "student/square/grades-history-course_attempt_history.webp",
       "width": 800,
       "height": 800,
-      "sha256": "f88e1a0891787783de06100a257b3895d6dca50b5fd4df0f281d8d28af246995"
+      "sha256": "f0533532c360598f1b8eea5c4804e979511dab88b218fa8c9cf91137882d117e"
     },
     {
       "id": "student_scores_square",
       "path": "student/square/grades-scores-scores.webp",
       "width": 800,
       "height": 800,
-      "sha256": "73aa7a4fcf4ee02c3edabb717be470ef7c651170ce3278d00faa00d9a82ef4b6"
+      "sha256": "455dc4ff8a554f076cb1226fb2fee815074a24c2a32ecd4cd3934dba0f7cdbb4"
     },
     {
       "id": "student_response_stats_square",
       "path": "student/square/grades-stats-response_stats.webp",
       "width": 800,
       "height": 800,
-      "sha256": "dc10e85e6063b4791008b519cdc639419fda46fdd28003897623ace2bfcd55f9"
+      "sha256": "235dc23e89442a9a7aeeec3471b91699c5f932e6e5d3f201282a00071fb4f4cb"
     },
     {
       "id": "student_in_progress_square",
       "path": "student/square/in_progress.webp",
       "width": 800,
       "height": 800,
-      "sha256": "38bf793842baad62c8acc38741edd145255a9fb0d9f039dc4c76dedca1703f4a"
+      "sha256": "f505e97f04f1c60994dc24dba4f5e29f8f0cd2c3d60e4bc59864011f889e3a96"
     },
     {
       "id": "student_invitation_detail_square",
       "path": "student/square/invitation_detail.webp",
       "width": 800,
       "height": 800,
-      "sha256": "ac7b4a3a4ad0aa7b5dd1bbe16871fb4bc0a15a11c7c070ff27c03c87baaa248d"
+      "sha256": "207405941f1400ddc61a0798b198f4d624eeb69607063ff37bee9edd49237abc"
     },
     {
       "id": "student_invitation_index_square",
       "path": "student/square/invitation_index.webp",
       "width": 800,
       "height": 800,
-      "sha256": "bbfb0d5b417871b1ba4b840323628cedef6368c701e46371d3aa6e292783b73e"
+      "sha256": "12bca470612510ae5204cb390c43232ca5cd224d0dacaeaef1714ae63165e0be"
     },
     {
       "id": "student_not_started_square",
       "path": "student/square/not_started.webp",
       "width": 800,
       "height": 800,
-      "sha256": "4757e6059e1a48c5ceac65f17d7037ab3b55f0b1376e367dc1275a78a4392cf1"
+      "sha256": "b5b4b29d4aedfffef74fd0564299a45bfbdc514d647c46690dd87d788ef4a503"
     },
     {
       "id": "student_profile_square",
       "path": "student/square/profile.webp",
       "width": 800,
       "height": 800,
-      "sha256": "4412b6d292821767f80653611f271808553eac8b45038b057ce6ea609e7bb768"
+      "sha256": "911aa404cd49eea76c3e337b0f53a89117c0c91d10d208fae68caed24f9c3ffd"
     },
     {
       "id": "student_two_course_list_square",
       "path": "student/square/two_course_list.webp",
       "width": 800,
       "height": 800,
-      "sha256": "e6c9cf5f1064c3070bf569f26ff00d281d2439ad1af2467404dfb0e29717f36c"
+      "sha256": "5319b22298fac923c95bc0486ae9b393a10ada7cd5ee5cfa60900064f3855048"
     },
     {
       "id": "student_completed_tablet",
       "path": "student/tablet/completed.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "c9e4b628191fbd2a02155d6ea40843fe1f6e189dbba4d2958c53316c6e2f2a82"
+      "sha256": "a0e4af53d168290aa5403f83318f4089c72643592fd409bcd089f54cba6b6a27"
     },
     {
       "id": "student_course_landing_tablet",
       "path": "student/tablet/course_landing.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "61dd4c4cb35e38a992d6f3a07848603ca514756c1f5dc27a5a347a9272151796"
+      "sha256": "5adafe8943052e3dd0099cbf9ab6e1cd1e148e582e8ab34ff35ca1a941496bd8"
     },
     {
       "id": "student_course_list_tablet",
       "path": "student/tablet/course_list.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "f09c8913ae75cf2ccbcf61c3996ea945bbea9c65edc9018be5511bfef35858a9"
+      "sha256": "4a10e01a5d1b87568aea572e66d0c407bb5a592d44dc403a06f60a6fae11472d"
     },
     {
       "id": "student_course_progress_in_progress_tablet",
       "path": "student/tablet/course_progress_unreleased.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "6873b90aeb967994a8f974061d68134b2f9ea68d9ff9df935a8d3b633ebb38c8"
+      "sha256": "1dfeb53e99c94a83cba1cdc4e5e12a1efd0bcf97aaf09e5929d22b60babdd2e1"
     },
     {
       "id": "student_course_progress_tablet",
       "path": "student/tablet/course_progress.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "8ca78d037dea45288e88a662c6fe9a37ea4f2ff10b287d0be4ddeb5c0c5fb2f0"
+      "sha256": "2ad8d9e0939f90a7f5bdbf1512bf0df3544c529b353ab9e87d29f72bf0155c4e"
     },
     {
       "id": "student_assessment_navigation_tablet",
       "path": "student/tablet/coursework-active-assessment_navigation.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "644fc4bdaa21e01d6921d058265e66f67e3f3bbc2e9114734b9d3e1c73457ac9"
+      "sha256": "8c56e3ab75194a43f7f93429cf9cdae27cd409fb52755121a06114f03c4bc37d"
     },
     {
       "id": "student_question_answered_fib_tablet",
       "path": "student/tablet/coursework-active-q_answered_fib.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "69d149072692760ae87ab49653ec31305795ee152122b39700e1bd8d9bd9f805"
+      "sha256": "d429e17e5c058537ac1b3123d10b3c0bae70a5e270815544302e36bc6e681425"
     },
     {
       "id": "student_question_answered_hotspot_tablet",
       "path": "student/tablet/coursework-active-q_answered_hotspot.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "36bd56952b839def3ed8b231796af82cdc7c8c11376f17fb0aa9aaa6b97440fd"
+      "sha256": "c16b6bf7680a6dea2b02784c5901bc465768891a8fd1fad3cc8e22be11e04f3c"
     },
     {
       "id": "student_question_answered_ma_tablet",
       "path": "student/tablet/coursework-active-q_answered_ma.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "b07601afcc5f261b293659b52bdc1b3fa678734d0f3ece64a4205bdccf3ce68d"
+      "sha256": "be3a4f833b1968514cdfdc5cb09955198c7eda25ad5647a2c3118a1add2e6830"
     },
     {
       "id": "student_question_answered_match_tablet",
       "path": "student/tablet/coursework-active-q_answered_match.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "2ff343211ebf5c06cbdc1aa6e1052d64037d7742de30568c14fe008b8e897a4c"
+      "sha256": "99c27dbeb56a9d6f7d769e39e22a4da34c8a256cdb12ae11969cf9ac1427665c"
     },
     {
       "id": "student_question_answered_mc_tablet",
       "path": "student/tablet/coursework-active-q_answered_mc.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "eff1836f41531a4931daf0232406693f9661e8d3ae365056ca6572267903f498"
+      "sha256": "264baa07859af49cd9b710189258458d29ec47accf4b53479368461e52fa6b18"
     },
     {
       "id": "student_question_answered_multi_fib_tablet",
       "path": "student/tablet/coursework-active-q_answered_multi_fib.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "9801db5c5e458249aa6dd0d7c65779ec8c962989d28e2f16148e5a8005c47490"
+      "sha256": "5ef5447003d1f4cd986ce56e12d67969ff58c24173995e8fbdaf1870f5f45634"
     },
     {
       "id": "student_question_answered_num_tablet",
       "path": "student/tablet/coursework-active-q_answered_num.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "38955af39443e949462ccd92b30649c6164f18491ced89962e28486462087806"
+      "sha256": "8ce88242ee7a30b690841a4e85bcc20b6f1d67ba1900315610c0ff0f2f2c9548"
     },
     {
       "id": "student_question_answered_order_tablet",
       "path": "student/tablet/coursework-active-q_answered_order.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "2695aec1630b38d54f496dcb2fe304e48c60f6348cda5d53bdbe9033846a60bb"
+      "sha256": "a38775eaf563f140318a52b9b192fbbfa163874ac6a77961cf17ce866e2d7ece"
     },
     {
       "id": "student_question_answered_webwork_tablet",
       "path": "student/tablet/coursework-active-q_answered_webwork.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "9dfc0b1e01c415985970d9c4a3c448163db1c7eb1ae2bda78dd9e941e5a2b343"
+      "sha256": "729723a16d6286edd28e5e5e626fe883f86dc7ca64199f2e2bc4d2ac18507f32"
     },
     {
       "id": "student_question_unanswered_fib_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_fib.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "b73ad5242a5889c57ebca896d0d452a228d8779235e5874c91fd278551bbbe0e"
+      "sha256": "20fdd86e2a22d899060d2ad8d6bdc00503f1d4912ee57dfc5139c19c1829d881"
     },
     {
       "id": "student_question_unanswered_hotspot_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_hotspot.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "befca3aca5586c31e31230658d5c1ca8dd9ac6f8ad27ec38d542ce5c59b4958e"
+      "sha256": "c81730352fd6993277e901ee775f790b4e103a5b593348138570b528228716c0"
     },
     {
       "id": "student_question_unanswered_ma_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_ma.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "e12db6c421481b4ffe26f39102d4f7e447dc03b3cad677848aae1567c3b72f02"
+      "sha256": "589e2303568bb51cc58887c89efe87b78fc990a97c061878e16b0c46c6a5484a"
     },
     {
       "id": "student_question_unanswered_match_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_match.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "9337cbb2542294c9fc1eb7680a7597876f30bc255045a3de3236e3744e527a0b"
+      "sha256": "389af6c11b01f32e1cbaeb6fbc8d4a67634987b8b0ac7b3e64f8b64119e70156"
     },
     {
       "id": "student_question_unanswered_mc_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_mc.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "666e66e25c8943fc40934cab97efa6da3e130a2e25eefecaf8c7a0780cbe5487"
+      "sha256": "e79e203801f71d3321b17634499c3384e15cc329643b32cde7dbf6e4d083d2c9"
     },
     {
       "id": "student_question_unanswered_multi_fib_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_multi_fib.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "6e463999d2eb4dd5297d26a320b87831296a789e298a9a1cd147ce5ae9129375"
+      "sha256": "aee25dd05163b1c83da3528d853119b8061de21821959996189cacc030b3b105"
     },
     {
       "id": "student_question_unanswered_num_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_num.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "d7f64a518b407e47b52315006eefa5baf48854db112692c797a38a31dcd80be4"
+      "sha256": "b5274c20db486b4e2b954ac457f9517d06c340083e558555b1de4e57fe2f447d"
     },
     {
       "id": "student_question_unanswered_order_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_order.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "1d9651879feaa5bac89963ba0e699079995845dab07f839293420a445d5e5e90"
+      "sha256": "9e849df1963bbc32b705bb02c89e907d5b6033c8616f7fd2c9a81b6851c6ba04"
     },
     {
       "id": "student_question_unanswered_webwork_tablet",
       "path": "student/tablet/coursework-active-q_unanswered_webwork.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "f5c3b242bc910f3c57d1d98f2a64f458226127c0aea6334c2fa94a8f58e84deb"
+      "sha256": "783a12e54d7d69c9e27d204acb7613240e54c483d43975d0fb44b9e757170d09"
     },
     {
       "id": "student_response_selected_tablet",
       "path": "student/tablet/coursework-active-response_selected.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "13559ecc897b70b22eb4679e7efa5d48b62e3ef52635dfd30858c54fd4751da5"
+      "sha256": "8c56e3ab75194a43f7f93429cf9cdae27cd409fb52755121a06114f03c4bc37d"
     },
     {
       "id": "student_resume_selected_tablet",
       "path": "student/tablet/coursework-active-resume_selected.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "9c10855a115b52bd3eca59adfbd6d16bfd0db9a78ff45d363e4d9ff7882ff8b2"
+      "sha256": "5dea629f1fd0019b6386de97749bffa4a4570daebaaefb9ac3cd37c44eb41804"
     },
     {
       "id": "student_submitted_tablet",
       "path": "student/tablet/coursework-active-submitted.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "c6d6dbde5411ef87bc609cc854119c432dcd539cca5285645daec58a1cfdd4af"
+      "sha256": "86b3df4a2d98f24535bceb4ba9b72fee4b4a141e1f9e0080d3cac1cbfa9b69c6"
     },
     {
       "id": "student_course_completed_tablet",
       "path": "student/tablet/coursework-completed-course_completed.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "facdeaeddf2283e578a84daf80e85ca3febb7f16a62a1b0b9f55d760fab2f7db"
+      "sha256": "cef67fc9e01554797be87f1b3526e80592c2cd91403011712e05c77f0211d3c1"
     },
     {
       "id": "student_course_due_soon_tablet",
       "path": "student/tablet/coursework-due-course_due_soon.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "88025d8435f7adf127ec0914b736d5e3c06ec22936b2d034cfe9950328854079"
+      "sha256": "e1295dbb2168499058ac29956979f71458024dbeda8b9ec87c659e3398286f86"
     },
     {
       "id": "student_overview_history_tablet",
       "path": "student/tablet/coursework-overview-overview_history.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "a91a61c93402914ae8492b9090cc85e501d7c1dc3e4b8f82addc1efcf8234c0e"
+      "sha256": "c297ce87d45fcc9e5c7e5ebf0f8abe9450d4c86fa4d1cd059ea355b0efe9c741"
     },
     {
       "id": "student_selected_history_tablet",
       "path": "student/tablet/coursework-overview-selected_history.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "67f1de1516fc19fbfa7399675d665147a7b732bca3c1c5ec7044632b072a4bac"
+      "sha256": "07edfd8164173c3ce1d45e3d201c411fc3de4145dde15e0967ee2cacaa65fca6"
     },
     {
       "id": "student_unanswered_tablet",
       "path": "student/tablet/coursework-overview-unanswered.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "b2edfbb9bd5b53cca46331a5e6e7865452e1a3b44973afe8115871ce81747110"
+      "sha256": "8373bd29017c204fcdd38dd20f4fafd4865789f4d7a5437dcfe66a9ef877e0a5"
     },
     {
       "id": "student_denial_tablet",
       "path": "student/tablet/denial.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "254381c1a415a682848ae0fd6c17272703667146959fe986ecb36e91c371208f"
+      "sha256": "4934261ce4a275f1eca07a72d40a6d3e4aa6cec6fb97bf5c1ee1571248bf6adb"
     },
     {
       "id": "student_latest_feedback_tablet",
       "path": "student/tablet/grades-feedback-latest_feedback.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "67f1de1516fc19fbfa7399675d665147a7b732bca3c1c5ec7044632b072a4bac"
+      "sha256": "07edfd8164173c3ce1d45e3d201c411fc3de4145dde15e0967ee2cacaa65fca6"
     },
     {
       "id": "student_course_attempt_history_tablet",
       "path": "student/tablet/grades-history-course_attempt_history.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "c0619f2de086cff5e35149b461638cf7fd51ca374e7706ac7f3ad1d24fb2d2bd"
+      "sha256": "9496d3f97de8562302b3295fdeecd3a026f8bace7b3835e03778b2e497529f74"
     },
     {
       "id": "student_scores_tablet",
       "path": "student/tablet/grades-scores-scores.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "ce735a5155f588b48720d60c75f4f65fb4e4984979f0a781446077283d1f27ec"
+      "sha256": "1816475139c481db676abbfc7bb7ef9b6750682b3774505f71137f09e69db7c9"
     },
     {
       "id": "student_response_stats_tablet",
       "path": "student/tablet/grades-stats-response_stats.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "1232c2cab858e4e9d44899ce12d01b72835ea9318f80fbc9e51afae92b7dffd7"
+      "sha256": "7d2da061035e9c24f3ae35cc69e945246b467b6e92097f29168e7b64afb08452"
     },
     {
       "id": "student_in_progress_tablet",
       "path": "student/tablet/in_progress.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "d0aad5eb2ed53d4daee1bac65f19be760d9365fbf20728724fc465845402e2f4"
+      "sha256": "fccb00e0c54a8e25cdad7f2e222710fcfb791124f7cd9f302e205f8a70ec5093"
     },
     {
       "id": "student_invitation_detail_tablet",
       "path": "student/tablet/invitation_detail.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "036e748c2937300d0501286ca51192821d8b844f03601273893ece374b9eb129"
+      "sha256": "4b0ab3fec2644e28f83c9affcea9bea76c27cef140fbe29c3a26686b027b2c1a"
     },
     {
       "id": "student_invitation_index_tablet",
       "path": "student/tablet/invitation_index.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "a9f9415231d511f70b3f8f796487f2df6c2d6b30ae497773cd27c93e79ed2168"
+      "sha256": "1b6fa9ac7d73d534db7c355e0929d62a7265d1df89bb0f486c5521971adb4172"
     },
     {
       "id": "student_not_started_tablet",
       "path": "student/tablet/not_started.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "17be774fc491f2d4438244f778374d584047e5899067bcbd932284eb70d39188"
+      "sha256": "eea0bef71841b0c63dc3a71dd791ecedbd0230e113b093680a901761318d21b5"
     },
     {
       "id": "student_profile_tablet",
       "path": "student/tablet/profile.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "90c979370ee871da533205d4b3838dfd33c7216f6624c90c3e0bccf152cad9ca"
+      "sha256": "797116f32af2975ebd47ab1ea7bb14c5bce5dea2cbbf3515d3fbeb6c3c9f94c6"
     },
     {
       "id": "student_two_course_list_tablet",
       "path": "student/tablet/two_course_list.webp",
       "width": 800,
       "height": 1280,
-      "sha256": "c7fce0f88a63ff3b0d7869e9ee02a4a51b130ce6dd1ab2ebddb897944e98a82f"
+      "sha256": "d828926c2824980880521d1b42ac4c1edc53190002329616742d8b20915bad45"
     },
     {
       "id": "sysadmin_account_created",
       "path": "sysadmin/account_created.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3ea956aaed14b8cd1e445a09a1c21ea52e45eeceeb85acca904ea26fddff4f6c"
+      "sha256": "61f1ee1b4c9bfe9efd2678c579385e15e9a0eb50ac777e59bc03e452088ef41c"
     },
     {
       "id": "sysadmin_account_deactivated",
       "path": "sysadmin/account_deactivated.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "d15335a2a10e8ead7e41eaf703a33c68d49c5a7bc2a98641532c17f7421725d2"
+      "sha256": "b996c524821047cc82a7165c7ea6530520c1455c055e0c2731e3dc8cc52d6b7f"
     },
     {
       "id": "sysadmin_account_validation",
       "path": "sysadmin/account_validation.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "5a0337fb49337070ec56fbc06be84a71726b3000d6000808a402df9526700c4d"
+      "sha256": "4551c4ecde799a813eda960294b338498201834fdfc2a4dfdcf02dca582b5bf4"
     },
     {
       "id": "sysadmin_accounts_initial",
       "path": "sysadmin/accounts_initial.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "322c9b9a654c94dd0c47ed751e3622b750e9b25fd789cfaf92e739306a5e16be"
+      "sha256": "be0f54c94ff8c721041f0cd7cbc2ed9416b45231a649059b78f67b2e91b6de33"
     },
     {
       "id": "sysadmin_course_list",
       "path": "sysadmin/course_list.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "3f4e698178f039c4627bd347528fed467ee508d8b55c54d8d46a81871e449f87"
+      "sha256": "5d0a0088ffa8d2448f13c58d72ef589bb8fd0142fac7c16cfbd1ba86093df740"
     },
     {
       "id": "sysadmin_student_data_confirmation",
       "path": "sysadmin/student_data_confirmation.webp",
       "width": 1280,
       "height": 800,
-      "sha256": "0046e5973e3c85999bb310644f6083c3ff3d912b12d43a7bcdddd8984d908f6c"
+      "sha256": "69c8eb27b7e062c6d0b28d8cf0bec19e674878389f168adea7c4216e262b0c09"
     }
   ]
 }

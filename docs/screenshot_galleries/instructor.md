@@ -188,6 +188,10 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Browse Question Library.** browse overview - laptop.
 
+[![Screenshot preview of My Pools](../screenshots/instructor/questions-pools-default.webp)](../screenshots/instructor/questions-pools-default.webp)
+
+**My Pools.** default - laptop.
+
 [![Screenshot preview of Question Pool creation review](../screenshots/instructor/questions-search-pool_creation_review.webp)](../screenshots/instructor/questions-search-pool_creation_review.webp)
 
 **Question Pool creation review.** selected Question review - laptop.
@@ -220,37 +224,17 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Question Library Question Pool detail.** Question Pool detail - laptop.
 
-[![Screenshot preview of Answer-free WeBWorK generated example](../screenshots/instructor/questions-browse-webwork_generated_example.webp)](../screenshots/instructor/questions-browse-webwork_generated_example.webp)
+[![Screenshot preview of Answer-free current WeBWorK PGML multiple-choice example](../screenshots/instructor/questions-browse-webwork_generated_example.webp)](../screenshots/instructor/questions-browse-webwork_generated_example.webp)
 
-**Answer-free WeBWorK generated example.** rendered WeBWorK example - laptop.
+**Answer-free current WeBWorK PGML multiple-choice example.** current imported PGML multiple-choice example - laptop.
 
-[![Screenshot preview of HLA offspring genotype generated example](../screenshots/instructor/questions-browse-webwork_hla_genotype.webp)](../screenshots/instructor/questions-browse-webwork_hla_genotype.webp)
+[![Screenshot preview of Answer-free current WeBWorK PGML matching example](../screenshots/instructor/questions-browse-webwork_pgml_matching.webp)](../screenshots/instructor/questions-browse-webwork_pgml_matching.webp)
 
-**HLA offspring genotype generated example.** HLA haplotype inheritance example - laptop.
+**Answer-free current WeBWorK PGML matching example.** current imported PGML matching example - laptop.
 
-[![Screenshot preview of Monohybrid genotype matching generated example](../screenshots/instructor/questions-browse-webwork_monohybrid_matching.webp)](../screenshots/instructor/questions-browse-webwork_monohybrid_matching.webp)
+[![Screenshot preview of Answer-free current WeBWorK PG multiple-choice example](../screenshots/instructor/questions-browse-webwork_pg_multiple_choice.webp)](../screenshots/instructor/questions-browse-webwork_pg_multiple_choice.webp)
 
-**Monohybrid genotype matching generated example.** monohybrid genotype matching example - laptop.
-
-[![Screenshot preview of X-linked offspring count table generated example](../screenshots/instructor/questions-browse-webwork_x_linked_counts.webp)](../screenshots/instructor/questions-browse-webwork_x_linked_counts.webp)
-
-**X-linked offspring count table generated example.** X-linked offspring count table example - laptop.
-
-[![Screenshot preview of True or False Statements About DNA Structure generated example](../screenshots/instructor/questions-browse-webwork_dna_structure.webp)](../screenshots/instructor/questions-browse-webwork_dna_structure.webp)
-
-**True or False Statements About DNA Structure generated example.** True/False Statements About DNA Structure generated example - laptop.
-
-[![Screenshot preview of Matching Meiosis Prophase I Stages to Descriptions generated example](../screenshots/instructor/questions-browse-webwork_meiosis_prophase.webp)](../screenshots/instructor/questions-browse-webwork_meiosis_prophase.webp)
-
-**Matching Meiosis Prophase I Stages to Descriptions generated example.** Matching Meiosis Prophase I Stages to Descriptions generated example - laptop.
-
-[![Screenshot preview of True or False Statements About Chi-Square Tests generated example](../screenshots/instructor/questions-browse-webwork_chi_square.webp)](../screenshots/instructor/questions-browse-webwork_chi_square.webp)
-
-**True or False Statements About Chi-Square Tests generated example.** True/False Statements About Chi-Square Tests generated example - laptop.
-
-[![Screenshot preview of Matching Chromosome Shapes to Descriptions generated example](../screenshots/instructor/questions-browse-webwork_chromosome_shapes.webp)](../screenshots/instructor/questions-browse-webwork_chromosome_shapes.webp)
-
-**Matching Chromosome Shapes to Descriptions generated example.** Matching Chromosome Shapes to Descriptions generated example - laptop.
+**Answer-free current WeBWorK PG multiple-choice example.** current imported PG multiple-choice example - laptop.
 
 [![Screenshot preview of Instructor personal Magma Theme on a filtered Question Library in Light mode](../screenshots/instructor/theme-personal-library-light.webp)](../screenshots/instructor/theme-personal-library-light.webp)
 
@@ -284,6 +268,10 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Question publication review.** review - laptop.
 
+[![Screenshot preview of My Change Proposals](../screenshots/instructor/courses-proposals-overview.webp)](../screenshots/instructor/courses-proposals-overview.webp)
+
+**My Change Proposals.** overview - laptop.
+
 [![Screenshot preview of Blueprint Courses](../screenshots/instructor/courses-blueprint-blueprint_list.webp)](../screenshots/instructor/courses-blueprint-blueprint_list.webp)
 
 **Blueprint Courses.** list - laptop.
@@ -296,9 +284,9 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Blueprint Question picker.** question picker - laptop.
 
-[![Screenshot preview of Search Public Blueprint Courses](../screenshots/instructor/courses-search-filtered_results.webp)](../screenshots/instructor/courses-search-filtered_results.webp)
+[![Screenshot preview of Search Blueprint Courses](../screenshots/instructor/courses-search-filtered_results.webp)](../screenshots/instructor/courses-search-filtered_results.webp)
 
-**Search Public Blueprint Courses.** filtered results - laptop.
+**Search Blueprint Courses.** filtered results - laptop.
 
 [![Screenshot preview of Blueprint Question picker](../screenshots/instructor/courses-blueprint-question-picker.webp)](../screenshots/instructor/courses-blueprint-question-picker.webp)
 

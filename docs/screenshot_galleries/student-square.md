@@ -92,9 +92,9 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Submitted Student Assignment on a square.** submitted - square.
 
-[![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a square](../screenshots/student/square/coursework-active-assessment_navigation.webp)](../screenshots/student/square/coursework-active-assessment_navigation.webp)
+[![Screenshot preview of Student Question navigation and saved progress on a square](../screenshots/student/square/coursework-active-assessment_navigation.webp)](../screenshots/student/square/coursework-active-assessment_navigation.webp)
 
-**Student Question navigation, saved progress, and countdown timer on a square.** Question 2 current with one saved response - square.
+**Student Question navigation and saved progress on a square.** current Question with one saved response - square.
 
 [![Screenshot preview of Student MC response controls on a square](../screenshots/student/square/coursework-active-q_unanswered_mc.webp)](../screenshots/student/square/coursework-active-q_unanswered_mc.webp)
 

@@ -227,6 +227,6 @@ export async function exerciseHotspot(page: Page, input: "pointer" | "keyboard")
   const recorded = page.getByRole("listitem").filter({
     has: page.getByRole("heading", { name: `Question ${position}`, exact: true }),
   });
-  await recorded.getByText("Submitted.", { exact: true }).waitFor();
-  await recorded.getByText("Marked correct.", { exact: true }).waitFor();
+  await recorded.getByText("Submitted", { exact: true }).waitFor();
+  await recorded.getByText("Marked correct", { exact: true }).waitFor();
 }

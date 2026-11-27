@@ -192,7 +192,7 @@ async function replay(
     console.log(
       "Live replay passed manifest closure, scenario privacy, and published-artifact integrity checks; " +
         `${String(byteDifferenceCount)} replay WebP(s) differ byte-for-byte and remain available ` +
-        "for human review in test-results/screenshot-corpus/verify/.",
+        "for visual comparison in test-results/screenshot-corpus/verify/.",
     );
   } finally {
     await browser.close();

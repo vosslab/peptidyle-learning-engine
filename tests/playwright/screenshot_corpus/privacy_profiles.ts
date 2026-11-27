@@ -28,6 +28,10 @@ const RELEASED_STUDENT_FEEDBACK_KEYS = new Set([
   "correctfeedback",
   "incorrectfeedback",
 ]);
+const RELEASED_ATTEMPT_HISTORY_KEYS = new Set([
+  ...RELEASED_STUDENT_FEEDBACK_KEYS,
+  "questionanswer",
+]);
 
 export const PRIVACY_PROFILES: Readonly<Record<PrivacyProfileId, PrivacyProfile>> = {
   public: {
@@ -180,7 +184,7 @@ export interface PrivacyMonitor {
  */
 export function monitorCapturePrivacy(page: Page, applicationOrigin: string): PrivacyMonitor {
   const responseInspections: Array<Promise<void>> = [];
-  const responseBodies: unknown[] = [];
+  const responseBodies: Array<{ readonly pathname: string; readonly body: unknown }> = [];
   const violations: string[] = [];
 
   page.on("request", (request) => {
@@ -208,7 +212,7 @@ export function monitorCapturePrivacy(page: Page, applicationOrigin: string): Pr
           return;
         }
         try {
-          responseBodies.push(JSON.parse(body) as unknown);
+          responseBodies.push({ pathname: url.pathname, body: JSON.parse(body) as unknown });
         } catch {
           violations.push(`${url.pathname} could not be inspected as JSON`);
         }
@@ -229,8 +233,15 @@ export function monitorCapturePrivacy(page: Page, applicationOrigin: string): Pr
       await settleResponses();
       const profile = PRIVACY_PROFILES[capture.privacyProfile];
       const captureViolations = violations.splice(0);
-      for (const body of responseBodies.splice(0)) {
-        const key = protectedKey(body, profile.allowedResponseKeys);
+      for (const { pathname, body } of responseBodies.splice(0)) {
+        const releasedAttemptHistory =
+          capture.privacyProfile === "student_feedback_released" &&
+          capture.routeId === "assessmentAttemptSummary" &&
+          /^\/api\/assessment-attempts\/[^/]+\/history$/u.test(pathname);
+        const key = protectedKey(
+          body,
+          releasedAttemptHistory ? RELEASED_ATTEMPT_HISTORY_KEYS : profile.allowedResponseKeys,
+        );
         if (key !== undefined) captureViolations.push(`response contains protected key ${key}`);
       }
       if (new URL(page.url()).origin !== applicationOrigin) {

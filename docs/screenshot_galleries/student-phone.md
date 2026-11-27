@@ -92,9 +92,9 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Submitted Student Assignment on a phone.** submitted - phone.
 
-[![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a phone](../screenshots/student/phone/coursework-active-assessment_navigation.webp)](../screenshots/student/phone/coursework-active-assessment_navigation.webp)
+[![Screenshot preview of Student Question navigation and saved progress on a phone](../screenshots/student/phone/coursework-active-assessment_navigation.webp)](../screenshots/student/phone/coursework-active-assessment_navigation.webp)
 
-**Student Question navigation, saved progress, and countdown timer on a phone.** Question 2 current with one saved response - phone.
+**Student Question navigation and saved progress on a phone.** current Question with one saved response - phone.
 
 [![Screenshot preview of Student MC response controls on a phone](../screenshots/student/phone/coursework-active-q_unanswered_mc.webp)](../screenshots/student/phone/coursework-active-q_unanswered_mc.webp)
 

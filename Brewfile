@@ -16,3 +16,9 @@ brew "python"
 # Container runtime for the API, PostgreSQL, and MinIO services.
 # macOS setup: docs/MACOS_PODMAN.md
 brew "podman"
+
+# Compose provider for the disposable PostgreSQL and Live Demo stacks.
+brew "podman-compose"
+
+# cwebp encoder for the screenshot capture and verification tools.
+brew "webp"

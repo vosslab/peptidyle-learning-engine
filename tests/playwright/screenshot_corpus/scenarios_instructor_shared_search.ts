@@ -65,10 +65,19 @@ async function filterLibraryObjects(page: Page, kind: "questions" | "pools"): Pr
     .click();
   const dialog = page.getByRole("dialog", { name: "Filter Library object", exact: true });
   if (kind === "questions") {
-    await dialog.getByRole("checkbox", { name: "Published Question" }).check();
+    await dialog.getByRole("checkbox", { name: "Published Question" }).click();
+    await libraryObjectHeader
+      .getByRole("button", { name: "Filter Library object, 1 selected" })
+      .waitFor();
   } else {
-    await dialog.getByRole("checkbox", { name: "Published Question" }).uncheck();
-    await dialog.getByRole("checkbox", { name: "Question Pool" }).check();
+    await dialog.getByRole("checkbox", { name: "Published Question" }).click();
+    await libraryObjectHeader
+      .getByRole("button", { name: "Filter Library object", exact: true })
+      .waitFor();
+    await dialog.getByRole("checkbox", { name: "Question Pool" }).click();
+    await libraryObjectHeader
+      .getByRole("button", { name: "Filter Library object, 1 selected" })
+      .waitFor();
   }
   await dialog.getByRole("button", { name: "Close filter", exact: true }).click();
 }

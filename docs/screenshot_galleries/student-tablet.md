@@ -92,9 +92,9 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Submitted Student Assignment on a tablet.** submitted - tablet.
 
-[![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a tablet](../screenshots/student/tablet/coursework-active-assessment_navigation.webp)](../screenshots/student/tablet/coursework-active-assessment_navigation.webp)
+[![Screenshot preview of Student Question navigation and saved progress on a tablet](../screenshots/student/tablet/coursework-active-assessment_navigation.webp)](../screenshots/student/tablet/coursework-active-assessment_navigation.webp)
 
-**Student Question navigation, saved progress, and countdown timer on a tablet.** Question 2 current with one saved response - tablet.
+**Student Question navigation and saved progress on a tablet.** current Question with one saved response - tablet.
 
 [![Screenshot preview of Student MC response controls on a tablet](../screenshots/student/tablet/coursework-active-q_unanswered_mc.webp)](../screenshots/student/tablet/coursework-active-q_unanswered_mc.webp)
 

@@ -5,9 +5,9 @@
 Retain the eager application provider. The scratch consumer-scoped build removes both bridge
 requests from sign-in and Instructor Library and preserves Draft validation when the bridge loads.
 The client sends a fallback request after a failed download. The production server has no
-matching route. A controller-owned timed Student Attempt remains necessary to check first-use
-readiness and recovery. The Attempt consumer starts its bridge after the Attempt context arrives
-in the scratch build, so the Draft result cannot establish Attempt latency. The production
+matching route. A controller-owned timed Student Attempt comparison would be needed before
+adopting the scoped provider. The Attempt consumer starts its bridge after the Attempt context
+arrives in the scratch build, so the Draft result cannot establish Attempt latency. The production
 candidate keeps the eager provider.
 
 ## M17 release bridge and browser parity
@@ -51,10 +51,10 @@ Browsers also matched the Rust package version and rejected malformed response-f
 duration beyond JavaScript's safe integer range. The focused native Cargo run passed all 10
 tests in the two owner crates.
 
-The timing fixture calls the generated bridge with the Rust wire key `timer`. The measured
+The timing fixture calls the generated bridge with the Rust wire key `timer`. An earlier
 TypeScript facade declared and serialized `timing`, which the release bridge rejected with
-`invalid timer evaluation: missing field timer`. The Attempt route calls the separate assessment
-remaining-duration export. This existing facade mismatch is outside the raw export parity result.
+`invalid timer evaluation: missing field timer`. The current facade uses `timer`. The Attempt
+route calls the separate assessment remaining-duration export.
 
 ## M18 consumer-scoped experiment
 
@@ -99,7 +99,7 @@ server route in `docs/archive/implementation_status.md`. A second experiment ret
 for this path. Both builds entered the failed validation state and kept Test response disabled.
 The next clean load returned to Wasm in both builds.
 
-## Reproduction and remaining connected check
+## Reproduction and connected results
 
 The temporary scripts, patches, raw JSONL, and compared packages are in the integration worktree
 under `tests/_temp/wasm-modernization/`. Run from its root with Node, Cargo, and the installed
@@ -136,5 +136,17 @@ It uses the seeded Instructor Library and the seeded Student Attempt from the or
 workflow. The selected Attempt ID lives in browser history. The probe copies the captured
 history state into fresh contexts without reusing their cache. A native Draft is measured if one
 exists. Setting `PLE_WASM_CREATE_DRAFT=1` creates a Draft through the visible UI on the disposable
-stack if the list is empty. The connected probe remains pending, including production HTTP
-headers and a timed Attempt readiness and fallback comparison.
+stack if the list is empty. That probe is reserved for a future comparison if the scoped provider
+is reconsidered.
+
+The retained eager provider was measured on the existing macOS Podman machine with the optimized
+bundle `main.2f617c23.js`. Each browser used a fresh context and signed in to the seeded Instructor
+Library. The Wasm body was 921,309 bytes in all three engines. Single Resource Timing samples were
+8.6 ms in Chromium, 7 ms in Firefox, and 7 ms in WebKit. These describe the observed loopback
+download and exclude application initialization.
+
+The controller-owned Caddy gateway returned `text/javascript` for the 16,356-byte glue and
+`application/wasm` for the Wasm body. This Live Demo profile returned `Cache-Control: no-store` and
+an `ETag` for both. A conditional request with the capture's `ETag` returned HTTP 304 with zero
+body bytes for each asset. Neither response used compression when requested with
+`Accept-Encoding: br, gzip`.

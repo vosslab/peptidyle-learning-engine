@@ -60,8 +60,14 @@ export function validatePayload(value, limits) {
   return { html: value.html, contentSecurityPolicy: value.contentSecurityPolicy };
 }
 
-export function safeRendererAssetPath(pathname) {
-  // ASVS 1.3.6 and 13.2.4: only approved proxy namespaces reach the fixed API origin.
+export function safeCaptureAssetPath(pathname) {
+  if (
+    pathname === "/api/author-content-dependencies/rdkit/RDKit_minimal.js" ||
+    pathname === "/api/author-content-dependencies/rdkit/RDKit_minimal.wasm"
+  ) {
+    return true;
+  }
+  // ASVS 1.3.6 and 13.2.4: only approved renderer namespaces reach the fixed API origin.
   if (/[?#\\\0]/.test(pathname) || /%(?![0-9a-f]{2})/i.test(pathname)) return false;
   if (/%(?:00|2e|2f|5c)/i.test(pathname)) return false;
   const match =

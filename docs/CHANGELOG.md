@@ -12,6 +12,14 @@
 
 ### Fixes and Maintenance
 
+- Updated shared test discovery to check that tracked paths exist before content checks run.
+  Unstaged file moves and deletions no longer interrupt pytest collection.
+- Completed local Solid 2 and Oxlint acceptance on the existing macOS Podman machine.
+  Profile uses the native `popovertarget` trigger. Browser scenarios select current
+  BPW imports by backend, format, and response type. The clean Live Demo imported
+  all 524 source sets. Three serial browser scenarios, three-engine behavior checks,
+  and the 254-image screenshot atlas passed. See the
+  [verification ledger](archive/frontend_modernization_status.md).
 - Recorded that PLE owns its WeBWorK integration and the renderer stays independently usable.
   Added standard API acceptance checks for replacing the current custom embed format.
 - Made PLE's stock-renderer adapter the default source contract. Focused adapter,
@@ -22,8 +30,27 @@
   an exact PGML matching render. All 282 discovered `.pg` and `.pgml` sources
   issued at seed 1. Answer review passed 281 originals. The alpha-amino-acid
   source registers no gradable answer, and a corrected test copy grades and
-  reviews successfully. Connected mixed-Assessment and full seeded qualification
-  remain pending.
+  reviews successfully. The isolated Live Demo imported all 524 source sets
+  using the stock renderer and reached HTTPS readiness. The production browser
+  passed the mixed native and WeBWorK Assessment from editing through protected
+  answer review.
+- Allowed publication thumbnail capture to fetch the reviewed local RDKit JS
+  and Wasm through the same fixed API asset routes used by Student delivery.
+- Routed both current glycolysis banks through QPM's static-image conversion.
+  The full set of 242 static banks converted with the normal importer command.
+- Passed all three serial production browser scenarios against the seeded stock-renderer stack.
+  Firefox and WebKit also passed seeded sign-in, Profile dismissal, Course navigation, and focus.
+- Moved the Blueprint creation dialog into a dedicated Course Instance component. The route page
+  is 724 lines, and the dialog keeps its existing save, focus, and navigation behavior.
+- Removed implementation-specific socket and renderer source checks, consolidated overlapping
+  renderer build coverage, and removed the Wasm version and repeat-call checks. Retained the
+  renderer build boundary and Wasm behavior checks. The post-prune aggregate passed schema, Rust,
+  TypeScript, Oxlint, 25 Node tests, and 9,070 pytest cases. The standalone Wasm test passed. The
+  live PostgreSQL and production browser runners require Compose with `--in-pod false`.
+- Declared `podman-compose` and the screenshot encoder `webp` in the macOS Brewfile.
+  `brew bundle check` and the disposable PostgreSQL acceptance passed with Homebrew
+  `podman-compose` 1.6.0. The seeded browser launcher stopped during host artifact generation
+  because the selected Python lacked the declared `lxml` development dependency.
 - Restored four archived ESLint audit links by pointing them to the historical Git revision.
 - Synchronized shared style guides, tests, and repository support files from the starter template.
 - Targeted ES2024 and adopted native `toSorted`, `Error` causes, and `Promise.withResolvers`
@@ -34,24 +61,22 @@
 - Replaced ESLint with typed Oxlint, adopted TypeScript 7 directly, and migrated the browser
   client to Solid 2 and its native compiler. A strict npm install, `npm run check` (including
   all 24 Node tests), and the production bundle passed on macOS arm64. Connected verification
-  progress is tracked in
-  [active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
+  results are recorded in the [verification ledger](archive/frontend_modernization_status.md).
 - Removed a duplicate Rust `allow` attribute and wrapped overlong Python lines. The Python
   syntax trees matched before and after reformatting.
 - Added SELinux labels to seven read-only Live Demo bind mounts for the WeBWorK renderer,
   gateway, and identity initializer in [containers/compose.yaml](../containers/compose.yaml).
   PostgreSQL, MinIO, the renderer, identity initialization, and the gateway passed startup checks.
   The separate PostgreSQL-only end-to-end check passed after its password bind received a private
-  SELinux label. Seeded browser checks remain blocked because the public renderer lacks the PLE
-  embed contract and returns HTTP 422.
+  SELinux label.
 - Synchronized shared style guides, tests, and repository support files from the starter template.
 ## 2026-11-06
 
 ### Fixes and Maintenance
 
-- Recorded the deferred Oxlint comparison in [ROADMAP.md](ROADMAP.md#deferred-developer-tooling)
-  and [TODO.md](TODO.md#deferred-lint-toolchain-evaluation). Neil chose to defer the evaluation;
-  retain current lint tooling until the work is resumed.
+- Recorded the initial Oxlint comparison. Neil chose to defer the evaluation at that time.
+  The [completed verification ledger](archive/frontend_modernization_status.md) records the later
+  adoption.
 - Refreshed the npm lockfile forward while retaining current ESLint 10. Added an open-ended
   `minimatch >=11.0.5` override for GHSA-g3hv-75wg-m249 because current ESLint and
   typescript-eslint still require vulnerable minimatch 10. Reassess the override when those

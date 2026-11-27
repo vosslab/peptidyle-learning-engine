@@ -80,11 +80,10 @@ workflow, Store/Server authorization, user contract, and evidence plan. The
 current candidates and their priority belong in [TODO.md](TODO.md), not in
 schema reservations or compatibility layers.
 
-## Deferred developer tooling
+## Frontend modernization
 
-The frontend modernization adopted typed Oxlint alongside TypeScript 7 project checks.
-The lint comparison, check results, and progress on connected Solid 2 verification are recorded in
-[active_plans/active/frontend_modernization_status.md](active_plans/active/frontend_modernization_status.md).
+The frontend modernization is complete locally. It adopted typed Oxlint, TypeScript 7,
+and Solid 2. See the [verification ledger](archive/frontend_modernization_status.md).
 
 ## Evidence and release boundary
 

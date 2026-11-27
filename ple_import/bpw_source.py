@@ -48,12 +48,12 @@ FAMILY_SOURCES = {
 	"convert_Haworth_to_Fischer-MC-with_hint-FURAN-5_choices": "convert_Haworth_to_Fischer",
 }
 INSPECTED_CARDINALITIES = {"match_purine_structures": 3, "match_pyrimidine_structures": 4}
-# These eight actual static sources require QPM's existing RDKit/table renderer.
+# These static families require QPM's existing RDKit/table renderer.
 RENDERED_BANKS = {
 	"which_macromolecule-MC", "polypeptide_fib_sequence-FIB-2aa",
 	"polypeptide_mc_sequence-2_amino_acids", "polypeptide_mc_sequence-3_amino_acids",
 	"polypeptide_mc_sequence-4_amino_acids", "which_amino_acid-FIB",
-	"wordle_peptides-FIB", "order_glycolysis_molecules-ORD-4_choices",
+	"wordle_peptides-FIB", "ORDER-glycolysis-11_items", "SEQUENCEMC-glycolysis-11_items",
 }
 
 

@@ -608,8 +608,7 @@ export function AppRibbon(props: AppRibbonProps): JSX.Element {
           aria-haspopup="menu"
           aria-expanded={profileMenuOpen() ? "true" : "false"}
           aria-controls={profileMenuId}
-          commandfor={profileMenuId}
-          command="toggle-popover"
+          popovertarget={profileMenuId}
           data-ribbon-context-control="profile"
           data-ribbon-profile-avatar={
             props.renderProfileAvatar === undefined ? "generic" : "selected"

@@ -167,10 +167,16 @@ export let ASSESSMENT_ENTRY_BUTTON = new RegExp(`^(Start|Resume) ${ASSESSMENT_TY
 /** Read the same answer-free landing response used by the visible Student Course. */
 async function rememberDemoAssessment(page: Page, landingValue: Promise<unknown>): Promise<void> {
   const assessments = decodeLiveStudentAssessmentLandings(await landingValue);
+  // The importer releases regular Assignments. The browser-authored practice Assignments
+  // share this Course and have their own journeys.
+  const journeyAssessments = assessments.filter(
+    (item) => item.assessmentType === "regular_assignment",
+  );
   const selected =
     ASSIGNMENT_TITLE === ""
-      ? (assessments.find((item) => item.assessmentAttemptNumber !== null) ?? assessments[0])
-      : assessments.find((item) => item.title === ASSIGNMENT_TITLE);
+      ? (journeyAssessments.find((item) => item.assessmentAttemptNumber !== null) ??
+        journeyAssessments[0])
+      : journeyAssessments.find((item) => item.id === assignmentId);
   if (selected === undefined) throw new Error("The released Live Demo Assessment is unavailable.");
   ASSIGNMENT_TITLE = selected.title;
   assignmentId = selected.id;
@@ -195,31 +201,57 @@ export async function attemptQuestionCount(page: Page): Promise<number> {
   return Number(count);
 }
 
+/** Select a current imported Question through the same answer-free catalog as the Library. */
+export async function findCurrentBpwQuestion(
+  page: Page,
+  criteria: Pick<QuestionSummary, "backend" | "questionType"> &
+    Partial<Pick<QuestionSummary, "questionFormat">>,
+): Promise<QuestionSummary> {
+  for (let pageNumber = 1; ; pageNumber++) {
+    const value: unknown = await page.evaluate(
+      async ({ backend, questionType, pageNumber }) => {
+        const query = new URLSearchParams({
+          kind: "questions",
+          questions: "all",
+          authorship: "any",
+          backends: backend,
+          question_types: questionType,
+          page_number: String(pageNumber),
+          page_size: "50",
+          sort: "titleAscending",
+        });
+        const response = await fetch(`/api/library-objects/search?${query.toString()}`);
+        if (!response.ok)
+          throw new Error(`Imported Question search failed: HTTP ${response.status}`);
+        return (await response.json()) as unknown;
+      },
+      { ...criteria, pageNumber },
+    );
+    const result = decodeLibraryObjectSearchPage(value);
+    const summary = result.items.find(
+      (item) =>
+        item.kind === "question" &&
+        item.question.summary.backend === criteria.backend &&
+        item.question.summary.questionType === criteria.questionType &&
+        (criteria.questionFormat === undefined ||
+          item.question.summary.questionFormat === criteria.questionFormat) &&
+        item.question.summary.availability.availability === "available" &&
+        item.question.summary.metadata.questionCitation?.startsWith(
+          "https://github.com/vosslab/biology-problems-website/blob/main/site_docs/",
+        ) === true,
+    );
+    if (summary?.kind === "question") return summary.question.summary;
+    if (result.pageNumber * result.pageSize >= result.totalCount) break;
+  }
+  throw new Error(`No available BPW Question matched ${JSON.stringify(criteria)}.`);
+}
+
 /** Select ordinary available Native MC content from the current Library, then show its search. */
 export async function searchNativeMcLibraryQuestion(page: Page): Promise<QuestionSummary> {
-  const value: unknown = await page.evaluate(async () => {
-    const query = new URLSearchParams({
-      kind: "questions",
-      questions: "all",
-      authorship: "any",
-      backends: "ple",
-      question_types: "multipleChoice",
-      page_size: "50",
-      sort: "titleAscending",
-    });
-    const response = await fetch(`/api/library-objects/search?${query.toString()}`);
-    if (!response.ok) throw new Error(`Native Question search failed: HTTP ${response.status}`);
-    return (await response.json()) as unknown;
+  const summary = await findCurrentBpwQuestion(page, {
+    backend: "ple",
+    questionType: "multipleChoice",
   });
-  const summary = decodeLibraryObjectSearchPage(value)
-    .items.flatMap((item) => (item.kind === "question" ? [item.question.summary] : []))
-    .find(
-      (item) =>
-        item.backend === "ple" &&
-        item.questionType === "multipleChoice" &&
-        item.availability.availability === "available",
-    );
-  if (summary === undefined) throw new Error("No available Native MC Question was found.");
   await page
     .getByLabel("Search Question Library", { exact: true })
     .fill(summary.metadata.questionTitle);

@@ -92,9 +92,9 @@ Generated from the current screenshot manifest. Images link to their full-size f
 
 **Submitted Student Assignment.** submitted - laptop.
 
-[![Screenshot preview of Student Question navigation, saved progress, and countdown timer](../screenshots/student/laptop/coursework-active-assessment_navigation.webp)](../screenshots/student/laptop/coursework-active-assessment_navigation.webp)
+[![Screenshot preview of Student Question navigation and saved progress](../screenshots/student/laptop/coursework-active-assessment_navigation.webp)](../screenshots/student/laptop/coursework-active-assessment_navigation.webp)
 
-**Student Question navigation, saved progress, and countdown timer.** Question 2 current with one saved response - laptop.
+**Student Question navigation and saved progress.** current Question with one saved response - laptop.
 
 [![Screenshot preview of Student MC response controls on a laptop](../screenshots/student/laptop/coursework-active-q_unanswered_mc.webp)](../screenshots/student/laptop/coursework-active-q_unanswered_mc.webp)
 

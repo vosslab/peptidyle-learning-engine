@@ -908,6 +908,24 @@
       }
     },
     {
+      "id": "instructor_my_pools_default",
+      "path": "instructor/questions-pools-default.webp",
+      "role": "instructor",
+      "routeId": "myPools",
+      "area": "question library",
+      "workflow": "owned Question Pools",
+      "state": "default",
+      "scenario": "instructor_library",
+      "checkpoint": "my_pools_default",
+      "viewport": "laptop",
+      "privacyProfile": "instructor_answer_free",
+      "gallery": {
+        "order": 50,
+        "caption": "My Pools",
+        "featured": false
+      }
+    },
+    {
       "id": "instructor_pool_creation_review",
       "path": "instructor/questions-search-pool_creation_review.webp",
       "role": "instructor",
@@ -920,7 +938,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 50,
+        "order": 51,
         "caption": "Question Pool creation review",
         "featured": false
       }
@@ -938,7 +956,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 51,
+        "order": 52,
         "caption": "Question Library mixed default",
         "featured": false
       }
@@ -956,7 +974,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 52,
+        "order": 53,
         "caption": "Question Library all Questions",
         "featured": false
       }
@@ -974,7 +992,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 53,
+        "order": 54,
         "caption": "Question Library Pools only",
         "featured": false
       }
@@ -992,7 +1010,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 54,
+        "order": 55,
         "caption": "Question Library Pool compact display",
         "featured": false
       }
@@ -1010,7 +1028,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 55,
+        "order": 56,
         "caption": "Question Library Pool list display",
         "featured": false
       }
@@ -1028,7 +1046,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 56,
+        "order": 57,
         "caption": "Question Library Pool visual-box display",
         "featured": false
       }
@@ -1046,7 +1064,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 57,
+        "order": 58,
         "caption": "Question Library Question Pool detail",
         "featured": false
       }
@@ -1058,140 +1076,50 @@
       "routeId": "questionDetail",
       "area": "question library",
       "workflow": "generated Question preview",
-      "state": "rendered WeBWorK example",
+      "state": "current imported PGML multiple-choice example",
       "scenario": "instructor_webwork",
       "checkpoint": "webwork_generated_example",
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 58,
-        "caption": "Answer-free WeBWorK generated example",
-        "featured": false
-      }
-    },
-    {
-      "id": "instructor_webwork_hla_genotype",
-      "path": "instructor/questions-browse-webwork_hla_genotype.webp",
-      "role": "instructor",
-      "routeId": "questionDetail",
-      "area": "question library",
-      "workflow": "generated Question preview",
-      "state": "HLA haplotype inheritance example",
-      "scenario": "instructor_webwork",
-      "checkpoint": "webwork_hla_genotype",
-      "viewport": "laptop",
-      "privacyProfile": "instructor_answer_free",
-      "gallery": {
         "order": 59,
-        "caption": "HLA offspring genotype generated example",
+        "caption": "Answer-free current WeBWorK PGML multiple-choice example",
         "featured": false
       }
     },
     {
-      "id": "instructor_webwork_monohybrid_matching",
-      "path": "instructor/questions-browse-webwork_monohybrid_matching.webp",
+      "id": "instructor_webwork_pgml_matching",
+      "path": "instructor/questions-browse-webwork_pgml_matching.webp",
       "role": "instructor",
       "routeId": "questionDetail",
       "area": "question library",
       "workflow": "generated Question preview",
-      "state": "monohybrid genotype matching example",
+      "state": "current imported PGML matching example",
       "scenario": "instructor_webwork",
-      "checkpoint": "webwork_monohybrid_matching",
+      "checkpoint": "webwork_pgml_matching",
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
         "order": 60,
-        "caption": "Monohybrid genotype matching generated example",
+        "caption": "Answer-free current WeBWorK PGML matching example",
         "featured": false
       }
     },
     {
-      "id": "instructor_webwork_x_linked_counts",
-      "path": "instructor/questions-browse-webwork_x_linked_counts.webp",
+      "id": "instructor_webwork_pg_multiple_choice",
+      "path": "instructor/questions-browse-webwork_pg_multiple_choice.webp",
       "role": "instructor",
       "routeId": "questionDetail",
       "area": "question library",
       "workflow": "generated Question preview",
-      "state": "X-linked offspring count table example",
+      "state": "current imported PG multiple-choice example",
       "scenario": "instructor_webwork",
-      "checkpoint": "webwork_x_linked_counts",
+      "checkpoint": "webwork_pg_multiple_choice",
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
         "order": 61,
-        "caption": "X-linked offspring count table generated example",
-        "featured": false
-      }
-    },
-    {
-      "id": "instructor_webwork_dna_structure",
-      "path": "instructor/questions-browse-webwork_dna_structure.webp",
-      "role": "instructor",
-      "routeId": "questionDetail",
-      "area": "question library",
-      "workflow": "generated Question preview",
-      "state": "True/False Statements About DNA Structure generated example",
-      "scenario": "instructor_webwork",
-      "checkpoint": "webwork_dna_structure",
-      "viewport": "laptop",
-      "privacyProfile": "instructor_answer_free",
-      "gallery": {
-        "order": 62,
-        "caption": "True/False Statements About DNA Structure generated example",
-        "featured": false
-      }
-    },
-    {
-      "id": "instructor_webwork_meiosis_prophase",
-      "path": "instructor/questions-browse-webwork_meiosis_prophase.webp",
-      "role": "instructor",
-      "routeId": "questionDetail",
-      "area": "question library",
-      "workflow": "generated Question preview",
-      "state": "Matching Meiosis Prophase I Stages to Descriptions generated example",
-      "scenario": "instructor_webwork",
-      "checkpoint": "webwork_meiosis_prophase",
-      "viewport": "laptop",
-      "privacyProfile": "instructor_answer_free",
-      "gallery": {
-        "order": 63,
-        "caption": "Matching Meiosis Prophase I Stages to Descriptions generated example",
-        "featured": false
-      }
-    },
-    {
-      "id": "instructor_webwork_chi_square",
-      "path": "instructor/questions-browse-webwork_chi_square.webp",
-      "role": "instructor",
-      "routeId": "questionDetail",
-      "area": "question library",
-      "workflow": "generated Question preview",
-      "state": "True/False Statements About Chi-Square Tests generated example",
-      "scenario": "instructor_webwork",
-      "checkpoint": "webwork_chi_square",
-      "viewport": "laptop",
-      "privacyProfile": "instructor_answer_free",
-      "gallery": {
-        "order": 64,
-        "caption": "True/False Statements About Chi-Square Tests generated example",
-        "featured": false
-      }
-    },
-    {
-      "id": "instructor_webwork_chromosome_shapes",
-      "path": "instructor/questions-browse-webwork_chromosome_shapes.webp",
-      "role": "instructor",
-      "routeId": "questionDetail",
-      "area": "question library",
-      "workflow": "generated Question preview",
-      "state": "Matching Chromosome Shapes to Descriptions generated example",
-      "scenario": "instructor_webwork",
-      "checkpoint": "webwork_chromosome_shapes",
-      "viewport": "laptop",
-      "privacyProfile": "instructor_answer_free",
-      "gallery": {
-        "order": 65,
-        "caption": "Matching Chromosome Shapes to Descriptions generated example",
+        "caption": "Answer-free current WeBWorK PG multiple-choice example",
         "featured": false
       }
     },
@@ -1208,7 +1136,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 66,
+        "order": 62,
         "caption": "Instructor personal Magma Theme on a filtered Question Library in Light mode",
         "featured": false
       }
@@ -1226,7 +1154,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 67,
+        "order": 63,
         "caption": "Instructor personal Magma Theme on a filtered Question Library in Dark mode",
         "featured": false
       }
@@ -1244,7 +1172,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 68,
+        "order": 64,
         "caption": "Published Question detail using the Instructor personal Magma Theme in Dark mode",
         "featured": false
       }
@@ -1262,7 +1190,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 69,
+        "order": 65,
         "caption": "Instructor Profile",
         "featured": false
       }
@@ -1280,7 +1208,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 70,
+        "order": 66,
         "caption": "Instructor Profile",
         "featured": false
       }
@@ -1298,7 +1226,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 71,
+        "order": 67,
         "caption": "Private Question drafts",
         "featured": false
       }
@@ -1316,7 +1244,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 72,
+        "order": 68,
         "caption": "Saved private Question editor",
         "featured": false
       }
@@ -1334,8 +1262,26 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 73,
+        "order": 69,
         "caption": "Question publication review",
+        "featured": false
+      }
+    },
+    {
+      "id": "instructor_change_proposals_overview",
+      "path": "instructor/courses-proposals-overview.webp",
+      "role": "instructor",
+      "routeId": "myChangeProposals",
+      "area": "blueprint courses",
+      "workflow": "Blueprint Change Proposals",
+      "state": "overview",
+      "scenario": "instructor_blueprint",
+      "checkpoint": "change_proposals_overview",
+      "viewport": "laptop",
+      "privacyProfile": "instructor_answer_free",
+      "gallery": {
+        "order": 70,
+        "caption": "My Change Proposals",
         "featured": false
       }
     },
@@ -1352,7 +1298,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 74,
+        "order": 71,
         "caption": "Blueprint Courses",
         "featured": false
       }
@@ -1370,7 +1316,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 75,
+        "order": 72,
         "caption": "Blueprint Course detail",
         "featured": false
       }
@@ -1388,7 +1334,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 76,
+        "order": 73,
         "caption": "Blueprint Question picker",
         "featured": false
       }
@@ -1406,8 +1352,8 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 77,
-        "caption": "Search Public Blueprint Courses",
+        "order": 74,
+        "caption": "Search Blueprint Courses",
         "featured": false
       }
     },
@@ -1424,7 +1370,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 78,
+        "order": 75,
         "caption": "Blueprint Question picker",
         "featured": false
       }
@@ -1442,7 +1388,7 @@
       "viewport": "laptop",
       "privacyProfile": "instructor_answer_free",
       "gallery": {
-        "order": 79,
+        "order": 76,
         "caption": "Editable Assessment Template",
         "featured": false
       }
@@ -1460,7 +1406,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 80,
+        "order": 77,
         "caption": "Student courses",
         "featured": true
       }
@@ -1478,7 +1424,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 81,
+        "order": 78,
         "caption": "Student courses on a tablet",
         "featured": false
       }
@@ -1496,7 +1442,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 82,
+        "order": 79,
         "caption": "Student courses on a phone",
         "featured": false
       }
@@ -1514,7 +1460,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 83,
+        "order": 80,
         "caption": "Student courses on a square",
         "featured": false
       }
@@ -1532,7 +1478,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 84,
+        "order": 81,
         "caption": "Course-specific overview",
         "featured": false
       }
@@ -1550,7 +1496,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 85,
+        "order": 82,
         "caption": "Course-specific overview on a tablet",
         "featured": false
       }
@@ -1568,7 +1514,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 86,
+        "order": 83,
         "caption": "Course-specific overview on a phone",
         "featured": false
       }
@@ -1586,7 +1532,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 87,
+        "order": 84,
         "caption": "Course-specific overview on a square",
         "featured": false
       }
@@ -1604,7 +1550,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 88,
+        "order": 85,
         "caption": "Pending Course Invitations",
         "featured": false
       }
@@ -1622,7 +1568,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 89,
+        "order": 86,
         "caption": "Pending Course Invitations on a tablet",
         "featured": false
       }
@@ -1640,7 +1586,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 90,
+        "order": 87,
         "caption": "Pending Course Invitations on a phone",
         "featured": false
       }
@@ -1658,7 +1604,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 91,
+        "order": 88,
         "caption": "Pending Course Invitations on a square",
         "featured": false
       }
@@ -1676,7 +1622,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 92,
+        "order": 89,
         "caption": "Course Invitation review",
         "featured": false
       }
@@ -1694,7 +1640,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 93,
+        "order": 90,
         "caption": "Course Invitation review on a tablet",
         "featured": false
       }
@@ -1712,7 +1658,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 94,
+        "order": 91,
         "caption": "Course Invitation review on a phone",
         "featured": false
       }
@@ -1730,7 +1676,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 95,
+        "order": 92,
         "caption": "Course Invitation review on a square",
         "featured": false
       }
@@ -1748,7 +1694,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 96,
+        "order": 93,
         "caption": "Student with two active Courses",
         "featured": false
       }
@@ -1766,7 +1712,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 97,
+        "order": 94,
         "caption": "Student with two active Courses on a tablet",
         "featured": false
       }
@@ -1784,7 +1730,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 98,
+        "order": 95,
         "caption": "Student with two active Courses on a phone",
         "featured": false
       }
@@ -1802,7 +1748,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 99,
+        "order": 96,
         "caption": "Student with two active Courses on a square",
         "featured": false
       }
@@ -1820,7 +1766,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 100,
+        "order": 97,
         "caption": "Student Course Progress",
         "featured": true
       }
@@ -1838,7 +1784,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 101,
+        "order": 98,
         "caption": "Student Course Progress on a tablet",
         "featured": false
       }
@@ -1856,7 +1802,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 102,
+        "order": 99,
         "caption": "Student Course Progress on a phone",
         "featured": false
       }
@@ -1874,7 +1820,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 103,
+        "order": 100,
         "caption": "Student Course Progress on a square",
         "featured": false
       }
@@ -1892,7 +1838,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 104,
+        "order": 101,
         "caption": "Student Progress with an active Attempt",
         "featured": false
       }
@@ -1910,7 +1856,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 105,
+        "order": 102,
         "caption": "Student Progress with an active Attempt on a tablet",
         "featured": false
       }
@@ -1928,7 +1874,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 106,
+        "order": 103,
         "caption": "Student Progress with an active Attempt on a phone",
         "featured": false
       }
@@ -1946,7 +1892,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 107,
+        "order": 104,
         "caption": "Student Progress with an active Attempt on a square",
         "featured": false
       }
@@ -1964,7 +1910,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 108,
+        "order": 105,
         "caption": "Student Scores",
         "featured": false
       }
@@ -1982,7 +1928,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 109,
+        "order": 106,
         "caption": "Student Scores on a tablet",
         "featured": false
       }
@@ -2000,7 +1946,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 110,
+        "order": 107,
         "caption": "Student Scores on a phone",
         "featured": false
       }
@@ -2018,7 +1964,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 111,
+        "order": 108,
         "caption": "Student Scores on a square",
         "featured": false
       }
@@ -2036,7 +1982,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 112,
+        "order": 109,
         "caption": "Student Response Stats",
         "featured": false
       }
@@ -2054,7 +2000,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 113,
+        "order": 110,
         "caption": "Student Response Stats on a tablet",
         "featured": false
       }
@@ -2072,7 +2018,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 114,
+        "order": 111,
         "caption": "Student Response Stats on a phone",
         "featured": false
       }
@@ -2090,7 +2036,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 115,
+        "order": 112,
         "caption": "Student Response Stats on a square",
         "featured": false
       }
@@ -2108,7 +2054,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 116,
+        "order": 113,
         "caption": "Student Attempt History with Latest Feedback available",
         "featured": false
       }
@@ -2126,7 +2072,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 117,
+        "order": 114,
         "caption": "Student Attempt History with Latest Feedback available on a tablet",
         "featured": false
       }
@@ -2144,7 +2090,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 118,
+        "order": 115,
         "caption": "Student Attempt History with Latest Feedback available on a phone",
         "featured": false
       }
@@ -2162,7 +2108,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 119,
+        "order": 116,
         "caption": "Student Attempt History with Latest Feedback available on a square",
         "featured": false
       }
@@ -2180,7 +2126,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 120,
+        "order": 117,
         "caption": "Attempt review opened from Latest Feedback",
         "featured": false
       }
@@ -2198,7 +2144,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 121,
+        "order": 118,
         "caption": "Attempt review opened from Latest Feedback on a tablet",
         "featured": false
       }
@@ -2216,7 +2162,7 @@
       "viewport": "phone",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 122,
+        "order": 119,
         "caption": "Attempt review opened from Latest Feedback on a phone",
         "featured": false
       }
@@ -2234,7 +2180,7 @@
       "viewport": "square",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 123,
+        "order": 120,
         "caption": "Attempt review opened from Latest Feedback on a square",
         "featured": false
       }
@@ -2252,7 +2198,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 124,
+        "order": 121,
         "caption": "Student Coursework Due Soon",
         "featured": false
       }
@@ -2270,7 +2216,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 125,
+        "order": 122,
         "caption": "Student Coursework Due Soon on a tablet",
         "featured": false
       }
@@ -2288,7 +2234,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 126,
+        "order": 123,
         "caption": "Student Coursework Due Soon on a phone",
         "featured": false
       }
@@ -2306,7 +2252,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 127,
+        "order": 124,
         "caption": "Student Coursework Due Soon on a square",
         "featured": false
       }
@@ -2324,7 +2270,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 128,
+        "order": 125,
         "caption": "Student Completed Coursework",
         "featured": false
       }
@@ -2342,7 +2288,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 129,
+        "order": 126,
         "caption": "Student Completed Coursework on a tablet",
         "featured": false
       }
@@ -2360,7 +2306,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 130,
+        "order": 127,
         "caption": "Student Completed Coursework on a phone",
         "featured": false
       }
@@ -2378,7 +2324,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 131,
+        "order": 128,
         "caption": "Student Completed Coursework on a square",
         "featured": false
       }
@@ -2396,7 +2342,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 132,
+        "order": 129,
         "caption": "Not-started Course landing",
         "featured": false
       }
@@ -2414,7 +2360,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 133,
+        "order": 130,
         "caption": "Not-started Course landing on a tablet",
         "featured": false
       }
@@ -2432,7 +2378,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 134,
+        "order": 131,
         "caption": "Not-started Course landing on a phone",
         "featured": false
       }
@@ -2450,7 +2396,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 135,
+        "order": 132,
         "caption": "Not-started Course landing on a square",
         "featured": false
       }
@@ -2468,7 +2414,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 136,
+        "order": 133,
         "caption": "In-progress Course landing",
         "featured": false
       }
@@ -2486,7 +2432,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 137,
+        "order": 134,
         "caption": "In-progress Course landing on a tablet",
         "featured": false
       }
@@ -2504,7 +2450,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 138,
+        "order": 135,
         "caption": "In-progress Course landing on a phone",
         "featured": false
       }
@@ -2522,7 +2468,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 139,
+        "order": 136,
         "caption": "In-progress Course landing on a square",
         "featured": false
       }
@@ -2540,7 +2486,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 140,
+        "order": 137,
         "caption": "Completed Course landing",
         "featured": true
       }
@@ -2558,7 +2504,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 141,
+        "order": 138,
         "caption": "Completed Course landing on a tablet",
         "featured": false
       }
@@ -2576,7 +2522,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 142,
+        "order": 139,
         "caption": "Completed Course landing on a phone",
         "featured": false
       }
@@ -2594,7 +2540,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 143,
+        "order": 140,
         "caption": "Completed Course landing on a square",
         "featured": false
       }
@@ -2612,7 +2558,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 144,
+        "order": 141,
         "caption": "Unanswered Assignment overview",
         "featured": true
       }
@@ -2630,7 +2576,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 145,
+        "order": 142,
         "caption": "Unanswered Assignment overview on a tablet",
         "featured": false
       }
@@ -2648,7 +2594,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 146,
+        "order": 143,
         "caption": "Unanswered Assignment overview on a phone",
         "featured": false
       }
@@ -2666,7 +2612,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 147,
+        "order": 144,
         "caption": "Unanswered Assignment overview on a square",
         "featured": false
       }
@@ -2684,7 +2630,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 148,
+        "order": 145,
         "caption": "Assignment overview with previous attempts",
         "featured": false
       }
@@ -2702,7 +2648,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 149,
+        "order": 146,
         "caption": "Assignment overview with previous attempts on a tablet",
         "featured": false
       }
@@ -2720,7 +2666,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 150,
+        "order": 147,
         "caption": "Assignment overview with previous attempts on a phone",
         "featured": false
       }
@@ -2738,7 +2684,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 151,
+        "order": 148,
         "caption": "Assignment overview with previous attempts on a square",
         "featured": false
       }
@@ -2756,7 +2702,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 152,
+        "order": 149,
         "caption": "Latest Attempt review from Assignment history",
         "featured": false
       }
@@ -2774,7 +2720,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 153,
+        "order": 150,
         "caption": "Latest Attempt review from Assignment history on a tablet",
         "featured": false
       }
@@ -2792,7 +2738,7 @@
       "viewport": "phone",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 154,
+        "order": 151,
         "caption": "Latest Attempt review from Assignment history on a phone",
         "featured": false
       }
@@ -2810,7 +2756,7 @@
       "viewport": "square",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 155,
+        "order": 152,
         "caption": "Latest Attempt review from Assignment history on a square",
         "featured": false
       }
@@ -2828,7 +2774,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_selected_response",
       "gallery": {
-        "order": 156,
+        "order": 153,
         "caption": "Saved Student Assignment response",
         "featured": true
       }
@@ -2846,7 +2792,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_selected_response",
       "gallery": {
-        "order": 157,
+        "order": 154,
         "caption": "Saved Student Assignment response on a tablet",
         "featured": false
       }
@@ -2864,7 +2810,7 @@
       "viewport": "phone",
       "privacyProfile": "student_selected_response",
       "gallery": {
-        "order": 158,
+        "order": 155,
         "caption": "Saved Student Assignment response on a phone",
         "featured": false
       }
@@ -2882,7 +2828,7 @@
       "viewport": "square",
       "privacyProfile": "student_selected_response",
       "gallery": {
-        "order": 159,
+        "order": 156,
         "caption": "Saved Student Assignment response on a square",
         "featured": false
       }
@@ -2900,7 +2846,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 160,
+        "order": 157,
         "caption": "Reloaded Student Assignment response",
         "featured": false
       }
@@ -2918,7 +2864,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 161,
+        "order": 158,
         "caption": "Reloaded Student Assignment response on a tablet",
         "featured": false
       }
@@ -2936,7 +2882,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 162,
+        "order": 159,
         "caption": "Reloaded Student Assignment response on a phone",
         "featured": false
       }
@@ -2954,7 +2900,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 163,
+        "order": 160,
         "caption": "Reloaded Student Assignment response on a square",
         "featured": false
       }
@@ -2972,7 +2918,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 164,
+        "order": 161,
         "caption": "Submitted Student Assignment",
         "featured": false
       }
@@ -2990,7 +2936,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 165,
+        "order": 162,
         "caption": "Submitted Student Assignment on a tablet",
         "featured": false
       }
@@ -3008,7 +2954,7 @@
       "viewport": "phone",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 166,
+        "order": 163,
         "caption": "Submitted Student Assignment on a phone",
         "featured": false
       }
@@ -3026,7 +2972,7 @@
       "viewport": "square",
       "privacyProfile": "student_feedback_released",
       "gallery": {
-        "order": 167,
+        "order": 164,
         "caption": "Submitted Student Assignment on a square",
         "featured": false
       }
@@ -3038,14 +2984,14 @@
       "routeId": "assessmentAttempt",
       "area": "assessments",
       "workflow": "assessment navigation and progress",
-      "state": "Question 2 current with one saved response",
+      "state": "current Question with one saved response",
       "scenario": "student_assignment_attempt",
       "checkpoint": "assessment_navigation_laptop",
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 168,
-        "caption": "Student Question navigation, saved progress, and countdown timer",
+        "order": 165,
+        "caption": "Student Question navigation and saved progress",
         "featured": false
       }
     },
@@ -3056,14 +3002,14 @@
       "routeId": "assessmentAttempt",
       "area": "assessments",
       "workflow": "assessment navigation and progress",
-      "state": "Question 2 current with one saved response",
+      "state": "current Question with one saved response",
       "scenario": "student_assignment_attempt",
       "checkpoint": "assessment_navigation_tablet",
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 169,
-        "caption": "Student Question navigation, saved progress, and countdown timer on a tablet",
+        "order": 166,
+        "caption": "Student Question navigation and saved progress on a tablet",
         "featured": false
       }
     },
@@ -3074,14 +3020,14 @@
       "routeId": "assessmentAttempt",
       "area": "assessments",
       "workflow": "assessment navigation and progress",
-      "state": "Question 2 current with one saved response",
+      "state": "current Question with one saved response",
       "scenario": "student_assignment_attempt",
       "checkpoint": "assessment_navigation_phone",
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 170,
-        "caption": "Student Question navigation, saved progress, and countdown timer on a phone",
+        "order": 167,
+        "caption": "Student Question navigation and saved progress on a phone",
         "featured": false
       }
     },
@@ -3092,14 +3038,14 @@
       "routeId": "assessmentAttempt",
       "area": "assessments",
       "workflow": "assessment navigation and progress",
-      "state": "Question 2 current with one saved response",
+      "state": "current Question with one saved response",
       "scenario": "student_assignment_attempt",
       "checkpoint": "assessment_navigation_square",
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 171,
-        "caption": "Student Question navigation, saved progress, and countdown timer on a square",
+        "order": 168,
+        "caption": "Student Question navigation and saved progress on a square",
         "featured": false
       }
     },
@@ -3116,7 +3062,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 172,
+        "order": 169,
         "caption": "Student MC response controls on a laptop",
         "featured": false
       }
@@ -3134,7 +3080,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 173,
+        "order": 170,
         "caption": "Student MC response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3152,7 +3098,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 174,
+        "order": 171,
         "caption": "Student MC response controls on a tablet",
         "featured": false
       }
@@ -3170,7 +3116,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 175,
+        "order": 172,
         "caption": "Student MC response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3188,7 +3134,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 176,
+        "order": 173,
         "caption": "Student MC response controls on a phone",
         "featured": false
       }
@@ -3206,7 +3152,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 177,
+        "order": 174,
         "caption": "Student MC response controls after saving a response on a phone",
         "featured": false
       }
@@ -3224,7 +3170,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 178,
+        "order": 175,
         "caption": "Student MC response controls on a square",
         "featured": false
       }
@@ -3242,7 +3188,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 179,
+        "order": 176,
         "caption": "Student MC response controls after saving a response on a square",
         "featured": false
       }
@@ -3260,7 +3206,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 180,
+        "order": 177,
         "caption": "Student MA response controls on a laptop",
         "featured": false
       }
@@ -3278,7 +3224,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 181,
+        "order": 178,
         "caption": "Student MA response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3296,7 +3242,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 182,
+        "order": 179,
         "caption": "Student MA response controls on a tablet",
         "featured": false
       }
@@ -3314,7 +3260,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 183,
+        "order": 180,
         "caption": "Student MA response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3332,7 +3278,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 184,
+        "order": 181,
         "caption": "Student MA response controls on a phone",
         "featured": false
       }
@@ -3350,7 +3296,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 185,
+        "order": 182,
         "caption": "Student MA response controls after saving a response on a phone",
         "featured": false
       }
@@ -3368,7 +3314,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 186,
+        "order": 183,
         "caption": "Student MA response controls on a square",
         "featured": false
       }
@@ -3386,7 +3332,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 187,
+        "order": 184,
         "caption": "Student MA response controls after saving a response on a square",
         "featured": false
       }
@@ -3404,7 +3350,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 188,
+        "order": 185,
         "caption": "Student FIB response controls on a laptop",
         "featured": false
       }
@@ -3422,7 +3368,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 189,
+        "order": 186,
         "caption": "Student FIB response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3440,7 +3386,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 190,
+        "order": 187,
         "caption": "Student FIB response controls on a tablet",
         "featured": false
       }
@@ -3458,7 +3404,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 191,
+        "order": 188,
         "caption": "Student FIB response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3476,7 +3422,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 192,
+        "order": 189,
         "caption": "Student FIB response controls on a phone",
         "featured": false
       }
@@ -3494,7 +3440,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 193,
+        "order": 190,
         "caption": "Student FIB response controls after saving a response on a phone",
         "featured": false
       }
@@ -3512,7 +3458,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 194,
+        "order": 191,
         "caption": "Student FIB response controls on a square",
         "featured": false
       }
@@ -3530,7 +3476,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 195,
+        "order": 192,
         "caption": "Student FIB response controls after saving a response on a square",
         "featured": false
       }
@@ -3548,7 +3494,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 196,
+        "order": 193,
         "caption": "Student MULTI-FIB response controls on a laptop",
         "featured": false
       }
@@ -3566,7 +3512,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 197,
+        "order": 194,
         "caption": "Student MULTI-FIB response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3584,7 +3530,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 198,
+        "order": 195,
         "caption": "Student MULTI-FIB response controls on a tablet",
         "featured": false
       }
@@ -3602,7 +3548,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 199,
+        "order": 196,
         "caption": "Student MULTI-FIB response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3620,7 +3566,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 200,
+        "order": 197,
         "caption": "Student MULTI-FIB response controls on a phone",
         "featured": false
       }
@@ -3638,7 +3584,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 201,
+        "order": 198,
         "caption": "Student MULTI-FIB response controls after saving a response on a phone",
         "featured": false
       }
@@ -3656,7 +3602,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 202,
+        "order": 199,
         "caption": "Student MULTI-FIB response controls on a square",
         "featured": false
       }
@@ -3674,7 +3620,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 203,
+        "order": 200,
         "caption": "Student MULTI-FIB response controls after saving a response on a square",
         "featured": false
       }
@@ -3692,7 +3638,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 204,
+        "order": 201,
         "caption": "Student NUM response controls on a laptop",
         "featured": false
       }
@@ -3710,7 +3656,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 205,
+        "order": 202,
         "caption": "Student NUM response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3728,7 +3674,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 206,
+        "order": 203,
         "caption": "Student NUM response controls on a tablet",
         "featured": false
       }
@@ -3746,7 +3692,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 207,
+        "order": 204,
         "caption": "Student NUM response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3764,7 +3710,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 208,
+        "order": 205,
         "caption": "Student NUM response controls on a phone",
         "featured": false
       }
@@ -3782,7 +3728,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 209,
+        "order": 206,
         "caption": "Student NUM response controls after saving a response on a phone",
         "featured": false
       }
@@ -3800,7 +3746,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 210,
+        "order": 207,
         "caption": "Student NUM response controls on a square",
         "featured": false
       }
@@ -3818,7 +3764,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 211,
+        "order": 208,
         "caption": "Student NUM response controls after saving a response on a square",
         "featured": false
       }
@@ -3836,7 +3782,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 212,
+        "order": 209,
         "caption": "Student MATCH response controls on a laptop",
         "featured": false
       }
@@ -3854,7 +3800,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 213,
+        "order": 210,
         "caption": "Student MATCH response controls after saving a response on a laptop",
         "featured": false
       }
@@ -3872,7 +3818,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 214,
+        "order": 211,
         "caption": "Student MATCH response controls on a tablet",
         "featured": false
       }
@@ -3890,7 +3836,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 215,
+        "order": 212,
         "caption": "Student MATCH response controls after saving a response on a tablet",
         "featured": false
       }
@@ -3908,7 +3854,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 216,
+        "order": 213,
         "caption": "Student MATCH response controls on a phone",
         "featured": false
       }
@@ -3926,7 +3872,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 217,
+        "order": 214,
         "caption": "Student MATCH response controls after saving a response on a phone",
         "featured": false
       }
@@ -3944,7 +3890,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 218,
+        "order": 215,
         "caption": "Student MATCH response controls on a square",
         "featured": false
       }
@@ -3962,7 +3908,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 219,
+        "order": 216,
         "caption": "Student MATCH response controls after saving a response on a square",
         "featured": false
       }
@@ -3980,7 +3926,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 220,
+        "order": 217,
         "caption": "Student ORDER response controls on a laptop",
         "featured": false
       }
@@ -3998,7 +3944,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 221,
+        "order": 218,
         "caption": "Student ORDER response controls after saving a response on a laptop",
         "featured": false
       }
@@ -4016,7 +3962,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 222,
+        "order": 219,
         "caption": "Student ORDER response controls on a tablet",
         "featured": false
       }
@@ -4034,7 +3980,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 223,
+        "order": 220,
         "caption": "Student ORDER response controls after saving a response on a tablet",
         "featured": false
       }
@@ -4052,7 +3998,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 224,
+        "order": 221,
         "caption": "Student ORDER response controls on a phone",
         "featured": false
       }
@@ -4070,7 +4016,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 225,
+        "order": 222,
         "caption": "Student ORDER response controls after saving a response on a phone",
         "featured": false
       }
@@ -4088,7 +4034,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 226,
+        "order": 223,
         "caption": "Student ORDER response controls on a square",
         "featured": false
       }
@@ -4106,7 +4052,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 227,
+        "order": 224,
         "caption": "Student ORDER response controls after saving a response on a square",
         "featured": false
       }
@@ -4124,7 +4070,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 228,
+        "order": 225,
         "caption": "Student HOTSPOT uploaded-image response controls on a laptop",
         "featured": false
       }
@@ -4142,7 +4088,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 229,
+        "order": 226,
         "caption": "Student HOTSPOT uploaded-image response controls after saving a response on a laptop",
         "featured": false
       }
@@ -4160,7 +4106,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 230,
+        "order": 227,
         "caption": "Student HOTSPOT uploaded-image response controls on a tablet",
         "featured": false
       }
@@ -4178,7 +4124,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 231,
+        "order": 228,
         "caption": "Student HOTSPOT uploaded-image response controls after saving a response on a tablet",
         "featured": false
       }
@@ -4196,7 +4142,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 232,
+        "order": 229,
         "caption": "Student HOTSPOT uploaded-image response controls on a phone",
         "featured": false
       }
@@ -4214,7 +4160,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 233,
+        "order": 230,
         "caption": "Student HOTSPOT uploaded-image response controls after saving a response on a phone",
         "featured": false
       }
@@ -4232,7 +4178,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 234,
+        "order": 231,
         "caption": "Student HOTSPOT uploaded-image response controls on a square",
         "featured": false
       }
@@ -4250,7 +4196,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 235,
+        "order": 232,
         "caption": "Student HOTSPOT uploaded-image response controls after saving a response on a square",
         "featured": false
       }
@@ -4268,7 +4214,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 236,
+        "order": 233,
         "caption": "Student WeBWorK response controls on a laptop",
         "featured": false
       }
@@ -4286,7 +4232,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 237,
+        "order": 234,
         "caption": "Student WeBWorK response controls after saving a response on a laptop",
         "featured": false
       }
@@ -4304,7 +4250,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 238,
+        "order": 235,
         "caption": "Student WeBWorK response controls on a tablet",
         "featured": false
       }
@@ -4322,7 +4268,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 239,
+        "order": 236,
         "caption": "Student WeBWorK response controls after saving a response on a tablet",
         "featured": false
       }
@@ -4340,7 +4286,7 @@
       "viewport": "phone",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 240,
+        "order": 237,
         "caption": "Student WeBWorK response controls on a phone",
         "featured": false
       }
@@ -4358,7 +4304,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 241,
+        "order": 238,
         "caption": "Student WeBWorK response controls after saving a response on a phone",
         "featured": false
       }
@@ -4376,7 +4322,7 @@
       "viewport": "square",
       "privacyProfile": "student_unanswered",
       "gallery": {
-        "order": 242,
+        "order": 239,
         "caption": "Student WeBWorK response controls on a square",
         "featured": false
       }
@@ -4394,7 +4340,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 243,
+        "order": 240,
         "caption": "Student WeBWorK response controls after saving a response on a square",
         "featured": false
       }
@@ -4412,7 +4358,7 @@
       "viewport": "laptop",
       "privacyProfile": "authorization_denial",
       "gallery": {
-        "order": 244,
+        "order": 241,
         "caption": "Student authorization denial",
         "featured": false
       }
@@ -4430,7 +4376,7 @@
       "viewport": "tablet",
       "privacyProfile": "authorization_denial",
       "gallery": {
-        "order": 245,
+        "order": 242,
         "caption": "Student authorization denial on a tablet",
         "featured": false
       }
@@ -4448,7 +4394,7 @@
       "viewport": "phone",
       "privacyProfile": "authorization_denial",
       "gallery": {
-        "order": 246,
+        "order": 243,
         "caption": "Student authorization denial on a phone",
         "featured": false
       }
@@ -4466,7 +4412,7 @@
       "viewport": "square",
       "privacyProfile": "authorization_denial",
       "gallery": {
-        "order": 247,
+        "order": 244,
         "caption": "Student authorization denial on a square",
         "featured": false
       }
@@ -4484,7 +4430,7 @@
       "viewport": "laptop",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 248,
+        "order": 245,
         "caption": "Student Profile",
         "featured": false
       }
@@ -4502,7 +4448,7 @@
       "viewport": "tablet",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 249,
+        "order": 246,
         "caption": "Student Profile on a tablet",
         "featured": false
       }
@@ -4520,7 +4466,7 @@
       "viewport": "phone",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 250,
+        "order": 247,
         "caption": "Student Profile on a phone",
         "featured": false
       }
@@ -4538,7 +4484,7 @@
       "viewport": "square",
       "privacyProfile": "student_self",
       "gallery": {
-        "order": 251,
+        "order": 248,
         "caption": "Student Profile on a square",
         "featured": false
       }
@@ -4556,7 +4502,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_scoped_roster",
       "gallery": {
-        "order": 252,
+        "order": 249,
         "caption": "Sysadmin confirms an administrative need before accessing one Student record",
         "featured": false
       }
@@ -4574,7 +4520,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_account",
       "gallery": {
-        "order": 253,
+        "order": 250,
         "caption": "System administration home",
         "featured": true
       }
@@ -4592,7 +4538,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_account",
       "gallery": {
-        "order": 254,
+        "order": 251,
         "caption": "Instructor Accounts",
         "featured": false
       }
@@ -4610,7 +4556,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_account",
       "gallery": {
-        "order": 255,
+        "order": 252,
         "caption": "Created Instructor Account",
         "featured": false
       }
@@ -4628,7 +4574,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_account",
       "gallery": {
-        "order": 256,
+        "order": 253,
         "caption": "Deactivated Instructor Account",
         "featured": false
       }
@@ -4646,7 +4592,7 @@
       "viewport": "laptop",
       "privacyProfile": "sysadmin_account",
       "gallery": {
-        "order": 257,
+        "order": 254,
         "caption": "Instructor Account creation validation",
         "featured": false
       }
@@ -4656,8 +4602,10 @@
     "routes": [
       {
         "routeId": "myChangeProposals",
-        "status": "deferred",
-        "reason": "Blueprint Change Proposals require a compiled-main two-Instructor Live Demo workflow before rendered evidence is claimed."
+        "status": "captured",
+        "captureIds": [
+          "instructor_change_proposals_overview"
+        ]
       },
       {
         "routeId": "changeProposalDetail",
@@ -4747,11 +4695,6 @@
           "public_sign_in_laptop",
           "public_sign_in_phone"
         ]
-      },
-      {
-        "routeId": "pendingCourseInvitations",
-        "status": "deferred",
-        "reason": "Pending teaching invitations are not provisioned by the current Live Demo and are not restored for screenshots."
       },
       {
         "routeId": "studentCourseInvitations",
@@ -5074,13 +5017,8 @@
           "instructor_published_question_detail",
           "instructor_library_pool_detail",
           "instructor_webwork_generated_example",
-          "instructor_webwork_hla_genotype",
-          "instructor_webwork_monohybrid_matching",
-          "instructor_webwork_x_linked_counts",
-          "instructor_webwork_dna_structure",
-          "instructor_webwork_meiosis_prophase",
-          "instructor_webwork_chi_square",
-          "instructor_webwork_chromosome_shapes",
+          "instructor_webwork_pgml_matching",
+          "instructor_webwork_pg_multiple_choice",
           "instructor_personal_theme_question_dark"
         ]
       },
@@ -5088,6 +5026,13 @@
         "routeId": "myQuestions",
         "status": "deferred",
         "reason": "My Questions lists the Instructor's Published Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh."
+      },
+      {
+        "routeId": "myPools",
+        "status": "captured",
+        "captureIds": [
+          "instructor_my_pools_default"
+        ]
       },
       {
         "routeId": "starredQuestions",
@@ -5310,9 +5255,23 @@
         ]
       },
       {
+        "id": "task:myChangeProposals",
+        "status": "captured",
+        "captureIds": [
+          "instructor_change_proposals_overview"
+        ]
+      },
+      {
         "id": "task:myQuestions",
         "status": "deferred",
         "reason": "My Questions is an Instructor route to the current Account's Published Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh."
+      },
+      {
+        "id": "task:myPools",
+        "status": "captured",
+        "captureIds": [
+          "instructor_my_pools_default"
+        ]
       },
       {
         "id": "task:myDraftQuestions",

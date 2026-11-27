@@ -4,7 +4,7 @@
 
 import type { Locator, Page } from "playwright";
 
-import { isCanonicalAccountId } from "../../../src/api/decoders/instructor_account";
+import { decodeCreatedInstructorAccount } from "../../../src/api/decoders/instructor_account";
 import type { CaptureSession, ScenarioRuntime } from "./runtime";
 import { viewportCoverage, type ScenarioDefinition } from "./scenario_types";
 import { enterSysadmin, followCaptureLink, scrollTop } from "./visible_workflows";
@@ -119,27 +119,37 @@ async function sysadminAccounts(runtime: ScenarioRuntime): Promise<void> {
     await page.getByLabel("First name", { exact: true }).fill("Screenshot");
     await page.getByLabel("Last name", { exact: true }).fill("Instructor");
     await page.getByLabel("Affiliation", { exact: true }).fill("PLE Live Demo");
+    const createdResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.origin === new URL(page.url()).origin &&
+        url.pathname === "/api/instructor-accounts" &&
+        response.request().method() === "POST" &&
+        response.status() === 201
+      );
+    });
     await page.getByRole("button", { name: "Create Instructor Account", exact: true }).click();
     await page
       .getByText("Instructor Account created, but setup email could not be sent.", { exact: true })
       .waitFor();
-    const newest = page
-      .getByRole("table", { name: "Instructor Accounts", exact: true })
-      .locator("tr[data-record-id]")
-      .first();
-    const accountId = (await newest.locator(".record-list__compact-title").innerText()).trim();
-    if (!isCanonicalAccountId(accountId)) {
-      throw new Error("created Instructor Account lacks a canonical public ID");
-    }
+    const accountId = decodeCreatedInstructorAccount(await (await createdResponse).json()).account
+      .id;
     let created = instructorAccount(page, accountId);
     await created.waitFor();
     await captureCheckpoint(runtime, "account_created", session);
-    await created.getByLabel("Deactivation reason").fill("Screenshot corpus lifecycle review");
-    await created
-      .getByRole("button", { name: "Deactivate Instructor Account", exact: true })
+    await created.getByRole("button", { name: "Deactivate", exact: true }).click();
+    const deactivationEditor = page.getByRole("dialog", {
+      name: "Deactivate Instructor Account",
+      exact: true,
+    });
+    await deactivationEditor
+      .getByLabel("Deactivation reason", { exact: true })
+      .fill("Screenshot corpus lifecycle review");
+    await deactivationEditor
+      .getByRole("button", { name: "Continue to confirmation", exact: true })
       .click();
     await page
-      .getByRole("dialog")
+      .getByRole("dialog", { name: "Deactivate this Instructor Account?", exact: true })
       .getByRole("button", { name: "Deactivate Instructor Account", exact: true })
       .click();
     await created
@@ -157,14 +167,10 @@ async function sysadminAccounts(runtime: ScenarioRuntime): Promise<void> {
     await created
       .getByRole("button", { name: "Reactivate Instructor Account", exact: true })
       .click();
-    await created
-      .getByRole("button", { name: "Deactivate Instructor Account", exact: true })
-      .waitFor();
+    await created.getByRole("button", { name: "Deactivate", exact: true }).waitFor();
     await reloadInstructorAccounts(page);
     created = instructorAccount(page, accountId);
-    await created
-      .getByRole("button", { name: "Deactivate Instructor Account", exact: true })
-      .waitFor();
+    await created.getByRole("button", { name: "Deactivate", exact: true }).waitFor();
   } finally {
     await runtime.close(session);
   }

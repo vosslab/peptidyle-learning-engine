@@ -1,6 +1,7 @@
 // Actual enrolled Student delivery; preparation uses the ordinary Instructor workspace.
 
 import type { Locator, Page } from "playwright";
+import { expect } from "@playwright/test";
 
 import type { QuestionSummary } from "../../../generated/api/QuestionSummary";
 import type { QuestionType } from "../../../generated/api/QuestionType";
@@ -19,6 +20,7 @@ import {
   assignmentCard,
   choosePersona,
   enterInstructor,
+  findCurrentBpwQuestion,
   followCaptureLink,
   openAllStudentCoursework,
   openInstructorCourse,
@@ -36,7 +38,8 @@ type ExampleSlug =
 
 interface Example {
   readonly slug: ExampleSlug;
-  readonly title: string;
+  /** Authored fallback metadata. Imported examples resolve their current title from the Library. */
+  readonly title?: string;
   readonly type: QuestionType;
   readonly backend: "ple" | "webwork";
   readonly format?: string;
@@ -45,11 +48,12 @@ interface Example {
   readonly caption: string;
 }
 
-// Meaningful published examples, not response-format fixture data or made-up deployment IDs.
+// Native formats without an imported counterpart are authored only for this capture. Imported
+// examples resolve their current published title and ID from the Library rather than preserving
+// source snapshots here.
 const EXAMPLES: ReadonlyArray<Example> = [
   {
     slug: "mc",
-    title: "Biochemistry Chapter 1: Charged functional groups",
     type: "multipleChoice",
     backend: "ple",
     state: "unanswered MC question",
@@ -99,7 +103,6 @@ const EXAMPLES: ReadonlyArray<Example> = [
   },
   {
     slug: "match",
-    title: "Biochemistry Chapter 1: Functional group matching",
     type: "matching",
     backend: "ple",
     state: "unanswered MATCH question",
@@ -127,7 +130,6 @@ const EXAMPLES: ReadonlyArray<Example> = [
   },
   {
     slug: "webwork",
-    title: "Genetic Disorders from Descriptions",
     type: "multipleChoice",
     backend: "webwork",
     state: "unanswered WeBWorK question",
@@ -157,15 +159,19 @@ async function questionLibrary(page: Page): Promise<void> {
 /** Observe answer-free metadata from a real visible search; no API writes or private-source reads. */
 async function discover(page: Page, example: Example): Promise<QuestionSummary | undefined> {
   await questionLibrary(page);
+  if (example.title === undefined) {
+    return findCurrentBpwQuestion(page, { backend: example.backend, questionType: example.type });
+  }
+  const query = example.title;
   const initialSearchLoaded = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return (
       url.origin === new URL(page.url()).origin &&
       url.pathname === "/api/library-objects/search" &&
-      url.searchParams.get("text") === example.title
+      url.searchParams.get("text") === query
     );
   });
-  await page.getByLabel("Search Question Library").fill(example.title);
+  await page.getByLabel("Search Question Library").fill(query);
   await page.getByLabel("Search Question Library").press("Enter");
   let response = await initialSearchLoaded;
   if (!response.ok()) throw new Error(`Question search failed: HTTP ${response.status()}`);
@@ -187,7 +193,7 @@ async function discover(page: Page, example: Example): Promise<QuestionSummary |
         return (
           url.origin === new URL(page.url()).origin &&
           url.pathname === "/api/library-objects/search" &&
-          url.searchParams.get("text") === example.title &&
+          url.searchParams.get("text") === query &&
           url.searchParams.get("questions") === "all"
         );
       });
@@ -268,17 +274,18 @@ async function authorResponse(page: Page, example: Example): Promise<void> {
 }
 
 async function publish(page: Page, example: Example): Promise<void> {
-  if (example.format === undefined || example.prompt === undefined)
+  if (example.title === undefined || example.format === undefined || example.prompt === undefined)
     throw new Error(`Installed publication missing: ${example.title}`);
+  const { format, prompt, title } = example;
   await page.getByRole("link", { name: "My Drafts", exact: true }).click();
   const draftHeading = page.getByRole("main", { name: "My Drafts", exact: true });
   await draftHeading.waitFor();
   await page.getByLabel("Question source format").selectOption("pleQuestionJson");
   await page.getByRole("button", { name: "Create Draft Question", exact: true }).click();
-  await page.getByLabel("Question Title", { exact: true }).fill(example.title);
-  await page.getByLabel("Student-facing prompt", { exact: true }).fill(example.prompt);
+  await page.getByLabel("Question Title", { exact: true }).fill(title);
+  await page.getByLabel("Student-facing prompt", { exact: true }).fill(prompt);
   await page.getByLabel("Question License").selectOption("CC-BY-4.0");
-  await page.getByLabel("Question format").selectOption(example.format);
+  await page.getByLabel("Question format").selectOption(format);
   // Resize the visible list to the three membrane options before writing their text.
   if (example.slug === "ma") {
     while ((await page.getByLabel("Choice text", { exact: true }).count()) > 3) {
@@ -293,9 +300,7 @@ async function publish(page: Page, example: Example): Promise<void> {
     }
   }
   await authorResponse(page, example);
-  await page
-    .getByLabel("Question Description for Instructors", { exact: true })
-    .fill(example.title);
+  await page.getByLabel("Question Description for Instructors", { exact: true }).fill(title);
   const saveMetadata = page.getByRole("button", { name: "Save Question metadata", exact: true });
   await saveMetadata.click();
   await page
@@ -313,6 +318,34 @@ async function publish(page: Page, example: Example): Promise<void> {
   const confirm = page.getByRole("button", { name: "Confirm and publish", exact: true });
   await confirm.click();
   await page.getByRole("heading", { name: "Published", exact: true }).waitFor();
+}
+
+async function waitForPublishedHotspotImage(page: Page, summary: QuestionSummary): Promise<void> {
+  const open = page
+    .locator(`tr[data-record-id="${summary.questionId}"]`)
+    .getByRole("link", { name: "Open", exact: true });
+  await followCaptureLink(page, open);
+  const image = page.locator(".question-preview-hotspot img");
+  await image.waitFor({ state: "attached" });
+  const imagePath = await image.getAttribute("src");
+  if (imagePath === null || new URL(imagePath, page.url()).origin !== new URL(page.url()).origin) {
+    throw new Error("The published Hotspot image did not use the demo origin.");
+  }
+  console.log("Waiting for public Hotspot image delivery before Assessment preparation.");
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (url) => {
+          const response = await fetch(url, { cache: "no-store" });
+          return (
+            response.ok &&
+            response.headers.get("content-type")?.startsWith("image/") === true &&
+            (await response.arrayBuffer()).byteLength > 0
+          );
+        }, imagePath),
+      { timeout: 600_000, intervals: [1_000, 2_000, 5_000] },
+    )
+    .toBe(true);
 }
 
 async function prepare(
@@ -333,7 +366,8 @@ async function prepare(
         summary = await discover(page, example);
       }
       if (summary === undefined)
-        throw new Error(`Publication did not become discoverable: ${example.title}`);
+        throw new Error("Authored publication did not become discoverable.");
+      if (example.slug === "hotspot") await waitForPublishedHotspotImage(page, summary);
       selected.push({ example, summary });
     }
     await page
@@ -384,10 +418,11 @@ async function prepare(
     await available
       .getByRole("combobox", { name: "Question membership", exact: true })
       .selectOption("all");
-    for (const { example, summary } of selected) {
+    for (const { summary } of selected) {
+      const title = summary.metadata.questionTitle;
       await available
         .getByLabel("Search published Assessment content", { exact: true })
-        .fill(example.title);
+        .fill(`"${title}"`);
       await available.getByRole("button", { name: "Search", exact: true }).click();
       await available
         .locator(`[data-record-id="${summary.questionId}"]`)
@@ -395,7 +430,7 @@ async function prepare(
         .click();
       await page
         .getByRole("region", { name: "Assessment contents", exact: true })
-        .getByText(example.title, { exact: true })
+        .getByText(title, { exact: true })
         .waitFor();
     }
     await page.getByRole("button", { name: "Save Questions and order", exact: true }).click();
@@ -438,12 +473,17 @@ async function readQuestion(
         url.pathname,
       ) &&
       (expectedPosition === undefined ||
-        url.searchParams.get("position") === String(expectedPosition)) &&
-      response.status() === 200
+        url.searchParams.get("position") === String(expectedPosition))
     );
   });
-  await action();
-  return decodeStudentAssessmentAttemptPresentation(await (await delivered).json());
+  const entered = action().then((result) => {
+    if (result === false)
+      throw new Error("The selected practice Assessment must have an active Attempt.");
+  });
+  const [response] = await Promise.all([delivered, entered]);
+  if (!response.ok())
+    throw new Error(`Student Question delivery failed: HTTP ${response.status()}.`);
+  return decodeStudentAssessmentAttemptPresentation(await response.json());
 }
 
 /** Follows the visible Student Course action without guessing from intermediate route timing. */

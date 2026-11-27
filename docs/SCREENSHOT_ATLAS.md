@@ -97,6 +97,12 @@ human review.
 | [![Screenshot preview of Question Library](screenshots/instructor/questions-search-library_default.webp)](screenshots/instructor/questions-search-library_default.webp)<br>Question Library<br>default - laptop<br>Featured | [![Screenshot preview of Filtered Question Library](screenshots/instructor/questions-search-library_filtered.webp)](screenshots/instructor/questions-search-library_filtered.webp)<br>Filtered Question Library<br>filtered - laptop | [![Screenshot preview of Published Question detail](screenshots/instructor/questions-browse-published_question_detail.webp)](screenshots/instructor/questions-browse-published_question_detail.webp)<br>Published Question detail<br>published detail - laptop |
 | [![Screenshot preview of Browse Question Library](screenshots/instructor/questions-browse-library_browse.webp)](screenshots/instructor/questions-browse-library_browse.webp)<br>Browse Question Library<br>browse overview - laptop |  |  |
 
+#### Owned Question Pools
+
+| | | |
+| --- | --- | --- |
+| [![Screenshot preview of My Pools](screenshots/instructor/questions-pools-default.webp)](screenshots/instructor/questions-pools-default.webp)<br>My Pools<br>default - laptop |  |  |
+
 #### Question Pool Creation
 
 | | | |
@@ -115,9 +121,7 @@ human review.
 
 | | | |
 | --- | --- | --- |
-| [![Screenshot preview of Answer-free WeBWorK generated example](screenshots/instructor/questions-browse-webwork_generated_example.webp)](screenshots/instructor/questions-browse-webwork_generated_example.webp)<br>Answer-free WeBWorK generated example<br>rendered WeBWorK example - laptop | [![Screenshot preview of HLA offspring genotype generated example](screenshots/instructor/questions-browse-webwork_hla_genotype.webp)](screenshots/instructor/questions-browse-webwork_hla_genotype.webp)<br>HLA offspring genotype generated example<br>HLA haplotype inheritance example - laptop | [![Screenshot preview of Monohybrid genotype matching generated example](screenshots/instructor/questions-browse-webwork_monohybrid_matching.webp)](screenshots/instructor/questions-browse-webwork_monohybrid_matching.webp)<br>Monohybrid genotype matching generated example<br>monohybrid genotype matching example - laptop |
-| [![Screenshot preview of X-linked offspring count table generated example](screenshots/instructor/questions-browse-webwork_x_linked_counts.webp)](screenshots/instructor/questions-browse-webwork_x_linked_counts.webp)<br>X-linked offspring count table generated example<br>X-linked offspring count table example - laptop | [![Screenshot preview of True or False Statements About DNA Structure generated example](screenshots/instructor/questions-browse-webwork_dna_structure.webp)](screenshots/instructor/questions-browse-webwork_dna_structure.webp)<br>True/False Statements About DNA Structure generated example<br>True/False Statements About DNA Structure generated example - laptop | [![Screenshot preview of Matching Meiosis Prophase I Stages to Descriptions generated example](screenshots/instructor/questions-browse-webwork_meiosis_prophase.webp)](screenshots/instructor/questions-browse-webwork_meiosis_prophase.webp)<br>Matching Meiosis Prophase I Stages to Descriptions generated example<br>Matching Meiosis Prophase I Stages to Descriptions generated example - laptop |
-| [![Screenshot preview of True or False Statements About Chi-Square Tests generated example](screenshots/instructor/questions-browse-webwork_chi_square.webp)](screenshots/instructor/questions-browse-webwork_chi_square.webp)<br>True/False Statements About Chi-Square Tests generated example<br>True/False Statements About Chi-Square Tests generated example - laptop | [![Screenshot preview of Matching Chromosome Shapes to Descriptions generated example](screenshots/instructor/questions-browse-webwork_chromosome_shapes.webp)](screenshots/instructor/questions-browse-webwork_chromosome_shapes.webp)<br>Matching Chromosome Shapes to Descriptions generated example<br>Matching Chromosome Shapes to Descriptions generated example - laptop |  |
+| [![Screenshot preview of Answer-free current WeBWorK PGML multiple-choice example](screenshots/instructor/questions-browse-webwork_generated_example.webp)](screenshots/instructor/questions-browse-webwork_generated_example.webp)<br>Answer-free current WeBWorK PGML multiple-choice example<br>current imported PGML multiple-choice example - laptop | [![Screenshot preview of Answer-free current WeBWorK PGML matching example](screenshots/instructor/questions-browse-webwork_pgml_matching.webp)](screenshots/instructor/questions-browse-webwork_pgml_matching.webp)<br>Answer-free current WeBWorK PGML matching example<br>current imported PGML matching example - laptop | [![Screenshot preview of Answer-free current WeBWorK PG multiple-choice example](screenshots/instructor/questions-browse-webwork_pg_multiple_choice.webp)](screenshots/instructor/questions-browse-webwork_pg_multiple_choice.webp)<br>Answer-free current WeBWorK PG multiple-choice example<br>current imported PG multiple-choice example - laptop |
 
 #### Instructor Personal Theme Comparison
 
@@ -148,6 +152,12 @@ human review.
 | [![Screenshot preview of Private Question drafts](screenshots/instructor/questions-drafts-draft_list.webp)](screenshots/instructor/questions-drafts-draft_list.webp)<br>Private Question drafts<br>draft list - laptop | [![Screenshot preview of Saved private Question editor](screenshots/instructor/questions-drafts-saved_editor.webp)](screenshots/instructor/questions-drafts-saved_editor.webp)<br>Saved private Question editor<br>saved draft - laptop | [![Screenshot preview of Question publication review](screenshots/instructor/questions-drafts-publication_review.webp)](screenshots/instructor/questions-drafts-publication_review.webp)<br>Question publication review<br>review - laptop |
 
 ### Blueprint Courses
+
+#### Blueprint Change Proposals
+
+| | | |
+| --- | --- | --- |
+| [![Screenshot preview of My Change Proposals](screenshots/instructor/courses-proposals-overview.webp)](screenshots/instructor/courses-proposals-overview.webp)<br>My Change Proposals<br>overview - laptop |  |  |
 
 #### Reusable Course Design
 
@@ -303,8 +313,8 @@ human review.
 
 | | | |
 | --- | --- | --- |
-| [![Screenshot preview of Student Question navigation, saved progress, and countdown timer](screenshots/student/laptop/coursework-active-assessment_navigation.webp)](screenshots/student/laptop/coursework-active-assessment_navigation.webp)<br>Student Question navigation, saved progress, and countdown timer<br>Question 2 current with one saved response - laptop | [![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a tablet](screenshots/student/tablet/coursework-active-assessment_navigation.webp)](screenshots/student/tablet/coursework-active-assessment_navigation.webp)<br>Student Question navigation, saved progress, and countdown timer on a tablet<br>Question 2 current with one saved response - tablet | [![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a phone](screenshots/student/phone/coursework-active-assessment_navigation.webp)](screenshots/student/phone/coursework-active-assessment_navigation.webp)<br>Student Question navigation, saved progress, and countdown timer on a phone<br>Question 2 current with one saved response - phone |
-| [![Screenshot preview of Student Question navigation, saved progress, and countdown timer on a square](screenshots/student/square/coursework-active-assessment_navigation.webp)](screenshots/student/square/coursework-active-assessment_navigation.webp)<br>Student Question navigation, saved progress, and countdown timer on a square<br>Question 2 current with one saved response - square |  |  |
+| [![Screenshot preview of Student Question navigation and saved progress](screenshots/student/laptop/coursework-active-assessment_navigation.webp)](screenshots/student/laptop/coursework-active-assessment_navigation.webp)<br>Student Question navigation and saved progress<br>current Question with one saved response - laptop | [![Screenshot preview of Student Question navigation and saved progress on a tablet](screenshots/student/tablet/coursework-active-assessment_navigation.webp)](screenshots/student/tablet/coursework-active-assessment_navigation.webp)<br>Student Question navigation and saved progress on a tablet<br>current Question with one saved response - tablet | [![Screenshot preview of Student Question navigation and saved progress on a phone](screenshots/student/phone/coursework-active-assessment_navigation.webp)](screenshots/student/phone/coursework-active-assessment_navigation.webp)<br>Student Question navigation and saved progress on a phone<br>current Question with one saved response - phone |
+| [![Screenshot preview of Student Question navigation and saved progress on a square](screenshots/student/square/coursework-active-assessment_navigation.webp)](screenshots/student/square/coursework-active-assessment_navigation.webp)<br>Student Question navigation and saved progress on a square<br>current Question with one saved response - square |  |  |
 
 #### Native And WeBWorK Response Practice
 
@@ -384,7 +394,7 @@ human review.
 
 | Surface | Status | Evidence or reason |
 | --- | --- | --- |
-| myChangeProposals | deferred | Blueprint Change Proposals require a compiled-main two-Instructor Live Demo workflow before rendered evidence is claimed. |
+| myChangeProposals | captured | instructor_change_proposals_overview |
 | changeProposalDetail | deferred | Blueprint Change Proposals require a compiled-main two-Instructor Live Demo workflow before rendered evidence is claimed. |
 | courses | deferred | The root route is only signed-in User Role resolution; current canonical captures use their role-owned home routes. |
 | instructorHome | captured | instructor_course_list |
@@ -395,7 +405,6 @@ human review.
 | profile | captured | instructor_profile_preferences, student_profile_laptop, student_profile_tablet, student_profile_phone, student_profile_square |
 | instructorProfile | captured | instructor_public_profile |
 | signIn | captured | public_sign_in_laptop, public_sign_in_phone |
-| pendingCourseInvitations | deferred | Pending teaching invitations are not provisioned by the current Live Demo and are not restored for screenshots. |
 | studentCourseInvitations | captured | student_invitation_index_laptop, student_invitation_index_tablet, student_invitation_index_phone, student_invitation_index_square |
 | studentCourseInvitation | captured | student_invitation_detail_laptop, student_invitation_detail_tablet, student_invitation_detail_phone, student_invitation_detail_square |
 | studentCourseLanding | captured | student_course_landing_laptop, student_course_landing_tablet, student_course_landing_phone, student_course_landing_square |
@@ -416,8 +425,9 @@ human review.
 | library | captured | public_session_renewal_laptop, instructor_library_default, instructor_library_filtered, instructor_pool_creation_review, instructor_library_mixed_results, instructor_library_all_questions, instructor_library_pools_only, instructor_library_compact, instructor_library_list, instructor_library_visual, instructor_personal_theme_library_light, instructor_personal_theme_library_dark, student_denial_laptop, student_denial_tablet, student_denial_phone, student_denial_square |
 | libraryBrowse | captured | instructor_library_browse |
 | libraryWatchNotifications | deferred | The private Watch notification inbox requires the next canonical Live Demo screenshot refresh before rendered evidence is claimed. |
-| questionDetail | captured | instructor_published_question_detail, instructor_library_pool_detail, instructor_webwork_generated_example, instructor_webwork_hla_genotype, instructor_webwork_monohybrid_matching, instructor_webwork_x_linked_counts, instructor_webwork_dna_structure, instructor_webwork_meiosis_prophase, instructor_webwork_chi_square, instructor_webwork_chromosome_shapes, instructor_personal_theme_question_dark |
+| questionDetail | captured | instructor_published_question_detail, instructor_library_pool_detail, instructor_webwork_generated_example, instructor_webwork_pgml_matching, instructor_webwork_pg_multiple_choice, instructor_personal_theme_question_dark |
 | myQuestions | deferred | My Questions lists the Instructor's Published Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh. |
+| myPools | captured | instructor_my_pools_default |
 | starredQuestions | deferred | Starred lists the Instructor's Starred Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh. |
 | questionDrafts | captured | instructor_draft_list |
 | questionDraftEditor | captured | instructor_saved_editor, instructor_publication_review |
@@ -450,7 +460,9 @@ human review.
 | task:myActiveCourses | captured | instructor_course_list |
 | task:myInactiveCourses | captured | instructor_inactive_courses_list |
 | task:searchPublicBlueprintCourses | captured | instructor_filtered_results |
+| task:myChangeProposals | captured | instructor_change_proposals_overview |
 | task:myQuestions | deferred | My Questions is an Instructor route to the current Account's Published Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh. |
+| task:myPools | captured | instructor_my_pools_default |
 | task:myDraftQuestions | captured | instructor_draft_list |
 | task:starred | deferred | Starred is an Instructor route to the current Account's Starred Questions; its rendered checkpoint awaits the next canonical Live Demo screenshot refresh. |
 | task:watched | deferred | Watched is an Instructor route to the private Watch inbox; its rendered checkpoint awaits the next canonical Live Demo replay. |

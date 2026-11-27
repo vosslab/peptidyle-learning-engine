@@ -102,12 +102,8 @@ async function studentScores(runtime: ScenarioRuntime): Promise<void> {
         .getByText("Loading Courses...", { exact: true })
         .waitFor({ state: "hidden" });
       await session.page
-        .getByRole("table", { name: /Scores$/u })
-        .or(
-          session.page.getByText("No released Scores are available for this Course yet.", {
-            exact: true,
-          }),
-        )
+        .getByRole("table", { name: "Scores across Courses", exact: true })
+        .or(session.page.getByText("No released Scores are available yet.", { exact: true }))
         .first()
         .waitFor();
       await captureCheckpoint(runtime, checkpoint, session);
@@ -143,12 +139,14 @@ async function prepareStudentInvitation(
       if ((await createDisclosure.getAttribute("aria-expanded")) !== "true") {
         await createDisclosure.click();
       }
-      const createForm = page.locator("form#create-course-instance");
+      const createForm = page.locator("form#create-course-instance-form");
       await createForm.waitFor();
       await page.getByRole("combobox", { name: "Start with", exact: true }).selectOption("adopted");
-      await page
-        .getByRole("combobox", { name: "Blueprint Course", exact: true })
-        .selectOption({ label: `${COURSE_TITLE} · Revision 1` });
+      const blueprintSource = page
+        .getByRole("table", { name: "Active Blueprint sources", exact: true })
+        .locator("tr[data-record-id]")
+        .filter({ has: page.getByText(COURSE_TITLE, { exact: true }) });
+      await blueprintSource.getByRole("button", { name: "Choose Blueprint", exact: true }).click();
       await page
         .getByRole("combobox", { name: "Discipline (required)", exact: true })
         .selectOption({ label: "Biology" });
@@ -365,7 +363,9 @@ async function captureAssignmentOverview(
     await openStudentCourse(session.page);
     await openAllStudentCoursework(session.page);
     await openStudentAssignment(session.page);
-    await session.page.getByRole("main", { name: ASSIGNMENT_TITLE, exact: true }).waitFor();
+    await session.page
+      .getByRole("region", { name: `${ASSESSMENT_TYPE_LABEL} access`, exact: true })
+      .waitFor();
     await captureCheckpoint(runtime, checkpoint, session);
   } finally {
     await runtime.close(session);
@@ -391,7 +391,7 @@ async function studentAssignmentHistory(runtime: ScenarioRuntime): Promise<void>
         assignment.getByRole("link", { name: `Review ${ASSESSMENT_TYPE_LABEL}`, exact: true }),
       );
       await session.page.locator('[data-route-surface="assessmentOverview"]').waitFor();
-      await session.page.getByRole("heading", { name: "Previous attempts", exact: true }).waitFor();
+      await session.page.getByRole("table", { name: "Previous Attempts", exact: true }).waitFor();
       const latestAttempt = session.page
         .getByRole("button", { name: "Review Attempt", exact: true })
         .first();

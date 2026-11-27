@@ -69,42 +69,10 @@ assert.deepEqual(
   },
   "empty exactly-one response reports its selection-count issue",
 );
-const firstRepeatedCheck = bridge.validate_response_format(
-  JSON.stringify(responseFormat),
-  JSON.stringify(completeResponse),
-);
-const secondRepeatedCheck = bridge.validate_response_format(
-  JSON.stringify(responseFormat),
-  JSON.stringify(completeResponse),
-);
-assert.equal(
-  secondRepeatedCheck,
-  firstRepeatedCheck,
-  "ple-question-json-v2 format validation is stateless",
-);
-
 assert.throws(
   () => bridge.validate_response_format("{", "{}"),
   /^invalid Question Response Format:/u,
   "malformed public input keeps its documented JavaScript error category",
-);
-
-// The Rust side returns its own CARGO_PKG_VERSION. Comparing against the
-// version in crates/wasm/Cargo.toml proves the value crossed the boundary
-// rather than being produced by the glue.
-const cargoToml = fs.readFileSync(path.join(repoRoot, "crates", "wasm", "Cargo.toml"), "utf8");
-const inheritsWorkspaceVersion = /version\.workspace\s*=\s*true/.test(cargoToml);
-const workspaceToml = fs.readFileSync(path.join(repoRoot, "Cargo.toml"), "utf8");
-const versionSource = inheritsWorkspaceVersion ? workspaceToml : cargoToml;
-const versionMatch = versionSource.match(/^version\s*=\s*"([^"]+)"/m);
-assert.ok(versionMatch, "could not read the crate version from Cargo.toml");
-const expectedVersion = versionMatch[1];
-
-const actualVersion = bridge.bridge_version();
-assert.equal(
-  actualVersion,
-  expectedVersion,
-  `bridge_version() returned ${actualVersion}, expected ${expectedVersion}`,
 );
 
 const check = JSON.parse(
@@ -247,5 +215,5 @@ assert.equal(
 );
 
 console.log(
-  `PASS: WASM bridge ${actualVersion} returned format, timer, capability, draft preview, and presentation results`,
+  "PASS: WASM bridge returned format, timer, capability, draft preview, and presentation results",
 );

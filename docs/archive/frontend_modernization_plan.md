@@ -53,9 +53,9 @@ M18. The manager serializes contract-affecting integration and records all outco
 
 ### M01: Provision unattended runner
 
-Create an isolated reproducible runner with repository toolchains, Python, `cwebp`, and locked
-Playwright Chromium, Firefox, and WebKit. On macOS use Podman with AppleHV when a VM is available.
-otherwise use an isolated Linux runner. Fetch the public BPW, QPM, and renderer dependencies by
+Use an existing Podman machine on macOS or an already-provisioned isolated Linux runner with
+the repository toolchains, Python, `cwebp`, and locked Playwright Chromium, Firefox, and WebKit.
+Fetch the public BPW, QPM, and renderer dependencies by
 HTTPS with prompts disabled. Build the QPM BBQ converter and controller renderer. Acceptance is a
 headless boot, HTTPS seeded sign-in, and cleanup. The runner retries its own provisioning and
 records an unavailable dependency as failed evidence and continues without an operator.
