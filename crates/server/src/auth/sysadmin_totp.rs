@@ -25,7 +25,7 @@ use learning_data_access::{
 };
 use question_model::UserRole;
 use serde::{Deserialize, Serialize};
-use sha1::Sha1;
+use sha2::Sha512;
 use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
@@ -321,8 +321,8 @@ fn matching_counter(
 }
 
 fn hotp(seed: &[u8], counter: i64) -> [u8; TOTP_DIGITS as usize] {
-    type HmacSha1 = Hmac<Sha1>;
-    let mut mac = HmacSha1::new_from_slice(seed).expect("TOTP seed length is bounded and valid");
+    type HmacSha512 = Hmac<Sha512>;
+    let mut mac = HmacSha512::new_from_slice(seed).expect("TOTP seed length is bounded and valid");
     mac.update(&(counter as u64).to_be_bytes());
     let digest = mac.finalize().into_bytes();
     let offset = usize::from(digest[digest.len() - 1] & 0x0f);
@@ -364,4 +364,15 @@ fn completion_unavailable() -> Response {
         )
             .into_response(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hotp_matches_the_rfc_6238_sha512_vector() {
+        let seed = b"1234567890123456789012345678901234567890123456789012345678901234";
+        assert_eq!(hotp(seed, 1), *b"693936");
+    }
 }

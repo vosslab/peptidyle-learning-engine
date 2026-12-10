@@ -16,13 +16,16 @@ import local_stack_control.models
 import local_stack_control.private_files
 
 
-MORGAN_TOTP_SEED_FILE = "morgan-totp-seed"
+LEGACY_MORGAN_TOTP_SEED_FILE = "morgan-totp-seed"
+LEGACY_MORGAN_TOTP_ARTIFACT_FILE = "morgan-totp-authenticator.json"
+MORGAN_TOTP_SEED_FILE = "morgan-totp-seed-v2"
 MORGAN_TOTP_SEED_KEY_FILE = "morgan-totp-seed-wrapping-key"
-MORGAN_TOTP_ARTIFACT_FILE = "morgan-totp-authenticator.json"
-MORGAN_TOTP_SETUP_URI_FILE = "morgan-totp-setup-uri"
+MORGAN_TOTP_ARTIFACT_FILE = "morgan-totp-authenticator-v2.json"
+MORGAN_TOTP_SETUP_URI_FILE = "morgan-totp-setup-uri-v2"
 MORGAN_TOTP_ACCOUNT_LABEL = "Morgan Delgado"
 MORGAN_TOTP_ISSUER = "Peptidyle Learning Engine local demo"
-_TOTP_SECRET_BYTES = 32
+_TOTP_SEED_BYTES = 64
+_TOTP_WRAPPING_KEY_BYTES = 32
 
 
 #============================================
@@ -49,9 +52,9 @@ def _artifact_content(seed_path: pathlib.Path, setup_uri_path: pathlib.Path) -> 
 	"""Return the non-secret authenticator handoff descriptor."""
 	content = {
 		"accountLabel": MORGAN_TOTP_ACCOUNT_LABEL,
-		"algorithm": "SHA1",
+		"algorithm": "SHA512",
 		"digits": 6,
-		"format": "ple-local-totp-authenticator-v1",
+		"format": "ple-local-totp-authenticator-v2",
 		"issuer": MORGAN_TOTP_ISSUER,
 		"periodSeconds": 30,
 		"seedFile": str(seed_path),
@@ -68,8 +71,8 @@ def bootstrap_local_totp_material(directory: pathlib.Path) -> pathlib.Path:
 	key_path = directory / MORGAN_TOTP_SEED_KEY_FILE
 	artifact_path = directory / MORGAN_TOTP_ARTIFACT_FILE
 	setup_uri_path = directory / MORGAN_TOTP_SETUP_URI_FILE
-	_write_missing_private_bytes(seed_path, _TOTP_SECRET_BYTES)
-	_write_missing_private_bytes(key_path, _TOTP_SECRET_BYTES)
+	_write_missing_private_bytes(seed_path, _TOTP_SEED_BYTES)
+	_write_missing_private_bytes(key_path, _TOTP_WRAPPING_KEY_BYTES)
 	artifact = _artifact_content(seed_path, setup_uri_path)
 	if artifact_path.exists() or artifact_path.is_symlink():
 		current = local_stack_control.private_files.read_current_user_private_file(
@@ -89,8 +92,8 @@ def require_local_totp_material(
 	artifact_path: pathlib.Path,
 ) -> None:
 	"""Validate the three controller-owned local TOTP inputs without rewriting them."""
-	_read_exact_private_bytes(seed_path, _TOTP_SECRET_BYTES)
-	_read_exact_private_bytes(key_path, _TOTP_SECRET_BYTES)
+	_read_exact_private_bytes(seed_path, _TOTP_SEED_BYTES)
+	_read_exact_private_bytes(key_path, _TOTP_WRAPPING_KEY_BYTES)
 	expected = _artifact_content(
 		seed_path, artifact_path.parent / MORGAN_TOTP_SETUP_URI_FILE
 	)
@@ -123,10 +126,10 @@ def write_authenticator_setup_uri(artifact_path: pathlib.Path) -> pathlib.Path:
 	)) or not isinstance(artifact["digits"], int) or not isinstance(artifact["periodSeconds"], int):
 		raise local_stack_control.models.ControllerError("local TOTP artifact is invalid")
 	if (
-		artifact["format"] != "ple-local-totp-authenticator-v1"
+		artifact["format"] != "ple-local-totp-authenticator-v2"
 		or artifact["accountLabel"] != MORGAN_TOTP_ACCOUNT_LABEL
 		or artifact["issuer"] != MORGAN_TOTP_ISSUER
-		or artifact["algorithm"] != "SHA1"
+		or artifact["algorithm"] != "SHA512"
 		or artifact["digits"] != 6
 		or artifact["periodSeconds"] != 30
 	):
@@ -142,14 +145,14 @@ def write_authenticator_setup_uri(artifact_path: pathlib.Path) -> pathlib.Path:
 		or setup_uri_path.name != MORGAN_TOTP_SETUP_URI_FILE
 	):
 		raise local_stack_control.models.ControllerError("local TOTP artifact is invalid")
-	secret = _read_exact_private_bytes(seed_path, _TOTP_SECRET_BYTES)
+	secret = _read_exact_private_bytes(seed_path, _TOTP_SEED_BYTES)
 	encoded = base64.b32encode(secret).decode("ascii").rstrip("=")
 	uri = "otpauth://totp/" + urllib.parse.quote(
 		f"{MORGAN_TOTP_ISSUER}:{MORGAN_TOTP_ACCOUNT_LABEL}", safe=""
 	) + "?" + urllib.parse.urlencode({
 		"secret": encoded,
 		"issuer": MORGAN_TOTP_ISSUER,
-		"algorithm": "SHA1",
+		"algorithm": "SHA512",
 		"digits": "6",
 		"period": "30",
 	}) + "\n"

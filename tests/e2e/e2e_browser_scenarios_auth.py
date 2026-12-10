@@ -19,4 +19,12 @@ def contracts() -> tuple[ScenarioContract, ...]:
 			ui_creates=(),
 			visible_observation="seeded_session_separation_and_no_record_boundaries",
 		),
+		ScenarioContract(
+			scenario_id="passkey",
+			spec_path="tests/playwright/e2e/passkey.spec.ts",
+			personas=("mary_student",),
+			baseline_reads=("seeded_accounts",),
+			ui_creates=("passkey",),
+			visible_observation="student_passkey_enrollment_and_discoverable_sign_in",
+		),
 	)

@@ -150,17 +150,6 @@ impl AuthenticationCeremonyStore for PostgresAuthenticationCeremonyStore {
         })
         .transpose()
     }
-
-    async fn authenticate_passkey(
-        &self,
-        _ceremony: crate::PasskeyCeremonyId,
-        _credential_id_hash: AuthenticationSecretHash,
-        _browser_binding_hash: AuthenticationSecretHash,
-    ) -> Result<Option<AuthenticatedAccount>, StoreError> {
-        Err(StoreError::Unavailable(
-            "passkey authentication is not implemented by the email ceremony store".to_string(),
-        ))
-    }
 }
 
 fn hex(value: &[u8; 32]) -> String {

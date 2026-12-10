@@ -19,6 +19,10 @@ ON ple_private.email_authentication_challenge (token_hash, expires_at) WHERE con
 CREATE INDEX passkey_active_account_idx ON ple_private.passkey (account_id, created_at)
 WHERE revoked_at IS NULL;
 
+CREATE INDEX passkey_ceremony_active_browser_binding_idx
+    ON ple_private.passkey_ceremony (browser_binding_hash, expires_at)
+    WHERE consumed_at IS NULL;
+
 CREATE INDEX sysadmin_totp_attestation_active_idx
 ON ple_private.sysadmin_totp_attestation (sysadmin_totp_attestation_id, expires_at) WHERE consumed_at IS NULL;
 

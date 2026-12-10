@@ -33,7 +33,7 @@ def read_setup_seed(path: pathlib.Path) -> bytes:
 		or urllib.parse.unquote(uri.path) != f"/{issuer}:Morgan Delgado"
 		or set(parameters) != {"secret", "issuer", "algorithm", "digits", "period"}
 		or any(len(values) != 1 for values in parameters.values())
-		or parameters["issuer"] != [issuer] or parameters["algorithm"] != ["SHA1"]
+		or parameters["issuer"] != [issuer] or parameters["algorithm"] != ["SHA512"]
 		or parameters["digits"] != ["6"] or parameters["period"] != ["30"]
 	):
 		raise ValueError("local setup URI is invalid")
@@ -41,16 +41,16 @@ def read_setup_seed(path: pathlib.Path) -> bytes:
 	if re.fullmatch(r"[A-Z2-7]{32,103}", encoded) is None:
 		raise ValueError("local setup seed is invalid")
 	seed = base64.b32decode(encoded + "=" * (-len(encoded) % 8))
-	if not 20 <= len(seed) <= 64 or base64.b32encode(seed).decode("ascii").rstrip("=") != encoded:
+	if len(seed) != 64 or base64.b32encode(seed).decode("ascii").rstrip("=") != encoded:
 		raise ValueError("local setup seed is invalid")
 	return seed
 
 
 #============================================
 def code_for_counter(seed: bytes, counter: int) -> str:
-	"""RFC 6238 SHA1 dynamic truncation, six digits, 30-second moving counter."""
-	# ASVS 11.2.1: stdlib HMAC primitive; SHA1 is the existing TOTP protocol choice.
-	digest = hmac.new(seed, counter.to_bytes(8, "big"), hashlib.sha1).digest()
+	"""RFC 6238 SHA512 dynamic truncation, six digits, 30-second moving counter."""
+	# ASVS 11.2.1: stdlib HMAC primitive with the configured TOTP hash.
+	digest = hmac.new(seed, counter.to_bytes(8, "big"), hashlib.sha512).digest()
 	offset = digest[-1] & 15
 	number = int.from_bytes(digest[offset:offset + 4], "big") & 0x7fffffff
 	code = f"{number % 1_000_000:06d}"

@@ -19,6 +19,7 @@ import { dispatchProfileAvatarChanged } from "../../features/profile_avatar/ribb
 import { profileRoleMayManageImage } from "../../features/profile_avatar/profile_avatar_role";
 import { StaffAvatarSettings } from "../../features/profile_avatar/staff_avatar_settings";
 import { ProfileAccountId } from "./profile_account_id";
+import { PasskeyRegistrationControl } from "../authentication/passkey_registration_control";
 
 type ProfileAvatarLoad =
   | { readonly kind: "ready"; readonly accountId: AccountId; readonly avatar: ProfileAvatarView }
@@ -92,6 +93,14 @@ export function ProfilePage(): JSX.Element {
     const state = session.state();
     return (
       state.kind === "authenticated" && profileRoleMayManageImage(state.session.account.userRole)
+    );
+  };
+  const mayAddPasskey = (): boolean => {
+    const state = session.state();
+    return (
+      state.kind === "authenticated" &&
+      (state.session.account.userRole === "student" ||
+        state.session.account.userRole === "instructor")
     );
   };
   const selectedProvidedAvatarId = (): string | undefined => {
@@ -204,6 +213,9 @@ export function ProfilePage(): JSX.Element {
         </Show>
       </section>
       <ProfileAppearance />
+      <Show when={mayAddPasskey()}>
+        <PasskeyRegistrationControl />
+      </Show>
       <section aria-labelledby="profile-avatar-heading">
         <h2 id="profile-avatar-heading">Avatar Gallery</h2>
         <Switch>

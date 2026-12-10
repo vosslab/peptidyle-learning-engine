@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "acceptance-runtime"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "libc",
  "serde",
@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "adapter_imathas"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "adapter_ple"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "domain",
  "grading",
@@ -47,7 +47,7 @@ dependencies = [
 
 [[package]]
 name = "adapter_webwork"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -631,7 +631,7 @@ dependencies = [
 
 [[package]]
 name = "browser-api-contract"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "question_model",
  "serde",
@@ -1068,7 +1068,7 @@ dependencies = [
 
 [[package]]
 name = "domain"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "grading"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "domain",
  "question_model",
@@ -1931,7 +1931,7 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
 name = "learning-data-access"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -2225,7 +2225,7 @@ dependencies = [
 
 [[package]]
 name = "objects"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "async-trait",
  "aws-sdk-s3",
@@ -2454,7 +2454,7 @@ dependencies = [
 
 [[package]]
 name = "project-tools"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "acceptance-runtime",
  "adapter_ple",
@@ -2492,7 +2492,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
 name = "question_model"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -3061,7 +3061,7 @@ dependencies = [
 
 [[package]]
 name = "server_core"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "adapter_imathas",
  "adapter_ple",
@@ -3091,7 +3091,6 @@ dependencies = [
  "scraper",
  "serde",
  "serde_json",
- "sha1",
  "sha2",
  "subtle",
  "tokio",
@@ -4195,7 +4194,7 @@ dependencies = [
 
 [[package]]
 name = "wasm_bridge"
-version = "26.11.0"
+version = "26.12.0"
 dependencies = [
  "domain",
  "question_model",

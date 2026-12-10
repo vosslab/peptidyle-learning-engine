@@ -2,6 +2,7 @@
 
 import type { OrdinaryBrowserApiClient } from "./client";
 import { createAuthClient } from "./http_client/auth";
+import { createPasskeyClient } from "./http_client/passkey";
 import { createLiveDemoClient } from "./http_client/live_demo";
 import {
   browserFetch,
@@ -69,6 +70,7 @@ export function createHttpApiClient(config: HttpApiClientConfig = {}): OrdinaryB
   Object.assign(
     client,
     createAuthClient(fetchImplementation, basePath),
+    createPasskeyClient(fetchImplementation, basePath),
     createLiveDemoClient(fetchImplementation, basePath),
     createBlueprintCourseClient(fetchImplementation, basePath),
     createBlueprintChangeProposalClient(fetchImplementation, basePath),

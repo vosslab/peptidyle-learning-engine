@@ -12,6 +12,7 @@ use super::{SESSION_COOKIE_NAME, SESSION_TOKEN_BYTES, SessionConfig};
 
 const PENDING_MFA_COOKIE_NAME: &str = "ple_pending_mfa";
 const PENDING_EMAIL_COOKIE_NAME: &str = "ple_pending_email";
+const PENDING_PASSKEY_COOKIE_NAME: &str = "__Host-ple_pending_passkey";
 
 #[derive(Clone, PartialEq, Eq)]
 pub(super) struct SessionToken(pub(super) [u8; SESSION_TOKEN_BYTES]);
@@ -201,6 +202,32 @@ pub(super) fn presented_pending_email_token(
         });
     let token = tokens.next()?;
     if tokens.next().is_some() {
+        return None;
+    }
+    Some(token)
+}
+
+pub(super) fn pending_passkey_cookie(
+    token: &PendingMfaToken,
+    config: SessionConfig,
+) -> Cookie<'static> {
+    Cookie::build((PENDING_PASSKEY_COOKIE_NAME, token.encode()))
+        .path("/")
+        .http_only(true)
+        .secure(config.secure())
+        .same_site(config.same_site())
+        .max_age(cookie::time::Duration::minutes(5))
+        .build()
+}
+
+pub(super) fn presented_pending_passkey_token(
+    cookie_header: Option<&str>,
+) -> Option<PendingMfaToken> {
+    let mut cookies = Cookie::split_parse(cookie_header?)
+        .filter_map(Result::ok)
+        .filter(|cookie| cookie.name() == PENDING_PASSKEY_COOKIE_NAME);
+    let token = PendingMfaToken::decode(cookies.next()?.value())?;
+    if cookies.next().is_some() {
         return None;
     }
     Some(token)

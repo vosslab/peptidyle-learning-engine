@@ -58,6 +58,22 @@ same relationship; neither trusts the other layer's caller-supplied ID.
 
 See [DATABASE_AUTHORIZATION.md](DATABASE_AUTHORIZATION.md).
 
+## Account authentication
+
+Students and Instructors can add multiple passkeys from Profile. PLE consumes
+each short-lived WebAuthn ceremony once. Registration binds the ceremony to the
+current Session. Discoverable sign-in binds it to a private browser cookie.
+PostgreSQL stores registered public credentials and ceremony state. The passkey
+provider keeps the private key. The verifier checks the exact configured
+browser origin, relying-party ID, challenge, credential, and user verification
+before PLE issues a Session. Email-code sign-in is independent.
+
+The local Sysadmin second factor uses RFC 6238 HMAC-SHA-512 with a 64-byte
+random seed, a six-digit code, and a 30-second period. XChaCha20-Poly1305 wraps
+the seed with a separate 32-byte key before storage. Local setup generates a
+new authenticator artifact for the SHA-512 seed. Import it into a compatible
+authenticator or use the repository's local authenticator tool.
+
 ## Question authoring and publication
 
 A Draft Question is private, mutable, unpublished, and unversioned. Its source,
@@ -212,6 +228,69 @@ Student-record archive. See [RETENTION_POLICY.md](RETENTION_POLICY.md).
 - Exports require an explicit field allowlist, exact authorization, and a
   retention owner. Human Guidance does not define an Assessment Export service.
 - Browser errors are bounded and accessible without exposing protected details.
+
+### Live Demo browser HTTPS
+
+The Podman Live Demo terminates browser HTTPS at Caddy. Keep the gateway's
+default TLS group settings so it can negotiate TLS 1.3 `X25519MLKEM768` and
+retain classical HTTPS compatibility, including TLS 1.3 `X25519`. The hybrid
+group combines X25519 and ML-KEM-768 to establish session keys for the
+browser-to-gateway connection. Certificate authentication continues to use
+the gateway's local CA. Evaluate a public edge and its origin connection
+independently if a deployment is selected. [Caddyfile](../containers/Caddyfile),
+[RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html),
+[MULTI_SERVER_SETUP.md](MULTI_SERVER_SETUP.md).
+
+Start the Live Demo and use the port from its printed `https://localhost`
+URL. From the repository root, run these probes with OpenSSL 3.5 or later.
+If your system `openssl` is LibreSSL, set `openssl_bin` to the full path to
+your OpenSSL 3.5 or later binary.
+Each process starts a fresh TLS 1.3 handshake, offers one group, and verifies
+the `localhost` certificate against the current gateway CA before requesting
+`/sign-in`. [USAGE.md](USAGE.md#start-the-live-demo),
+[OpenSSL s_client](https://docs.openssl.org/3.5/man1/openssl-s_client/).
+
+```bash
+(
+  set -euo pipefail
+  read -r -p 'Live Demo localhost HTTPS port: ' port
+  openssl_bin=${openssl_bin:-openssl}
+  ca=local_stack_state/live_demo_browser/workspace/gateway-root.crt
+  for group in X25519MLKEM768 X25519; do
+    printf 'GET /sign-in HTTP/1.1\r\nHost: localhost:%s\r\nConnection: close\r\n\r\n' "$port" |
+      "$openssl_bin" s_client -4 -connect "localhost:$port" -servername localhost \
+        -verify_hostname localhost -verify_return_error -CAfile "$ca" \
+        -tls1_3 -groups "$group" -brief -ign_eof |
+      awk 'NR == 1 { print; ok = ($1 == "HTTP/1.1" && $2 == "200") } END { exit !ok }'
+  done
+)
+```
+
+Check for `Protocol version: TLSv1.3`, `Verification: OK`, and
+`HTTP/1.1 200 OK` in both results.
+OpenSSL 3.5 reports `Negotiated TLS1.3 group: X25519MLKEM768` for the hybrid
+probe and `Peer Temp Key: X25519, 253 bits` for the classical probe.
+
+Use the controller-managed browser tests as the scoped trust example. Set
+`NODE_EXTRA_CA_CERTS` to the same owner's `gateway-root.crt` before calling
+`liveDemoChromiumArgs(origin)` for the printed origin. The helper returns the
+flag for that gateway intermediate's SPKI. Launch a fresh Chrome profile with
+that flag and default TLS settings, then open `/sign-in` on the printed
+origin. Confirm the page loads and the origin's connection details in
+DevTools show TLS 1.3 and `X25519MLKEM768`.
+[run_playwright_tests.sh](../devel/run_playwright_tests.sh),
+[helper_gateway_trust.mjs](../tests/playwright/helper_gateway_trust.mjs),
+[Privacy and security panel](https://developer.chrome.com/docs/devtools/security).
+
+On 2026-12-10, the launcher-managed Live Demo gateway ran Caddy 2.11.9 built
+with Go 1.27.3. The running gateway's OCI image configuration ID was
+`27bc949d207bbb57dab752096e220de4582d55e197190eea82a45127e9910b8b`.
+At `https://localhost:8399/sign-in`, OpenSSL 3.5.10 verified
+the gateway CA and `localhost`, negotiated TLS 1.3 `X25519MLKEM768` and
+`X25519` in fresh connections, and received HTTP 200 for each. Chrome
+158.0.8127.108 used default TLS settings, a fresh profile, and the gateway
+intermediate pin. It received HTTP 200 and DevTools reported TLS 1.3
+`X25519MLKEM768`. These probes ran during course import.
 
 ## Change control
 

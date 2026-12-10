@@ -72,8 +72,6 @@ else
 	echo "==> SKIP typecheck:lint (no TypeScript under tests/ or tools/)"
 fi
 echo "==> lint"
-# Oxlint skips gitignored directories during discovery. Pass API contracts by file.
-shopt -s nullglob
 ./node_modules/.bin/oxlint --type-aware \
 	--ignore-pattern 'node_modules/**' \
 	--ignore-pattern 'dist/**' \
@@ -81,7 +79,7 @@ shopt -s nullglob
 	--ignore-pattern '**/dist_*/**' \
 	--ignore-pattern 'OTHER_REPOS/**' \
 	--ignore-pattern '_temp*' \
-	--ignore-pattern '**/_temp*' . generated/api/*.ts
+	--ignore-pattern '**/_temp*' .
 echo "==> format:check"
 	./node_modules/.bin/prettier --check --ignore-path .gitignore --ignore-path .prettierignore \
 	--ignore-path .prettierignore.local '**/*.{ts,tsx,mts,cts,js,mjs,cjs}'

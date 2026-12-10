@@ -24,7 +24,7 @@ not a new authorization claim.
 
 | Record or capability                                            | Exact owner or scope                                                  | Authorization                                                   |
 | --------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Account, Authentication Email, required passkeys, session       | Global `AccountId` and Authenticated Session                          | Account/session contract; passkeys remain an implementation gap |
+| Account, Authentication Email, passkeys, session                | Global `AccountId` and Authenticated Session                          | Account/session contract                              |
 | Published Question and Question Image Rendition                 | Stable `QuestionId` lineage and immutable Question Revision Tuple | Every active Instructor                                         |
 | Draft Question or private curriculum workspace                  | `WorkspaceId` and Authoring Workspace relationship                    | Authoring Workspace Owner or Workspace Collaborator             |
 | Blueprint Course metadata or Blueprint Revision                 | Exact Blueprint Course and current Revision Tuple                 | Blueprint Course Owner                                          |
@@ -144,12 +144,13 @@ API replicas share all correctness state:
   answer key, private payload, or provider secret.
 
 A replica with a different database, bucket set, session configuration, or
-renderer identity is a split-brain deployment, not scale-out. When the
-Human-Guidance-required passkey capability is implemented, every participating
-replica uses the same WebAuthn relying-party identity and its reviewed
-credential configuration. The current topology's missing WebAuthn
-configuration is an implementation gap. Provider and institutional
-fields remain metadata; they do not replace PLE account/session or course
+renderer identity is a split-brain deployment, not scale-out. Every API
+replica that serves passkeys uses the same exact `PLE_BROWSER_ORIGIN`, whose
+hostname is the WebAuthn relying-party ID, and the same reviewed credential
+algorithm policy. Passkey registration and discoverable sign-in require that
+HTTPS origin. The disposable local topology permits the canonical
+`https://localhost:<gateway-port>` origin. Provider and institutional fields
+remain metadata; they do not replace PLE account/session or course
 relationships.
 
 ## Typed worker continuity
@@ -184,15 +185,20 @@ relaunch until the owning recovery policy resolves them. Local defaults are
 ## Configuration equality
 
 Every API replica uses the same database, object-store endpoint and bucket
-names, PLE account/session settings, and renderer identity. The required
-passkey capability has no current WebAuthn relying-party setting. When the
-implementation enables that capability, its participating API
-replicas must use the same reviewed WebAuthn relying-party identity and
-credential configuration. Worker replicas share the PostgreSQL queue and object
-store but use the worker-only database capability. Deployment tasks use separate
-API, worker, recovery, fast-path, and publisher secret sets where the owning
-OpenTofu task requires them; secret values do not belong in source, browser
-state, or OpenTofu variables.
+names, PLE account/session settings, `PLE_BROWSER_ORIGIN`, passkey
+relying-party ID, passkey verifier, and renderer identity. The API image
+packages the maintained Go `go-webauthn` verifier, built with Go 1.27.5, as a
+static local executable. Rust continues to own PLE endpoints, database access,
+and sessions; the executable opens no listener and needs no separate host
+configuration. Direct host development may set `PLE_PASSKEY_VERIFIER_PATH` to
+the executable's absolute path. The verifier offers ML-DSA-87, ML-DSA-65, and
+ML-DSA-44 first, then P-521 through WebAuthn `ES512`, while retaining `ES256`
+and `RS256` for Apple, Google, and Microsoft platform compatibility. Worker
+replicas share the PostgreSQL queue and object store but use the worker-only
+database capability. Deployment tasks use separate API, worker, recovery,
+fast-path, and publisher secret sets where the owning OpenTofu task requires
+them; secret values do not belong in source, browser state, or OpenTofu
+variables.
 
 The four local buckets are `public-assets`, `private-content`,
 `student-records`, and `temp-processing`. Public assets are immutable and

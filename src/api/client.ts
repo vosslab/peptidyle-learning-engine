@@ -85,6 +85,7 @@ import type {
 import type { CourseStudentWorkRecoveryClient } from "./course_student_work_recovery";
 import type { LibraryWatchNotificationClient } from "./library_watch_notification";
 import type { EmailCodeClient } from "./email_code";
+import type { PasskeyClient } from "./passkey";
 /** Browser-safe client contract implemented by the current same-origin HTTP transport. */
 export interface ApiClient
   extends
@@ -125,7 +126,8 @@ export interface ApiClient
     ContentClassificationClient,
     ContentDisciplineAdministrationClient,
     CourseStudentWorkRecoveryClient,
-    EmailCodeClient {
+    EmailCodeClient,
+    PasskeyClient {
   /** Reads only the authenticated Account's role-neutral Profile settings. */
   readonly getProfile: () => Promise<ProfileSettings>;
   /** Reads only the authenticated Account's Account Settings preference. */

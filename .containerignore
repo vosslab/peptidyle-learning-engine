@@ -21,6 +21,13 @@ containers/*
 !containers/Containerfile.api
 !containers/Containerfile.gateway
 !containers/Containerfile.question_thumbnail_renderer
+!tools
+tools/*
+!tools/ple-passkey-verifier
+tools/ple-passkey-verifier/*
+!tools/ple-passkey-verifier/go.mod
+!tools/ple-passkey-verifier/go.sum
+!tools/ple-passkey-verifier/*.go
 !package.json
 !package-lock.json
 !question_thumbnail_renderer

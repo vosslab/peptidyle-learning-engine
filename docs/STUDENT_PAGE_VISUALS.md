@@ -65,8 +65,9 @@ manifest, rather than this table, declares executable screenshot artifacts.
 ## Evidence boundaries
 
 The current Browser Surface exercises seeded identity entry, Student Course Invitation claim,
-Assessment access, delivery, and whole-Assessment submission. It does not yet provide the required
-email-code and passkey authentication, which remains an implementation and acceptance-evidence gap.
+Assessment access, delivery, and whole-Assessment submission. Email-code and passkey
+authentication are implemented, while current screenshot evidence has not yet exercised their
+real-device journeys.
 Keep authenticated Student artifacts under `docs/screenshots/student/` and pre-authentication
 artifacts under `docs/screenshots/public/`; keep current evidence free of Answer Keys, Question
 Grader code, private source, real email, real identifying records, UUIDs, and FERPA records.

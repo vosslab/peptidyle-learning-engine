@@ -1282,6 +1282,7 @@ Foreign keys:
 Indexes:
 
 - ple_private.passkey_ceremony_pkey UNIQUE (ceremony_id)
+- passkey_ceremony_active_browser_binding_idx (browser_binding_hash, expires_at) WHERE consumed_at IS NULL
 - passkey_ceremony_expired_sweep_idx (expires_at) WHERE consumed_at IS NULL
 - passkey_ceremony_consumed_sweep_idx (consumed_at) WHERE consumed_at IS NOT NULL
 - passkey_ceremony_target_account_id_fk_idx (target_account_id)

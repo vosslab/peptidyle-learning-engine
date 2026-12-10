@@ -19,7 +19,7 @@ members = [
 resolver = "2"
 
 [workspace.package]
-version = "26.11.0"
+version = "26.12.0"
 edition = "2024"
 rust-version = "1.99.1"
 
@@ -64,7 +64,6 @@ serde_json = "*"
 scraper = { version = "*", default-features = false }
 serde_yaml_ng = "*"
 sha2 = "*"
-sha1 = "*"
 tokio = { version = "*", features = ["full"] }
 url = "*"
 wasm-bindgen = "*"

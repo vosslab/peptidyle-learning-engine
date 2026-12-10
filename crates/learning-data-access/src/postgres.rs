@@ -70,6 +70,8 @@ mod content_classification;
 #[cfg(feature = "postgres")]
 mod draft_question_images;
 #[cfg(feature = "postgres")]
+mod passkey;
+#[cfg(feature = "postgres")]
 pub use content_classification::PostgresContentClassificationStore;
 #[cfg(feature = "postgres")]
 mod archived_student_work_recovery;
@@ -221,6 +223,8 @@ pub use migrations::{
 };
 #[cfg(feature = "postgres")]
 pub use object_record::PostgresWorkspaceQuestionSourceObjectRecordStore;
+#[cfg(feature = "postgres")]
+pub use passkey::PostgresPasskeyStore;
 #[cfg(feature = "postgres")]
 pub use question_bulk_metadata::PostgresBulkPublishedQuestionMetadataStore;
 #[cfg(feature = "postgres")]

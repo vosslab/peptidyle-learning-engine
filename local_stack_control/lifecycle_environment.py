@@ -93,6 +93,18 @@ def configure_default_environment(
 		if values.get(name, "") in ("", "change-me-before-first-run", "openwebwork-webwork2"):
 			values[name] = value
 			changed = True
+	legacy_totp_paths = {
+		"PLE_LOCAL_SYSADMIN_TOTP_SEED_HOST_FILE": str(
+			secret_directory / local_stack_control.local_totp_authenticator.LEGACY_MORGAN_TOTP_SEED_FILE
+		),
+		"PLE_LOCAL_SYSADMIN_TOTP_AUTHENTICATOR_ARTIFACT": str(
+			secret_directory / local_stack_control.local_totp_authenticator.LEGACY_MORGAN_TOTP_ARTIFACT_FILE
+		),
+	}
+	for name, legacy_path in legacy_totp_paths.items():
+		if values.get(name) == legacy_path:
+			values[name] = defaults[name]
+			changed = True
 	if runner is not None:
 		gateway_port = choose_default_gateway_port(target, values, runner)
 		if values.get("PLE_GATEWAY_HOST_PORT") != gateway_port:

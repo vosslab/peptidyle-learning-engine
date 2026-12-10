@@ -8,6 +8,38 @@
 > September 29 entries are archived in [CHANGELOG-2026-09r.md](CHANGELOG-2026-09r.md).
 > September 28 entries are archived in [CHANGELOG-2026-09s.md](CHANGELOG-2026-09s.md).
 
+## 2026-12-10
+
+### Account Authentication
+
+- Added WebAuthn enrollment in Student and Instructor Profile and discoverable
+  sign-in on the canonical HTTPS origin. PostgreSQL consumes each browser-bound
+  challenge once. The packaged verifier offers ML-DSA and P-521 before the
+  P-256 and RSA compatibility choices. Email-code sign-in remains available.
+- Upgraded local Sysadmin TOTP to HMAC-SHA-512 with a fresh 64-byte seed.
+  Local setup generates a fresh enrollment. External authenticator apps need
+  to import it. PLE encrypts the stored seed with XChaCha20-Poly1305 using a
+  separate key.
+- The API and migrator image builds retain their Rust binaries and discard
+  intermediate files before saving the build layer.
+- Verified Student enrollment, challenge replay rejection, and discoverable
+  sign-in with a virtual Chromium authenticator on an isolated HTTPS stack.
+  A separate browser check opened a Sysadmin session with the new authenticator.
+  Signed software tests passed for P-521 and all three offered ML-DSA variants.
+
+### Fixes and Maintenance
+
+- Verified the launcher-managed Live Demo at `https://localhost:8399/sign-in` with Caddy
+  2.11.9 and Go 1.27.3. OpenSSL 3.5.10 verified the gateway certificate and received HTTP 200
+  with both TLS 1.3 groups, `X25519MLKEM768` and `X25519`. Chrome 158.0.8127.108 used its
+  default TLS settings and profile-scoped gateway trust to negotiate `X25519MLKEM768` and
+  receive HTTP 200. The gateway uses Caddy's default TLS group settings. See the
+  [TLS verification evidence](SECURITY_MODEL.md#live-demo-browser-https).
+- Fast checks passed, including 9,062 Python tests. Seeded startup stopped on HTTP 422 while
+  publishing BPW source 144 of 536,
+  `genetics/topic09/bbq-inversion_meiosis-para-questions.txt`. AWS staging verification remains
+  pending target selection.
+- Synchronized shared style guides, tests, and repository support files from the starter template.
 ## 2026-11-26
 
 ### Fixes and Maintenance

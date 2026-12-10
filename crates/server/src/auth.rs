@@ -29,6 +29,10 @@ mod browser_boundary;
 mod email_code;
 #[path = "auth/live_demo.rs"]
 mod live_demo;
+#[path = "auth/passkey.rs"]
+mod passkey;
+#[path = "auth/passkey_verifier.rs"]
+mod passkey_verifier;
 #[path = "auth/session_cookie.rs"]
 mod session_cookie;
 #[path = "auth/sysadmin_totp.rs"]
@@ -42,6 +46,7 @@ pub use email_code::email_code_router;
 pub use live_demo::{
     SeededDemoAccount, SeededDemoConfig, SeededDemoPersona, live_demo_mfa_router, live_demo_router,
 };
+pub(crate) use passkey::passkey_router;
 use session_cookie::{SessionToken, presented_token, session_cookie, wire_cookie_name};
 pub use sysadmin_totp::{
     PrimaryAuthenticationOutcome, SysadminTotpCompletionRequest, SysadminTotpPendingResponse,

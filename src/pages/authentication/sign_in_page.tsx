@@ -1,13 +1,15 @@
 // Deployment-gated seeded-demo entry for the current available session surface.
 
 import { useNavigate } from "@solidjs/router";
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { For, Match, Show, Switch, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import type { SeededDemoAccount, SeededDemoAccounts } from "../../api/live_demo";
 import { useApplicationApi } from "../../api/application_api";
 import { useSessionBootstrap } from "../../auth/session_context";
 import { PageFrame } from "../../components/page_frame/page_frame";
+import { ApiRequestError } from "../../api/http_client/error";
+import { authenticatePasskey, passkeysSupported } from "./passkey_browser";
 import {
   isLiveDemoUnavailable,
   seededDemoAvailabilityStatus,
@@ -52,6 +54,13 @@ type EmailCodeState =
   | { readonly kind: "unavailable" }
   | { readonly kind: "error" };
 
+type PasskeySignInState =
+  "checking" | "ready" | "unavailable" | "unsupported" | "signingIn" | "cancelled" | "error";
+
+function passkeyPromptCancelled(error: unknown): boolean {
+  return error instanceof DOMException && ["AbortError", "NotAllowedError"].includes(error.name);
+}
+
 function seededAccounts(state: SeededDemoState): ReadonlyArray<SeededDemoAccount> {
   return state.kind === "ready" || state.kind === "opening" ? state.response.accounts : [];
 }
@@ -94,6 +103,7 @@ export function SignInPage(): JSX.Element {
   const navigate = useNavigate();
   const [seededDemo, setSeededDemo] = createSignal<SeededDemoState>({ kind: "loading" });
   const [emailCode, setEmailCode] = createSignal<EmailCodeState>({ kind: "ready" });
+  const [passkeySignIn, setPasskeySignIn] = createSignal<PasskeySignInState>("checking");
   let retry: HTMLButtonElement | undefined;
   let emailCodeInput: HTMLInputElement | undefined;
 
@@ -106,6 +116,17 @@ export function SignInPage(): JSX.Element {
         ? "/library"
         : "/",
     );
+  }
+
+  async function signInWithPasskey(): Promise<void> {
+    if (passkeySignIn() !== "ready") return;
+    setPasskeySignIn("signingIn");
+    try {
+      await authenticatePasskey(runtime.client);
+      await navigateAfterAuthentication();
+    } catch (error: unknown) {
+      setPasskeySignIn(passkeyPromptCancelled(error) ? "cancelled" : "error");
+    }
   }
 
   async function loadSeededDemoAccounts(): Promise<void> {
@@ -222,9 +243,69 @@ export function SignInPage(): JSX.Element {
   }
 
   onSettled(() => void loadSeededDemoAccounts());
+  onSettled(() => {
+    if (!passkeysSupported()) {
+      setPasskeySignIn("unsupported");
+      return;
+    }
+    void runtime.client.passkeysAvailable().then(
+      () => setPasskeySignIn("ready"),
+      (error: unknown) =>
+        setPasskeySignIn(
+          error instanceof ApiRequestError && error.status === 404 ? "unavailable" : "error",
+        ),
+    );
+  });
 
   return (
     <PageFrame routeSurface="signIn">
+      <Show when={passkeySignIn() !== "unavailable"}>
+        <section class="auth-panel email-code-panel" aria-labelledby="passkey-sign-in-heading">
+          <h2 id="passkey-sign-in-heading">Sign in with a passkey</h2>
+          <Switch>
+            <Match when={passkeySignIn() === "checking"}>
+              <p class="calm-status" role="status">
+                Checking passkey availability...
+              </p>
+            </Match>
+            <Match when={passkeySignIn() === "ready" || passkeySignIn() === "signingIn"}>
+              <p class="field-help">
+                Use a passkey saved on this device, in Apple Passwords, Google Password Manager, or
+                another passkey provider.
+              </p>
+              <button
+                class="primary-action"
+                type="button"
+                disabled={passkeySignIn() === "signingIn"}
+                onClick={() => void signInWithPasskey()}
+              >
+                {passkeySignIn() === "signingIn" ? "Signing in..." : "Sign in with passkey"}
+              </button>
+            </Match>
+            <Match when={passkeySignIn() === "unsupported"}>
+              <p class="calm-status">
+                This browser cannot use passkeys. Sign in with email instead.
+              </p>
+            </Match>
+            <Match when={passkeySignIn() === "cancelled"}>
+              <p class="calm-status" role="status">
+                The passkey prompt was cancelled.
+              </p>
+              <button class="quiet-action" type="button" onClick={() => setPasskeySignIn("ready")}>
+                Try again
+              </button>
+            </Match>
+            <Match when={passkeySignIn() === "error"}>
+              <p class="inline-error" role="alert">
+                Passkey sign-in could not be completed. Try again or use email.
+              </p>
+              <button class="quiet-action" type="button" onClick={() => setPasskeySignIn("ready")}>
+                Try again
+              </button>
+            </Match>
+          </Switch>
+        </section>
+      </Show>
       <section class="auth-panel email-code-panel" aria-labelledby="email-code-heading">
         <h2 id="email-code-heading">Sign in with email</h2>
         <Show

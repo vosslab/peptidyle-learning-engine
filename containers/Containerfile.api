@@ -3,9 +3,8 @@
 # Build from the repo root so the whole Cargo workspace is in context:
 #   podman build -f containers/Containerfile.api -t peptidyle-api .
 #
-# Two stages, because a Rust toolchain is roughly 1.5 GB and the running
-# service needs none of it. The final image carries the binary and TLS trust
-# store -- nothing else.
+# Keep the Rust and Go toolchains in build stages. The API runtime contains
+# the server and passkey verifier binaries and the TLS trust store.
 
 # ---------- stage 1: build ----------
 # Use the current official Rust toolchain image.
@@ -32,20 +31,38 @@ COPY schemas/migrations schemas/migrations
 # --locked fails the build if Cargo.lock would need to change, which is what
 # makes a container build reproducible rather than "whatever resolved today".
 # The default production target deliberately has no E2E-only features.
+# Discard build intermediates before committing each image layer. A cold
+# local build can exceed Podman machine storage while saving the full target.
 FROM builder AS e2e-observability-builder
-RUN cargo build --release --locked --bin server_core --features e2e-observability,local-disposable-storage
+RUN cargo build --release --locked --bin server_core --features e2e-observability,local-disposable-storage \
+	&& mv target/release/server_core /build/server_core \
+	&& rm -rf target "$CARGO_HOME/registry"
 
 FROM builder AS live-demo-builder
-RUN cargo build --release --locked --bin server_core --features local-disposable-storage
+RUN cargo build --release --locked --bin server_core --features local-disposable-storage \
+	&& mv target/release/server_core /build/server_core \
+	&& rm -rf target "$CARGO_HOME/registry"
 
 # The local controller executes migrations in a one-shot Compose job so the
 # administration client shares the database network on every supported Podman
 # connection. It is not included in the API runtime image.
 FROM builder AS database-migrator-builder
-RUN cargo build --release --locked -p project-tools
+RUN cargo build --release --locked -p project-tools \
+	&& mv target/release/project-tools /build/project-tools \
+	&& rm -rf target "$CARGO_HOME/registry"
 
 FROM builder AS production-builder
-RUN cargo build --release --locked --bin server_core
+RUN cargo build --release --locked --bin server_core \
+	&& mv target/release/server_core /build/server_core \
+	&& rm -rf target "$CARGO_HOME/registry"
+
+FROM docker.io/library/golang:latest AS passkey-verifier-build
+WORKDIR /build
+COPY tools/ple-passkey-verifier/go.mod tools/ple-passkey-verifier/go.sum ./
+RUN go mod download
+COPY tools/ple-passkey-verifier/*.go ./
+RUN CGO_ENABLED=0 go test -mod=readonly ./...
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -o /ple-passkey-verifier .
 
 # ---------- stage 2: runtime ----------
 # Use the current stable Debian runtime.
@@ -74,12 +91,15 @@ EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=5 \
 	CMD ["/usr/local/bin/peptidyle-api", "--health-probe"]
 
-FROM runtime-base AS e2e-observability
-COPY --from=e2e-observability-builder /build/target/release/server_core /usr/local/bin/peptidyle-api
+FROM runtime-base AS api-runtime
+COPY --from=passkey-verifier-build /ple-passkey-verifier /usr/local/bin/ple-passkey-verifier
+
+FROM api-runtime AS e2e-observability
+COPY --from=e2e-observability-builder /build/server_core /usr/local/bin/peptidyle-api
 ENTRYPOINT ["/usr/local/bin/peptidyle-api"]
 
-FROM runtime-base AS live-demo
-COPY --from=live-demo-builder /build/target/release/server_core /usr/local/bin/peptidyle-api
+FROM api-runtime AS live-demo
+COPY --from=live-demo-builder /build/server_core /usr/local/bin/peptidyle-api
 ENTRYPOINT ["/usr/local/bin/peptidyle-api"]
 
 FROM runtime-base AS database-migrator
@@ -91,7 +111,7 @@ RUN apt-get update \
 	&& apt-get install --no-install-recommends --yes postgresql-client \
 	&& rm -rf /var/lib/apt/lists/*
 USER peptidyle
-COPY --from=database-migrator-builder /build/target/release/project-tools /usr/local/bin/ple-database-tools
+COPY --from=database-migrator-builder /build/project-tools /usr/local/bin/ple-database-tools
 COPY --chown=peptidyle:peptidyle schemas/base_schema /opt/ple/schemas/base_schema
 COPY --chown=peptidyle:peptidyle schemas/installation_data /opt/ple/schemas/installation_data
 COPY --chown=peptidyle:peptidyle --from=database-migrator-builder /build/schemas/migrations /opt/ple/schemas/migrations
@@ -100,6 +120,6 @@ ENTRYPOINT ["/usr/local/bin/ple-database-tools"]
 
 # Keep this final target production-safe for direct `podman build` use. The
 # canonical local Compose file selects the live-demo target explicitly.
-FROM runtime-base AS production
-COPY --from=production-builder /build/target/release/server_core /usr/local/bin/peptidyle-api
+FROM api-runtime AS production
+COPY --from=production-builder /build/server_core /usr/local/bin/peptidyle-api
 ENTRYPOINT ["/usr/local/bin/peptidyle-api"]

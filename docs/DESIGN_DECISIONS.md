@@ -344,17 +344,6 @@ never changes an already stored instant. Other pages format date and time
 without repeating the zone name. Profile also owns avatar selection and
 Profile-image work.
 
-This Account preference boundary exposes no passkey, email, TOTP, recovery,
-Account-status, or session control. Human Guidance's required Student and
-Instructor passwordless authentication and multiple Student passkeys remain
-owned by Accounts-and-roles milestones. The unresolved
-credential-lifecycle choices are only self-service enumeration, revocation,
-re-authentication, identity-proofed recovery, notification, and
-session-termination semantics; a separate decision must define those rules
-before implementation. C15's Sysadmin TOTP session decision remains the
-separate authentication boundary, including its absence of self-service TOTP
-management or recovery.
-
 The owner chain is browser closed-shape decoding, server request validation,
 then one PostgreSQL transaction that derives the active Account and updates its
 preference. A failed validation, authorization, or write rolls the transaction
@@ -365,6 +354,33 @@ controls aid usability but do not replace the server and database checks.
 **Owner.** C819-C823 in the active [Human Guidance implementation compliance
 plan](archive/human_guidance_implementation_compliance_plan.md)
 own implementation and verification. C821 owns this scope decision.
+
+### WebAuthn passkeys use the local maintained verifier
+
+**Decision.** Signed-in Students and Instructors add multiple passkeys from
+Profile. The sign-in page owns discoverable passkey sign-in, while email-code
+sign-in remains independent. Passkey ceremonies use the exact configured HTTPS
+`PLE_BROWSER_ORIGIN` and its hostname as the WebAuthn relying-party ID. They
+require user verification and permit synchronized credentials. The verifier
+offers ML-DSA-87, ML-DSA-65, and ML-DSA-44, then P-521 via `ES512`, retaining
+`ES256` and `RS256` for Apple, Android, and Microsoft platform compatibility.
+
+**Why.** The published Rust crate parses P-521 but refuses its verification and
+lacks ML-DSA. PLE therefore packages the maintained Go `go-webauthn` verifier,
+built with Go 1.27.5, as a static local executable in the API image.
+
+**Consequence.** Rust owns PLE endpoints, database access, and sessions. The
+verifier has no listener or independent host configuration. Direct host
+development sets `PLE_PASSKEY_VERIFIER_PATH` to an absolute executable path
+when it uses a non-packaged verifier. Profile exposes no TOTP, recovery,
+Account-status, or session control. Self-service enumeration, revocation,
+re-authentication, identity-proofed recovery, notification, and
+session-termination semantics remain separate lifecycle decisions. C15's
+Sysadmin TOTP session decision remains separate, including its absence of
+self-service TOTP management or recovery.
+
+**Owner.** The active [account authentication and cryptography plan](active_plans/active/account_authentication_cryptography.md)
+owns implementation and verification.
 
 ### Account state preserves history
 

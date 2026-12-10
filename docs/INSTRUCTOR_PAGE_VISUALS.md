@@ -81,7 +81,8 @@ The historical Course Instance pages use the Grass palette in standard presentat
 gallery useful as a design reference for normal theme character, density, hierarchy, navigation, and
 page-level composition. The current Live Demo runs the functional Instructor teaching surfaces
 described in [LIVE_DEMO_SPEC.md](LIVE_DEMO_SPEC.md); email-code and passkey authentication remain
-required product capabilities and current implementation gaps.
+required product capabilities. They are implemented, while this atlas has no current
+real-device passkey capture.
 
 [SCREENSHOT_ATLAS.md](SCREENSHOT_ATLAS.md#instructor) is the complete current
 Instructor gallery. It groups Course operations, authoring, Blueprint Course,

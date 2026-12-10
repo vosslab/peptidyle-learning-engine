@@ -129,15 +129,14 @@ unless the Student already chose a zone. Existing Accounts keep their
 preference. A change updates display and an Instructor's later wall-clock date
 entry interpretation; it never moves an absolute stored deadline.
 
-Profile also owns avatar selection and Profile-image work. Other pages format
-times without displaying the time-zone name. This preference exposes no passkey, email,
-TOTP, recovery, Account-status, or session control. Required Student and
-Instructor passwordless authentication and multiple Student passkeys remain
-Accounts-and-roles work. Only self-service enumeration, revocation,
-re-authentication, identity-proofed recovery, notification, and
-session-termination semantics remain unresolved pending a separate decision.
-C15 remains the separate Sysadmin TOTP session contract, with no self-service
-TOTP management or recovery.
+Profile also owns avatar selection, Profile-image work, and adding a passkey
+for the signed-in Student or Instructor. It exposes no email, TOTP,
+Account-status, or session control. The sign-in page offers a discoverable
+passkey ceremony and email-code sign-in remains available independently. Only
+self-service enumeration, revocation, re-authentication, identity-proofed
+recovery, notification, and session-termination semantics remain unresolved
+pending a separate decision. C15 remains the separate Sysadmin TOTP session
+contract, with no self-service TOTP management or recovery.
 
 ## Accounts and profiles
 
@@ -212,9 +211,23 @@ ignored, mode-0600 operator artifact for the Live Demo, logging only its path.
 A separate local authenticator consumes that artifact. It is not a browser
 credential and does not bypass MFA.
 
+Students and Instructors can add multiple passkeys from Profile and use a
+discoverable passkey at sign-in. A ceremony is short-lived, browser-bound, and
+stored server-side before the response is verified. It requires user
+verification and binds the credential to the exact HTTPS `PLE_BROWSER_ORIGIN`.
+The hostname is the WebAuthn relying-party ID. The verifier prefers WebAuthn
+ML-DSA-87, ML-DSA-65, and ML-DSA-44, then `ES512` on P-521, and accepts
+`ES256` and `RS256` for the platform passkey providers that require them. PLE
+packages the maintained Go `go-webauthn` verifier, built with Go 1.27.5, as a
+static local executable in the API image. Rust retains ownership of the
+endpoints, database, and sessions; the verifier is not a network service.
+Direct host development can set `PLE_PASSKEY_VERIFIER_PATH` to its absolute
+path. Sysadmin Accounts stay on the separate TOTP session transition.
+
 | Boundary | Owner and evidence |
 | --- | --- |
 | Sysadmin TOTP session transition | C15 in the active [Human Guidance implementation compliance plan](archive/human_guidance_implementation_compliance_plan.md); future authentication Store, server, and base-schema boundaries |
+| Student and Instructor passkeys | WebAuthn ceremony store, verifier, browser contract, and Profile registration control |
 | Profile time-zone preference | C819-C823 in the active [Human Guidance implementation compliance plan](archive/human_guidance_implementation_compliance_plan.md); closed browser decoder, server validation, and one self-derived PostgreSQL transaction |
 
 ## Reusable content

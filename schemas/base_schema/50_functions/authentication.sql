@@ -263,27 +263,166 @@ BEGIN
 END
 $$;
 
-CREATE FUNCTION ple_private.consume_passkey_authentication(
-    p_ceremony_id uuid, p_credential_id_hash bytea, p_browser_binding_hash bytea
-)
-RETURNS TABLE (account_id text, user_role text)
+CREATE FUNCTION ple_private.start_passkey_ceremony(
+    p_ceremony_id uuid, p_account_id text, p_browser_binding_hash bytea,
+    p_state bytea, p_lifetime_seconds bigint
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, ple_private, ple_data
+AS $$
+DECLARE v_now timestamptz := pg_catalog.transaction_timestamp();
+BEGIN
+    IF p_ceremony_id IS NULL OR pg_catalog.octet_length(p_browser_binding_hash) <> 32
+       OR pg_catalog.octet_length(p_state) NOT BETWEEN 1 AND 16384
+       OR p_lifetime_seconds NOT BETWEEN 1 AND 600 THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Invalid passkey ceremony input';
+    END IF;
+    IF p_account_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM ple_private.account AS account
+        JOIN LATERAL (
+            SELECT event.state FROM ple_private.account_state_event AS event
+            WHERE event.account_id = account.account_id
+            ORDER BY event.occurred_at DESC, event.event_id DESC LIMIT 1
+        ) AS state ON state.state = 'active'
+        WHERE account.account_id = p_account_id
+          AND account.user_role IN ('student', 'instructor')
+    ) THEN
+        RETURN false;
+    END IF;
+    -- Serialize replacement for this browser binding even when no older row
+    -- exists yet; row locking alone cannot cover that empty-set race.
+    PERFORM pg_catalog.pg_advisory_xact_lock(
+        pg_catalog.hashtextextended(pg_catalog.encode(p_browser_binding_hash, 'hex'), 0)
+    );
+    -- One active ceremony per browser binding bounds stale ceremony accumulation.
+    UPDATE ple_private.passkey_ceremony SET consumed_at = v_now
+     WHERE browser_binding_hash = p_browser_binding_hash AND consumed_at IS NULL;
+    INSERT INTO ple_private.passkey_ceremony (
+        ceremony_id, kind, target_account_id, browser_binding_hash, state, created_at, expires_at
+    ) VALUES (
+        p_ceremony_id,
+        CASE WHEN p_account_id IS NULL THEN 'authentication'::ple_data.passkey_ceremony_kind
+             ELSE 'registration'::ple_data.passkey_ceremony_kind END,
+        p_account_id, p_browser_binding_hash, p_state, v_now,
+        v_now + p_lifetime_seconds * interval '1 second'
+    );
+    RETURN true;
+END
+$$;
+
+CREATE FUNCTION ple_private.take_passkey_ceremony(
+    p_ceremony_id uuid, p_account_id text, p_browser_binding_hash bytea
+) RETURNS TABLE (state bytea)
 LANGUAGE sql SECURITY DEFINER
 SET search_path = pg_catalog, ple_private
 AS $$
-    WITH consumed AS (
-        UPDATE ple_private.passkey_ceremony SET consumed_at = pg_catalog.transaction_timestamp()
-        WHERE ceremony_id = p_ceremony_id AND kind = 'authentication'
-          AND browser_binding_hash = p_browser_binding_hash AND consumed_at IS NULL
-          AND expires_at > pg_catalog.clock_timestamp()
-          AND pg_catalog.octet_length(p_browser_binding_hash) = 32
-        RETURNING ceremony_id
-    ), used AS (
-        UPDATE ple_private.passkey SET last_used_at = pg_catalog.transaction_timestamp()
-        FROM consumed WHERE credential_id_hash = p_credential_id_hash AND revoked_at IS NULL
-          AND pg_catalog.octet_length(p_credential_id_hash) = 32 RETURNING account_id
-    ) SELECT account.account_id, account.user_role FROM used
-      JOIN ple_private.account AS account ON account.account_id = used.account_id
-       AND account.user_role IN ('student', 'instructor')
+    UPDATE ple_private.passkey_ceremony SET consumed_at = pg_catalog.transaction_timestamp()
+     WHERE ceremony_id = p_ceremony_id
+       AND browser_binding_hash = p_browser_binding_hash
+       AND consumed_at IS NULL AND expires_at > pg_catalog.clock_timestamp()
+       AND pg_catalog.octet_length(p_browser_binding_hash) = 32
+       AND ((p_account_id IS NULL AND kind = 'authentication')
+         OR (p_account_id IS NOT NULL AND kind = 'registration' AND target_account_id = p_account_id))
+     RETURNING passkey_ceremony.state
+$$;
+
+CREATE FUNCTION ple_private.passkey_registration_details(p_account_id text)
+RETURNS TABLE (email text, state bytea)
+LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_private
+AS $$
+    SELECT email.normalized_email, passkey.credential_state
+    FROM ple_private.account AS account
+    JOIN LATERAL (
+        SELECT event.state FROM ple_private.account_state_event AS event
+        WHERE event.account_id = account.account_id
+        ORDER BY event.occurred_at DESC, event.event_id DESC LIMIT 1
+    ) AS account_state ON account_state.state = 'active'
+    JOIN ple_private.account_authentication_email AS email ON email.account_id = account.account_id
+    LEFT JOIN ple_private.passkey AS passkey
+      ON passkey.account_id = account.account_id AND passkey.revoked_at IS NULL
+    WHERE account.account_id = p_account_id
+      AND account.user_role IN ('student', 'instructor')
+    ORDER BY passkey.created_at NULLS FIRST
+$$;
+
+CREATE FUNCTION ple_private.register_passkey_credential(
+    p_account_id text, p_credential_id_hash bytea, p_credential_state bytea
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, ple_private
+AS $$
+DECLARE v_now timestamptz := pg_catalog.transaction_timestamp();
+BEGIN
+    IF pg_catalog.octet_length(p_credential_id_hash) <> 32
+       OR pg_catalog.octet_length(p_credential_state) NOT BETWEEN 1 AND 16384 THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Invalid passkey credential input';
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1 FROM ple_private.account AS account
+        JOIN LATERAL (
+            SELECT event.state FROM ple_private.account_state_event AS event
+            WHERE event.account_id = account.account_id
+            ORDER BY event.occurred_at DESC, event.event_id DESC LIMIT 1
+        ) AS account_state ON account_state.state = 'active'
+        WHERE account.account_id = p_account_id
+          AND account.user_role IN ('student', 'instructor')
+    ) THEN RETURN false; END IF;
+    INSERT INTO ple_private.passkey (
+        passkey_id, account_id, credential_id_hash, label, credential_state, created_at
+    ) VALUES (gen_random_uuid(), p_account_id, p_credential_id_hash, 'Passkey', p_credential_state, v_now)
+    ON CONFLICT (credential_id_hash) DO NOTHING;
+    RETURN FOUND;
+END
+$$;
+
+CREATE FUNCTION ple_private.find_passkey_credential(p_credential_id_hash bytea)
+RETURNS TABLE (account_id text, user_role text, state bytea)
+LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_private
+AS $$
+    SELECT account.account_id::text, account.user_role::text, passkey.credential_state
+    FROM ple_private.passkey AS passkey
+    JOIN ple_private.account AS account ON account.account_id = passkey.account_id
+    JOIN LATERAL (
+        SELECT event.state FROM ple_private.account_state_event AS event
+        WHERE event.account_id = account.account_id
+        ORDER BY event.occurred_at DESC, event.event_id DESC LIMIT 1
+    ) AS account_state ON account_state.state = 'active'
+    WHERE passkey.credential_id_hash = p_credential_id_hash
+      AND pg_catalog.octet_length(p_credential_id_hash) = 32
+      AND passkey.revoked_at IS NULL
+      AND account.user_role IN ('student', 'instructor')
+$$;
+
+CREATE FUNCTION ple_private.update_passkey_credential(
+    p_account_id text, p_credential_id_hash bytea, p_previous_state bytea, p_new_state bytea
+) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, ple_private
+AS $$
+BEGIN
+    IF pg_catalog.octet_length(p_credential_id_hash) <> 32
+       OR pg_catalog.octet_length(p_previous_state) NOT BETWEEN 1 AND 16384
+       OR pg_catalog.octet_length(p_new_state) NOT BETWEEN 1 AND 16384 THEN
+        RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'Invalid passkey credential update';
+    END IF;
+    UPDATE ple_private.passkey SET credential_state = p_new_state,
+        last_used_at = pg_catalog.transaction_timestamp(), updated_at = pg_catalog.transaction_timestamp()
+    WHERE account_id = p_account_id AND credential_id_hash = p_credential_id_hash
+      AND credential_state = p_previous_state AND revoked_at IS NULL
+      AND EXISTS (
+          SELECT 1 FROM ple_private.account AS account
+          JOIN LATERAL (
+              SELECT event.state FROM ple_private.account_state_event AS event
+              WHERE event.account_id = account.account_id
+              ORDER BY event.occurred_at DESC, event.event_id DESC LIMIT 1
+          ) AS account_state ON account_state.state = 'active'
+          WHERE account.account_id = p_account_id
+            AND account.user_role IN ('student', 'instructor')
+      );
+    RETURN FOUND;
+END
 $$;
 
 CREATE FUNCTION ple_private.provision_sysadmin_totp_credential(
@@ -588,14 +727,47 @@ AS $$ SELECT ple_private.commit_email_authentication_challenge(
     p_browser_binding_hash, p_lifetime_seconds
 ) $$;
 
-CREATE FUNCTION ple_api.consume_passkey_authentication(
-    p_ceremony_id uuid, p_credential_id_hash bytea, p_browser_binding_hash bytea
-)
-RETURNS TABLE (account_id text, user_role text)
-LANGUAGE sql SECURITY DEFINER
+CREATE FUNCTION ple_api.start_passkey_ceremony(
+    p_ceremony_id uuid, p_account_id text, p_browser_binding_hash bytea,
+    p_state bytea, p_lifetime_seconds bigint
+) RETURNS boolean LANGUAGE sql SECURITY DEFINER
 SET search_path = pg_catalog, ple_api, ple_private
-AS $$ SELECT * FROM ple_private.consume_passkey_authentication(
-    p_ceremony_id, p_credential_id_hash, p_browser_binding_hash
+AS $$ SELECT ple_private.start_passkey_ceremony(
+    p_ceremony_id, p_account_id, p_browser_binding_hash, p_state, p_lifetime_seconds
+) $$;
+
+CREATE FUNCTION ple_api.take_passkey_ceremony(
+    p_ceremony_id uuid, p_account_id text, p_browser_binding_hash bytea
+) RETURNS TABLE (state bytea) LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_api, ple_private
+AS $$ SELECT * FROM ple_private.take_passkey_ceremony(
+    p_ceremony_id, p_account_id, p_browser_binding_hash
+) $$;
+
+CREATE FUNCTION ple_api.passkey_registration_details(p_account_id text)
+RETURNS TABLE (email text, state bytea) LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_api, ple_private
+AS $$ SELECT * FROM ple_private.passkey_registration_details(p_account_id) $$;
+
+CREATE FUNCTION ple_api.register_passkey_credential(
+    p_account_id text, p_credential_id_hash bytea, p_credential_state bytea
+) RETURNS boolean LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_api, ple_private
+AS $$ SELECT ple_private.register_passkey_credential(
+    p_account_id, p_credential_id_hash, p_credential_state
+) $$;
+
+CREATE FUNCTION ple_api.find_passkey_credential(p_credential_id_hash bytea)
+RETURNS TABLE (account_id text, user_role text, state bytea) LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_api, ple_private
+AS $$ SELECT * FROM ple_private.find_passkey_credential(p_credential_id_hash) $$;
+
+CREATE FUNCTION ple_api.update_passkey_credential(
+    p_account_id text, p_credential_id_hash bytea, p_previous_state bytea, p_new_state bytea
+) RETURNS boolean LANGUAGE sql SECURITY DEFINER
+SET search_path = pg_catalog, ple_api, ple_private
+AS $$ SELECT ple_private.update_passkey_credential(
+    p_account_id, p_credential_id_hash, p_previous_state, p_new_state
 ) $$;
 
 CREATE FUNCTION ple_api.provision_sysadmin_totp_credential(

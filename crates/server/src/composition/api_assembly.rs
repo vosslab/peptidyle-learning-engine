@@ -29,7 +29,7 @@ use learning_data_access::postgres::{
 
 use crate::auth::{
     AuthenticationStores, email_code_router, live_demo_mfa_router, live_demo_router,
-    session_router, sysadmin_totp_router,
+    passkey_router, session_router, sysadmin_totp_router,
 };
 
 use super::{composition_live_demo, environment};
@@ -37,8 +37,9 @@ use super::{composition_live_demo, environment};
 /// Builds the current route surface from explicit environment configuration.
 pub async fn production_router_from_env() -> Result<(Router, Option<crate::bloom::BloomTask>)> {
     let database_url = environment::required_env("DATABASE_URL")?;
-    let pool = if std::env::var("PLE_STORAGE_TOPOLOGY").ok().as_deref() == Some("disposable-local")
-    {
+    let disposable_local =
+        std::env::var("PLE_STORAGE_TOPOLOGY").ok().as_deref() == Some("disposable-local");
+    let pool = if disposable_local {
         local_development_pool(&database_url, ProductionLoginProfile::Api)
     } else {
         production_pool(&database_url, ProductionLoginProfile::Api)
@@ -116,6 +117,23 @@ pub async fn production_router_from_env() -> Result<(Router, Option<crate::bloom
     let course_instances = PostgresCourseInstanceStore::new(pool.clone());
     let browser_boundary = environment::production_browser_boundary_from_env()?;
     let session_config = environment::production_session_config();
+    let live_demo = composition_live_demo::live_demo_config_from_env()?;
+    let passkey_origin =
+        url::Url::parse(&browser_boundary.origin).context("invalid passkey browser origin")?;
+    // A seeded demo session may enroll only on the loopback origin of a disposable stack.
+    let passkeys = if passkey_origin.domain().is_some()
+        && (live_demo.is_none()
+            || (disposable_local && passkey_origin.domain() == Some("localhost")))
+    {
+        passkey_router(
+            passkey_origin,
+            learning_data_access::postgres::PostgresPasskeyStore::new(pool.clone()),
+            Arc::clone(&sessions) as Arc<dyn learning_data_access::SessionStore>,
+            session_config,
+        )?
+    } else {
+        Router::new()
+    };
     let readiness_router = Router::new()
         .route("/health", get(crate::health::readiness_handler))
         .with_state(readiness);
@@ -139,7 +157,7 @@ pub async fn production_router_from_env() -> Result<(Router, Option<crate::bloom
             router
                 .merge(live_demo_mfa_router(
                     Arc::clone(&authentication_stores),
-                    composition_live_demo::live_demo_config_from_env()?,
+                    live_demo,
                     session_config,
                 ))
                 .merge(sysadmin_totp_router(authentication_stores, session_config))
@@ -158,13 +176,14 @@ pub async fn production_router_from_env() -> Result<(Router, Option<crate::bloom
             };
             router.merge(live_demo_router(
                 Arc::clone(&sessions),
-                composition_live_demo::live_demo_config_from_env()?,
+                live_demo,
                 session_config,
             ))
         }
     };
     let router = Router::new()
         .merge(readiness_router)
+        .merge(passkeys)
         .merge(authentication_router)
         .merge(crate::content_classification::content_classification_router(
             Arc::clone(&sessions),
